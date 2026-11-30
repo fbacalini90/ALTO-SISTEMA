@@ -4,6 +4,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import {
     ArrowLeft,
     Layers,
+    Palette,
     Plus,
     Search,
     Pencil,
@@ -277,6 +278,17 @@ function GestionCategorias({ torneoId, edicionId }) {
         navigate(rutaEdiciones);
     }
 
+    function gestionarIdentidadVisual(categoria) {
+
+        if (ocupado || formulario || errorCarga) {
+            return;
+        }
+
+        navigate(
+            `${rutaBase}/${categoria.id}/identidad-visual`
+        );
+
+    }
 
     /* MENSAJES */
 
@@ -1305,6 +1317,19 @@ function GestionCategorias({ torneoId, edicionId }) {
                                                 'Sin descripción.'}
 
                                         </div>
+
+                                        <button
+                                            type="button"
+                                            className="as-button as-button-secondary categorias-identidad-visual-acceso"
+                                            onClick={() =>
+                                                gestionarIdentidadVisual(categoria)
+                                            }
+                                            disabled={deshabilitarAcciones}
+                                            aria-label={`Gestionar identidad visual de ${categoria.nombre}`}
+                                        >
+                                            <Palette aria-hidden="true" />
+                                            IDENTIDAD VISUAL
+                                        </button>
 
                                         <footer className="categorias-tarjeta-acciones">
 

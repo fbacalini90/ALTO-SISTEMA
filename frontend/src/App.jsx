@@ -1,8 +1,14 @@
-import { useEffect, useState } from 'react';
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useState
+} from 'react';
 
 import {
-    BrowserRouter,
-    Routes,
+    createBrowserRouter,
+    createRoutesFromElements,
+    RouterProvider,
     Route,
     Navigate
 } from 'react-router-dom';
@@ -20,6 +26,7 @@ import Dashboard from './pages/Dashboard';
 import Torneos from './pages/Torneos';
 import Ediciones from './pages/Ediciones';
 import Categorias from './pages/Categorias';
+import IdentidadVisual from './pages/IdentidadVisual';
 import ModuloPendiente from './pages/ModuloPendiente';
 
 import AppLayout from './layouts/AppLayout';
@@ -34,6 +41,141 @@ import './App.css';
 const COMPONENTES_MODULOS = Object.freeze({
     torneos: Torneos
 });
+
+
+/* ==================================================
+   CONTEXTO DE SESIÓN
+   ================================================== */
+
+const ContextoSesion = createContext(null);
+
+
+function LayoutAutenticado() {
+
+    const sesion = useContext(ContextoSesion);
+
+    return (
+
+        <AppLayout
+            usuario={sesion.usuario}
+            onLogout={sesion.cerrarSesion}
+            cerrandoSesion={sesion.cerrandoSesion}
+            error={sesion.error}
+        />
+
+    );
+
+}
+
+
+/* ==================================================
+   ENRUTADOR DE LA APLICACIÓN
+   ================================================== */
+
+const router = createBrowserRouter(
+
+    createRoutesFromElements(
+
+        <Route
+            path="/"
+            element={<LayoutAutenticado />}
+        >
+
+            {/* PANEL PRINCIPAL */}
+
+            <Route
+                index
+                element={<Dashboard />}
+            />
+
+
+            {/* MÓDULOS DEL SISTEMA */}
+
+            {MODULOS_SECUNDARIOS.map((modulo) => {
+
+                const Componente =
+                    COMPONENTES_MODULOS[modulo.id];
+
+                return (
+
+                    <Route
+                        key={modulo.id}
+                        path={modulo.ruta}
+                        element={
+                            Componente
+
+                                ? <Componente />
+
+                                : <ModuloPendiente
+                                    id={modulo.id}
+                                    titulo={modulo.titulo}
+                                    descripcion={modulo.descripcion}
+                                />
+                        }
+                    />
+
+                );
+
+            })}
+
+
+            {/* EDICIONES DE UN TORNEO */}
+
+            <Route
+                path="torneos/:torneoId/ediciones"
+                element={<Ediciones />}
+            />
+
+
+            {/* CATEGORÍAS DE UNA EDICIÓN */}
+
+            <Route
+                path="torneos/:torneoId/ediciones/:edicionId/categorias"
+                element={<Categorias />}
+            />
+
+
+            {/* IDENTIDAD VISUAL DE UN TORNEO */}
+
+            <Route
+                path="torneos/:torneoId/identidad-visual"
+                element={<IdentidadVisual />}
+            />
+
+
+            {/* IDENTIDAD VISUAL DE UNA EDICIÓN */}
+
+            <Route
+                path="torneos/:torneoId/ediciones/:edicionId/identidad-visual"
+                element={<IdentidadVisual />}
+            />
+
+
+            {/* IDENTIDAD VISUAL DE UNA CATEGORÍA */}
+
+            <Route
+                path="torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/identidad-visual"
+                element={<IdentidadVisual />}
+            />
+
+
+            {/* RUTAS INEXISTENTES */}
+
+            <Route
+                path="*"
+                element={
+                    <Navigate
+                        to="/"
+                        replace
+                    />
+                }
+            />
+
+        </Route>
+
+    )
+
+);
 
 
 /* ==================================================
@@ -122,6 +264,17 @@ function App() {
             return;
         }
 
+        const eventoSalida = new Event(
+            'alto:solicitar-cierre-sesion',
+            {
+                cancelable: true
+            }
+        );
+
+        if (!window.dispatchEvent(eventoSalida)) {
+            return;
+        }
+
         setCerrandoSesion(true);
 
         setError('');
@@ -198,93 +351,18 @@ function App() {
 
     return (
 
-        <BrowserRouter>
+        <ContextoSesion.Provider
+            value={{
+                usuario,
+                cerrarSesion,
+                cerrandoSesion,
+                error
+            }}
+        >
 
-            <Routes>
+            <RouterProvider router={router} />
 
-                <Route
-                    path="/"
-                    element={
-                        <AppLayout
-                            usuario={usuario}
-                            onLogout={cerrarSesion}
-                            cerrandoSesion={cerrandoSesion}
-                            error={error}
-                        />
-                    }
-                >
-
-                    {/* PANEL PRINCIPAL */}
-
-                    <Route
-                        index
-                        element={<Dashboard />}
-                    />
-
-
-                    {/* MÓDULOS DEL SISTEMA */}
-
-                    {MODULOS_SECUNDARIOS.map((modulo) => {
-
-                        const Componente =
-                            COMPONENTES_MODULOS[modulo.id];
-
-                        return (
-
-                            <Route
-                                key={modulo.id}
-                                path={modulo.ruta}
-                                element={
-                                    Componente
-
-                                        ? <Componente />
-
-                                        : <ModuloPendiente
-                                            id={modulo.id}
-                                            titulo={modulo.titulo}
-                                            descripcion={modulo.descripcion}
-                                        />
-                                }
-                            />
-
-                        );
-
-                    })}
-
-
-                    {/* EDICIONES DE UN TORNEO */}
-
-                    <Route
-                        path="torneos/:torneoId/ediciones"
-                        element={<Ediciones />}
-                    />
-
-
-                    {/* CATEGORÍAS DE UNA EDICIÓN */}
-
-                    <Route
-                        path="torneos/:torneoId/ediciones/:edicionId/categorias"
-                        element={<Categorias />}
-                    />
-
-
-                    {/* RUTAS INEXISTENTES */}
-
-                    <Route
-                        path="*"
-                        element={
-                            <Navigate
-                                to="/"
-                                replace
-                            />
-                        }
-                    />
-
-                </Route>
-
-            </Routes>
-
-        </BrowserRouter>
+        </ContextoSesion.Provider>
 
     );
 

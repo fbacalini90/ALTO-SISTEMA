@@ -15,7 +15,9 @@ async function solicitud(ruta, opciones = {}) {
     method = 'GET',
     body,
     headers = {},
-    signal
+    signal,
+    binario = false,
+    respuestaBinaria = false
   } = opciones;
 
   const rutaNormalizada = ruta.startsWith('/')
@@ -26,15 +28,21 @@ async function solicitud(ruta, opciones = {}) {
     method,
     credentials: 'include',
     headers: {
-      Accept: 'application/json',
+      Accept: respuestaBinaria
+        ? 'image/png, image/jpeg, image/webp, application/json'
+        : 'application/json',
       ...headers
     },
     signal
   };
 
   if (body !== undefined) {
-    configuracion.headers['Content-Type'] = 'application/json';
-    configuracion.body = JSON.stringify(body);
+    if (binario) {
+      configuracion.body = body;
+    } else {
+      configuracion.headers['Content-Type'] = 'application/json';
+      configuracion.body = JSON.stringify(body);
+    }
   }
 
   let respuesta;
@@ -63,6 +71,12 @@ async function solicitud(ruta, opciones = {}) {
 
     if (tipoContenido.includes('application/json')) {
       datos = await respuesta.json();
+    } else if (
+      respuesta.ok &&
+      respuestaBinaria &&
+      tipoContenido.startsWith('image/')
+    ) {
+      datos = await respuesta.blob();
     } else {
       datos = await respuesta.text();
     }
@@ -72,6 +86,17 @@ async function solicitud(ruta, opciones = {}) {
     throw new ApiError(
       datos?.mensaje ||
         `Error en la solicitud (${respuesta.status}).`,
+      respuesta.status,
+      datos
+    );
+  }
+
+  if (
+    respuestaBinaria &&
+    !(datos instanceof Blob)
+  ) {
+    throw new ApiError(
+      'El servidor no devolvió una imagen válida.',
       respuesta.status,
       datos
     );
@@ -116,6 +141,37 @@ export const api = Object.freeze({
     return solicitud(ruta, {
       ...opciones,
       method: 'DELETE'
+    });
+  },
+
+  getBlob(ruta, opciones = {}) {
+    return solicitud(ruta, {
+      ...opciones,
+      method: 'GET',
+      respuestaBinaria: true
+    });
+  },
+
+  putBlob(ruta, archivo, opciones = {}) {
+    if (!(archivo instanceof Blob)) {
+      return Promise.reject(
+        new ApiError(
+          'El archivo seleccionado no es válido.',
+          400
+        )
+      );
+    }
+
+    return solicitud(ruta, {
+      ...opciones,
+      method: 'PUT',
+      body: archivo,
+      binario: true,
+      headers: {
+        ...opciones.headers,
+        'Content-Type':
+          archivo.type || 'application/octet-stream'
+      }
     });
   }
 });

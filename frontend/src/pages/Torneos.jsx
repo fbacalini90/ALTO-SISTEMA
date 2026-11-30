@@ -12,6 +12,7 @@ import {
     CircleCheck,
     CircleAlert,
     CalendarDays,
+    Palette,
     Clock,
     RefreshCw,
     Save,
@@ -288,6 +289,16 @@ export default function Torneos() {
         }
 
         navigate(`/torneos/${torneo.id}/ediciones`);
+
+    }
+
+    function gestionarIdentidadVisual(torneo) {
+
+        if (ocupado || formulario || errorCarga) {
+            return;
+        }
+
+        navigate(`/torneos/${torneo.id}/identidad-visual`);
 
     }
 
@@ -1451,10 +1462,24 @@ export default function Torneos() {
                                             aria-label={`Gestionar ediciones de ${torneo.nombre}`}
                                         >
                                             <CalendarDays aria-hidden="true" />
+
                                             GESTIONAR EDICIONES
                                         </button>
 
+                                        <button
+                                            type="button"
+                                            className="as-button as-button-secondary as-button-block torneos-identidad-visual-acceso"
+                                            onClick={() => gestionarIdentidadVisual(torneo)}
+                                            disabled={ocupado || Boolean(formulario)}
+                                            aria-label={`Gestionar identidad visual de ${torneo.nombre}`}
+                                        >
+                                            <Palette aria-hidden="true" />
+                                            IDENTIDAD VISUAL
+                                        </button>
+
                                     </section>
+
+                                    {/* ACCIONES */}
 
                                     {/* ACCIONES */}
 

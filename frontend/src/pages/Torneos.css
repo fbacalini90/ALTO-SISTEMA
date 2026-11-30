@@ -481,7 +481,8 @@
 
 /* ACCESO A EDICIONES */
 
-.torneos-ediciones-acceso {
+.torneos-ediciones-acceso,
+.torneos-identidad-visual-acceso {
 
     display: flex;
     align-items: center;
@@ -500,7 +501,8 @@
 }
 
 
-.torneos-ediciones-acceso svg {
+.torneos-ediciones-acceso svg,
+.torneos-identidad-visual-acceso svg {
 
     width: var(--icon-size-md);
     height: var(--icon-size-md);
@@ -509,6 +511,30 @@
 
 }
 
+/* ==================================================
+   IDENTIDAD VISUAL DEL TORNEO
+   HU-007
+   ================================================== */
+
+.torneos-identidad-visual-acceso {
+
+    min-height: 44px;
+
+    color: var(--color-primary-light);
+
+    border-color: var(--color-primary-light);
+
+}
+
+.torneos-identidad-visual-acceso:hover:not(:disabled) {
+
+    color: var(--color-text);
+
+    background-color: var(--color-primary-muted);
+
+    border-color: var(--color-primary-light);
+
+}
 
 /* ==================================================
    ACCIONES ADMINISTRATIVAS DEL TORNEO
@@ -729,7 +755,8 @@
     }
 
 
-    .torneos-ediciones-acceso {
+    .torneos-ediciones-acceso,
+    .torneos-identidad-visual-acceso {
 
         font-size: var(--font-size-xs);
 

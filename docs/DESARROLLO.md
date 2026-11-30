@@ -1,12 +1,11 @@
 # ALTO-SISTEMA — Normas de desarrollo
 
-Versión de referencia: 0.4.0
+Versión de referencia: 0.5.0
 
-Estado: HU-004 y HU-005 aprobadas y consolidadas.
-
-HU-006 implementada y verificada técnica y funcionalmente.
-Consolidación documental, verificaciones finales,
-CHECK integral y publicación pendientes.
+Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
+HU-007 — Identidad visual de competiciones aprobada por el administrador
+el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
+Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
 
 ---
 
@@ -1614,8 +1613,8 @@ La migración `004_categorias.sql` incorpora:
 |---|---|---|
 | alto_sistema | Actualización de 003 a 004 | Satisfactorio |
 | altosistemahu004test | Actualización de 003 a 004 | Satisfactorio |
-| Base limpia | Instalación de 001 a 004 | Pendiente |
-| Base limpia | Segunda ejecución e idempotencia | Pendiente |
+| Base limpia | Instalación de 001 a 004 | Aprobada en HU-006 |
+| Base limpia | Segunda ejecución e idempotencia | Aprobada en HU-006 |
 
 Antes de aplicar la migración se realizó
 un respaldo preventivo de v0.3.0.
@@ -1648,6 +1647,38 @@ El archivado conserva la reserva del nombre.
 
 La eliminación definitiva libera el nombre
 para nuevas creaciones.
+
+---
+
+### 11.12. Persistencia de identidad visual
+
+`005_identidad_visual.sql` crea tres tablas InnoDB con `utf8mb4_unicode_ci`:
+
+| Tabla | PK y FK |
+|---|---|
+| `identidad_visual_torneos` | `torneo_id` |
+| `identidad_visual_ediciones` | `edicion_id` |
+| `identidad_visual_categorias` | `categoria_id` |
+
+Cada entidad posee cero o una fila de identidad propia. La PK es INT y
+FK obligatoria, con `ON DELETE CASCADE` y `ON UPDATE RESTRICT`.
+Cinco campos `color_*` de tipo CHAR(7) admiten NULL. `logo_datos`
+MEDIUMBLOB y `logo_mime` VARCHAR(50) admiten NULL; una restricción CHECK
+exige ambos nulos o ambos presentes, MIME permitido y entre 1 y 2.097.152
+bytes. Se registran fechas de creación y actualización automáticas.
+La validación HEX corresponde al servicio. La cascada elimina solo la
+identidad de la entidad eliminada; las relaciones deportivas siguen
+usando RESTRICT. El repositorio aplica transacciones y bloqueos de
+contexto en orden torneo → edición → categoría; no guarda copias de
+valores heredados. Los BLOB no se incluyen en la consulta JSON.
+
+PNG, JPEG y WEBP estáticos, hasta 2 MiB (2.097.152 bytes) y dimensiones
+máximas de 4096 × 4096 px, hasta 16.777.216 píxeles. El backend valida
+MIME, firma, metadatos y decodificación completa mediante Sharp; rechaza
+animaciones y archivos inválidos. Se conservan los bytes originales,
+incluidos los metadatos que pudieran contener. No se promete saneamiento
+de metadatos. La interfaz realiza comprobaciones preliminares que no
+sustituyen las del servidor. El logo se guarda por separado de los colores.
 
 ---
 
@@ -2737,6 +2768,11 @@ se realizará antes del commit.
 
 ### 15.29. HU-006 — verificaciones pendientes
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 - Instalación limpia de las cuatro migraciones.
 - Idempotencia de las cuatro migraciones.
 - ESLint final.
@@ -2762,13 +2798,14 @@ hasta obtener sus resultados correspondientes.
 | 0.2.0 | 43 | 2 | 45 |
 | 0.3.0 | 102 | 3 | 105 |
 | 0.4.0 | 213 | 4 | 217 |
+| 0.5.0 | 311 | 5 | 316 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0"]
-    y-axis "Pruebas aprobadas" 0 --> 250
-    bar [45, 105, 217]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0"]
+    y-axis "Pruebas aprobadas" 0 --> 350
+    bar [45, 105, 217, 316]
 ```
 
 La cantidad de pruebas constituye
@@ -2776,6 +2813,56 @@ un indicador de evolución del proyecto.
 
 No representa por sí sola una medición
 completa de cobertura o calidad.
+
+---
+
+### 15.31. HU-007 — estrategia y resultados
+
+98 nuevas pruebas unitarias: 76 del servicio y 22 del validador de
+logotipos. La integración de identidad visual agrupa 19 controles
+(incluye protección de rutas, contexto, colores, herencia, imágenes,
+restablecimiento, estados deportivos y relaciones referenciales).
+Se ejecutó en `altosistemahu004test` con backend aislado en puerto 3001.
+Las pruebas del servicio usan repositorio simulado; la integración
+utiliza MySQL real y datos ficticios identificados con UUID.
+
+Durante el desarrollo se detectó una copia truncada de Ediciones.css;
+la recuperación visual fue confirmada. No se confirmó la causa exacta
+de la demora en actualizar el CSS. También se detectó salida por menú
+lateral sin advertencia: se migró a Data Router y se agregó `useBlocker`,
+diálogo, protección de recarga y evento cancelable de cierre de sesión.
+Las repruebas manuales fueron satisfactorias. El lint y el build no
+sustituyen una prueba visual ni detectan necesariamente CSS truncado.
+
+| Control | Resultado |
+|---|---|
+| Pruebas unitarias | 311/311 |
+| Integraciones aisladas | 5/5 |
+| Total acumulado | 316/316 |
+| Regresión unitaria | 316 detectadas, 311 aprobadas, 5 omitidas, 0 fallidas |
+| Instalación limpia | 5/5 en `altosistemahu007fresh` |
+| Idempotencia | 5 registradas, 0 pendientes |
+| ESLint posterior a corrección | Sin errores ni advertencias informadas |
+| Build posterior a corrección | Exitoso, 2,44 s |
+| Auditoría npm | 0 vulnerabilidades detectadas en ambos proyectos |
+| Emulación móvil | 390 × 844 px, satisfactoria |
+| Versionado local | Seis archivos actualizados a 0.5.0 |
+| CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
+| Publicación de v0.5.0 | Pendiente de commit y push |
+
+La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
+se aprobaron por separado durante HU-007; el total no cuenta sus
+controles internos ni repeticiones como pruebas adicionales.
+Las auditorías y duraciones corresponden al entorno y momento de ejecución.
+
+El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
+la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
+y la aprobación integral de HU-007. Quedan la revisión final de Git,
+el commit y el push. El build de 2,44 s precedió al cambio de versión;
+no se documenta una nueva compilación posterior. La validación
+móvil física, la confirmación visual específica de WEBP (validado en
+backend), la restauración efectiva del respaldo, las pruebas de carga
+y la auditoría formal de accesibilidad no se han acreditado.
 
 ---
 
@@ -2872,7 +2959,8 @@ aprobados sin completar su validación.
 | Consolidación arquitectónica | 0.1.3 | `f2475a7` |
 | HU-004 | 0.2.0 | `27654c0` |
 | HU-005 | 0.3.0 | `ccfb4d2` |
-| HU-006 | 0.4.0 | Pendiente |
+| HU-006 | 0.4.0 | `7ef577e` |
+| HU-007 | 0.5.0 | Aprobada; publicación pendiente |
 
 ---
 
@@ -2914,7 +3002,7 @@ La actualización de la versión npm
 podrá realizarse mediante:
 
 ```bash
-npm version 0.4.0 --no-git-tag-version
+npm version 0.5.0 --no-git-tag-version
 ```
 
 Podrá utilizarse `--ignore-scripts`
@@ -2989,6 +3077,11 @@ mediante Git.
 
 ### 17.8. Coherencia de v0.4.0
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 Se realizaron las siguientes actualizaciones:
 
 | Archivo | Versión prevista |
@@ -3009,6 +3102,18 @@ con la versión de paquete 0.4.0.
 La verificación conjunta de los ocho
 valores internos de versión permanece
 pendiente del cierre técnico.
+
+---
+
+### 17.9. Coherencia de v0.5.0
+
+Se actualizó `version` a 0.5.0 en los dos `package.json` y los dos
+`src/config/app.config.js`. En cada proyecto se ejecutó
+`npm install --package-lock-only --ignore-scripts` para sincronizar
+el lockfile (backend 98 paquetes, frontend 153, cero vulnerabilidades).
+El reinicio del backend y el Dashboard v0.5.0 fueron confirmados.
+La comprobación conjunta de los ocho valores y un nuevo build
+posterior al versionado no se han documentado.
 
 ---
 
@@ -3387,6 +3492,11 @@ en v0.3.0 mediante el commit `ccfb4d2`.
 
 ### 21.6. Estado de cierre de HU-006
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 - [x] Alcance funcional definido y aprobado.
 - [x] Modelo de categorías implementado.
 - [x] Respaldo preventivo.
@@ -3430,30 +3540,30 @@ en v0.3.0 mediante el commit `ccfb4d2`.
 
 ### 21.7. Estado actual del proyecto
 
-Versión local:
+Versión local: **0.5.0**. Última versión consolidada: **0.4.0** (`7ef577e`).
+Historia aprobada, en consolidación Git: **HU-007 — Identidad visual de competiciones**.
+Próxima historia: **HU-008 — Selección del contexto deportivo**.
 
-**0.4.0**
+### 21.8. Lista de cierre de HU-007
 
-Última versión consolidada:
+- [x] Alcance, migración 005 y backend.
+- [x] Editor, herencia, selector cromático y logotipos.
+- [x] Protección de cambios y repruebas de navegación.
+- [x] Pruebas manuales de escritorio y emulación móvil.
+- [x] 311 unitarias y cinco integraciones aprobadas por separado.
+- [x] Auditorías npm, lint y build previos al versionado final.
+- [x] Instalación limpia e idempotencia.
+- [x] Actualización de seis archivos de versión.
+- [x] Siete documentos reemplazados y ocho capturas revisadas; rutas de capturas comprobadas en `git status`.
+- [x] Backend reiniciado y Dashboard v0.5.0 confirmados.
+- [ ] Comprobación conjunta de los valores de versión y build posterior al versionado (no acreditado).
+- [x] Limpieza final de datos demostrativos confirmada.
+- [ ] Revisión final Git.
+- [x] CHECK integral y aprobación explícita (30/11/2026).
+- [ ] Commit y push.
 
-**0.3.0**
-
-Historia de usuario en proceso de cierre:
-
-**HU-006 — Gestión de categorías**
-
-Próxima historia de usuario:
-
-**HU-007 — Identidad visual de competiciones**
-
-HU-007 no se iniciará hasta completar
-la aprobación integral y consolidación
-de HU-006.
-
-Las verificaciones futuras fuera del
-alcance actual permanecen registradas
-en las secciones de calidad,
-persistencia y seguridad.
+No comenzar HU-008 hasta completar el cierre formal de HU-007.
+Las limitaciones fuera del alcance se registran en 15.31.
 
 ---
 

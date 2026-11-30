@@ -2,9 +2,9 @@
 
 ### Sistema integral de gestión deportiva
 
-![Version](https://img.shields.io/badge/Versión-0.4.0-3333FF)
+![Version](https://img.shields.io/badge/Versión-0.5.0-3333FF)
 ![Estado](https://img.shields.io/badge/Estado-En%20desarrollo-orange)
-![Tests](https://img.shields.io/badge/Tests-217%2F217-success)
+![Tests](https://img.shields.io/badge/Tests-316%2F316-success)
 ![React](https://img.shields.io/badge/Frontend-React-61DAFB)
 ![Node.js](https://img.shields.io/badge/Backend-Node.js-339933)
 ![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1)
@@ -34,7 +34,183 @@ mantenibilidad y escalabilidad.
 
 ---
 
-## 🆕 Novedades de la v0.4.0
+## 🆕 Novedades de la v0.5.0
+
+### HU-007 — Identidad visual de competiciones
+
+Cada torneo, edición y categoría puede personalizar
+su identidad visual de manera independiente, sin alterar
+el Sistema de Diseño institucional v1.0.
+
+La configuración es opcional y se resuelve dinámicamente
+para cada propiedad, desde el nivel más específico hasta
+el valor predeterminado.
+
+```mermaid
+flowchart TD
+    C[CATEGORÍA] --> E[EDICIÓN]
+    E --> T[TORNEO]
+    T --> P[PREDETERMINADO]
+```
+
+Se utiliza el primer valor propio disponible en ese recorrido.
+Un cambio en un nivel superior se propaga a sus descendientes
+únicamente para las propiedades que no tengan valor propio.
+
+### Paleta cromática
+
+| Propiedad | Campo | Valor predeterminado |
+|---|---|---|
+| Principal | `color_principal` | `#3333FF` |
+| Secundario | `color_secundario` | `#FFFFFF` |
+| Acento | `color_acento` | `#F5C542` |
+| Fondo | `color_fondo` | `#080808` |
+| Texto | `color_texto` | `#F5F5F5` |
+
+- Selector avanzado de tonalidad, saturación y luminosidad.
+- Entrada HEX sincronizada y muestras de colores rápidos.
+- Captura de color mediante EyeDropper cuando el navegador lo admite.
+- Colores sólidos normalizados al formato `#RRGGBB`.
+- Indicación de procedencia de cada propiedad.
+- Vista previa dinámica y advertencias de contraste no bloqueantes.
+- Guardado parcial, descarte y restablecimiento individual.
+
+### Logotipos
+
+- Selección y previsualización antes de guardar.
+- Formatos PNG, JPEG y WEBP estáticos.
+- Tamaño máximo: 2 MiB (2.097.152 bytes).
+- Dimensiones máximas: 4096 × 4096 píxeles.
+- Validación de MIME, firma y decodificación en el backend mediante Sharp.
+- Conservación de los bytes originales, proporciones y transparencia.
+- Persistencia binaria en MySQL, sin directorio de archivos de carga.
+- Reemplazo directo y eliminación del logotipo propio.
+- Recuperación del logotipo heredado o marcador neutro si no existe ninguno.
+- Guardado independiente de la paleta cromática.
+
+### Interfaz y protección de cambios
+
+El botón IDENTIDAD VISUAL se encuentra en las tarjetas de
+TORNEOS, EDICIONES y CATEGORÍAS. No constituye un módulo
+independiente del menú lateral.
+
+Se utiliza un editor contextual reutilizable con indicación
+jerárquica y una tabla de muestra. Esta previsualización es
+ilustrativa; no contiene estadísticas reales ni exporta PNG.
+
+La migración a `createBrowserRouter` y `RouterProvider`
+permite interceptar la navegación interna con `useBlocker`.
+Un diálogo de confirmación protege los cambios no guardados.
+La recarga del navegador y el cierre de sesión cuentan con
+advertencias específicas. Las operaciones de guardado en curso
+bloquean la salida interna y el cierre de sesión.
+
+El restablecimiento completo requiere confirmación y elimina
+únicamente la configuración propia del nivel seleccionado.
+Los datos deportivos y las identidades propias de otras
+entidades permanecen intactos.
+
+Los torneos archivados, ediciones finalizadas y categorías
+archivadas permiten editar su identidad visual.
+
+### Alcance del incremento
+
+No se incluyen logotipos de equipos, identidades de copas,
+selección global del contexto deportivo, estadísticas reales
+ni exportación de publicaciones. Estas funcionalidades
+corresponden a historias de usuario posteriores.
+
+---
+
+## 📸 Capturas de pantalla — v0.5.0
+
+Las siguientes ocho capturas corresponden a la implementación
+real de HU-007 y fueron revisadas durante el cierre técnico.
+Los registros deportivos son demostrativos. La tabla de muestra
+no representa estadísticas reales ni el diseño definitivo de las
+publicaciones exportables.
+
+### 35 — Editor de identidad visual del torneo
+
+![Editor de identidad visual del torneo](docs/capturas/35-identidad-visual-torneo-v050.png)
+
+El torneo PRUEBA dispone de cinco propiedades cromáticas,
+selector avanzado, logotipo y vista previa simultánea. La
+paleta personalizada no modifica la identidad institucional.
+
+### 36 — Selector cromático avanzado
+
+![Selector cromático avanzado](docs/capturas/36-selector-cromatico-v050.png)
+
+Detalle del área de saturación y luminosidad, tonalidad,
+controles de saturación y brillo, entrada HEX, cuentagotas,
+colores rápidos y acciones de guardado y descarte. Se observa
+el indicador de un color modificado sin guardar.
+
+### 37 — Herencia jerárquica
+
+![Herencia de identidad visual](docs/capturas/37-herencia-identidad-v050.png)
+
+La edición NOCTURNO del torneo PRUEBA utiliza un color
+principal propio y conserva los restantes colores heredados
+del torneo. El editor identifica la procedencia por propiedad
+y actualiza la vista previa según la identidad efectiva.
+
+### 38 — Gestión de logotipos
+
+![Gestión y previsualización de logotipos](docs/capturas/38-logotipo-v050.png)
+
+Comparación del logotipo vigente con una nueva imagen PNG
+seleccionada, todavía sin guardar. Se muestran procedencia,
+formato, tamaño y acciones de guardado y cancelación.
+
+### 39 — Advertencias de contraste
+
+![Advertencia de contraste cromático](docs/capturas/39-contraste-v050.png)
+
+Ejemplo de contraste insuficiente entre el color secundario
+blanco y el principal `#F4F4F4`, con una relación de 1,10:1.
+La advertencia es informativa y no impide guardar la paleta.
+
+### 40 — Protección de navegación
+
+![Confirmación de salida con cambios pendientes](docs/capturas/40-proteccion-navegacion-v050.png)
+
+El diálogo institucional advierte sobre modificaciones no
+persistidas y permite permanecer en el editor o salir sin guardar.
+La navegación interna se intercepta mediante Data Router.
+
+### 41 — Adaptación móvil
+
+<p align="center">
+  <img src="docs/capturas/41-movil-identidad-v050.png" alt="Editor de identidad visual en emulación móvil" width="40%">
+</p>
+
+Distribución vertical del editor y controles cromáticos adaptados
+al ancho disponible. Las pruebas funcionales se realizaron mediante
+emulación de 390 × 844 px; la resolución exacta no aparece en este
+recorte. No constituye una prueba en un teléfono físico.
+
+### 42 — Pruebas automatizadas
+
+![Resultados de pruebas automatizadas v0.5.0](docs/capturas/42-pruebas-v050.png)
+
+Ejecución de `npm test` registrada para la evidencia:
+
+- 316 pruebas detectadas.
+- 311 pruebas aprobadas.
+- 5 integraciones omitidas intencionalmente.
+- 0 fallidas, 0 canceladas y 0 TODO.
+- Duración: 1304,8525 ms.
+
+Las cinco integraciones se aprobaron en ejecuciones separadas.
+Resultado acumulado: **316/316 pruebas aprobadas**.
+
+**Evidencias revisadas: 8/8 de v0.5.0, 42 acumuladas.**
+
+---
+
+## 📜 Novedades de la v0.4.0 — Registro histórico
 
 ### HU-006 — Gestión de categorías
 
@@ -210,7 +386,8 @@ en el menú lateral.
 
 ---
 
-## 📸 Capturas de pantalla — v0.4.0
+<details>
+<summary>📸 Ver las cinco capturas históricas de v0.4.0</summary>
 
 Las siguientes cinco capturas corresponden
 a la implementación real de HU-006.
@@ -274,6 +451,8 @@ Las cuatro integraciones se aprobaron
 en ejecuciones separadas.
 
 Resultado acumulado: **217/217 pruebas aprobadas**.
+
+</details>
 
 ---
 
@@ -499,8 +678,9 @@ Características:
 - Compatibilidad con movimiento reducido.
 
 La identidad institucional es independiente
-de las futuras identidades visuales de las
-competiciones y publicaciones deportivas.
+de las identidades visuales de las competiciones,
+implementadas desde v0.5.0, y de las futuras
+publicaciones deportivas.
 
 <details>
 <summary>📸 Ver las once capturas históricas de v0.2.0</summary>
@@ -615,6 +795,7 @@ Resultado acumulado: 45/45.
 
 - Administrar múltiples competiciones.
 - Organizar ediciones y categorías.
+- Personalizar la identidad visual de las competiciones.
 - Gestionar equipos e inscripciones.
 - Digitalizar listas de buena fe.
 - Registrar acontecimientos deportivos.
@@ -645,7 +826,8 @@ Resultado acumulado: 45/45.
 | express-session | Gestión de sesiones |
 | express-mysql-session | Persistencia de sesiones |
 | express-rate-limit | Limitación de solicitudes |
-| React Router | Navegación |
+| React Router | Navegación mediante Data Router |
+| Sharp | Validación y decodificación de logotipos |
 | Lucide React | Iconografía |
 | Fontsource | Tipografías locales |
 | ESLint | Análisis estático |
@@ -736,6 +918,26 @@ Las relaciones utilizan restricciones referenciales
 para evitar eliminaciones accidentales de contextos
 con información dependiente.
 
+### Persistencia de identidad visual
+
+```mermaid
+erDiagram
+    TORNEOS ||--o| IDENTIDAD_VISUAL_TORNEOS : personaliza
+    EDICIONES ||--o| IDENTIDAD_VISUAL_EDICIONES : personaliza
+    CATEGORIAS ||--o| IDENTIDAD_VISUAL_CATEGORIAS : personaliza
+```
+
+Cada entidad puede disponer de una fila de personalización.
+Las claves primarias son también claves foráneas al nivel
+correspondiente. Los valores nulos representan ausencia de
+personalización y permiten resolver la herencia por propiedad.
+
+La eliminación de una entidad elimina su identidad visual
+mediante `ON DELETE CASCADE`. Las restricciones deportivas
+entre torneos, ediciones y categorías siguen siendo restrictivas.
+La resolución se realiza en el backend mediante transacciones
+y bloqueos de contexto, sin duplicar valores heredados.
+
 ### Principios arquitectónicos
 
 - Separación de responsabilidades.
@@ -765,6 +967,8 @@ ALTO-SISTEMA/
 │   │   ├── repositories/
 │   │   ├── routes/
 │   │   ├── services/
+│   │   ├── utils/
+│   │   │   └── logo.validator.js
 │   │   ├── create-admin.js
 │   │   ├── migrate.js
 │   │   └── server.js
@@ -777,7 +981,8 @@ ALTO-SISTEMA/
 │       ├── 001_usuarios.sql
 │       ├── 002_torneos.sql
 │       ├── 003_ediciones.sql
-│       └── 004_categorias.sql
+│       ├── 004_categorias.sql
+│       └── 005_identidad_visual.sql
 │
 ├── docs/
 │   ├── capturas/
@@ -791,6 +996,11 @@ ALTO-SISTEMA/
 │   ├── public/
 │   ├── src/
 │   │   ├── assets/
+│   │   ├── components/
+│   │   │   ├── SelectorColor.jsx
+│   │   │   ├── GestorLogo.jsx
+│   │   │   ├── VistaPreviaIdentidad.jsx
+│   │   │   └── ...
 │   │   ├── config/
 │   │   ├── layouts/
 │   │   ├── pages/
@@ -800,6 +1010,8 @@ ALTO-SISTEMA/
 │   │   │   ├── Ediciones.css
 │   │   │   ├── Categorias.jsx
 │   │   │   ├── Categorias.css
+│   │   │   ├── IdentidadVisual.jsx
+│   │   │   ├── IdentidadVisual.css
 │   │   │   └── ...
 │   │   ├── services/
 │   │   ├── styles/
@@ -875,6 +1087,15 @@ componentes del proyecto.
 - Restricciones según el contexto administrativo.
 - Protección referencial entre torneos, ediciones y categorías.
 
+### Identidad visual de competiciones
+
+- Personalización opcional por torneo, edición y categoría.
+- Herencia dinámica e independiente de colores y logotipos.
+- Selector cromático avanzado y contraste orientativo.
+- Previsualización, persistencia y restablecimiento.
+- Protección de modificaciones no guardadas.
+- Adaptación responsive del editor.
+
 ### Persistencia
 
 - Pool de conexiones.
@@ -904,7 +1125,7 @@ componentes del proyecto.
 | Módulo | Estado |
 |---|---|
 | Inicio | Implementado |
-| Torneos | Implementado y verificado; incluye ediciones y categorías |
+| Torneos | Implementado y verificado; incluye ediciones, categorías e identidad visual |
 | Equipos | Pendiente |
 | Listas de buena fe | Pendiente |
 | Partidos | Pendiente |
@@ -924,7 +1145,8 @@ Los módulos pendientes presentan una
 pantalla provisional identificada.
 
 Ediciones y categorías son niveles internos
-del módulo TORNEOS.
+del módulo TORNEOS. La identidad visual es una
+funcionalidad contextual de los tres niveles.
 
 No constituyen módulos independientes
 del menú lateral.
@@ -939,20 +1161,21 @@ del menú lateral.
 | 002 | `002_torneos.sql` | Registro de competiciones |
 | 003 | `003_ediciones.sql` | Ediciones, estados, fechas y relación restrictiva con torneos |
 | 004 | `004_categorias.sql` | Categorías, estados administrativos y relación restrictiva con ediciones |
+| 005 | `005_identidad_visual.sql` | Personalización cromática y logotipos por nivel |
 
-### Estado de la migración 004
+### Estado de la migración 005
 
 | Base de datos | Migraciones aplicadas |
 |---|---:|
-| Base principal | 4/4 |
-| Base aislada de pruebas | 4/4 |
+| Base principal | 5/5 |
+| Base aislada de integración | 5/5 |
+| Base aislada de instalación limpia | 5/5 |
 
-La actualización de ambas instalaciones
-existentes se realizó correctamente.
-
-La instalación desde una base vacía y la
-idempotencia de las cuatro migraciones
-deberán comprobarse durante el cierre técnico.
+La actualización de las instalaciones existentes fue
+satisfactoria. La instalación desde cero se comprobó
+con `altosistemahu007fresh`, incluyendo la verificación
+estructural de las tres tablas nuevas. La segunda ejecución
+informó cinco migraciones registradas y ninguna pendiente.
 
 Las migraciones aplicadas deberán conservarse
 sin modificaciones posteriores.
@@ -985,6 +1208,28 @@ Motor de almacenamiento: InnoDB.
 Codificación: utf8mb4.
 
 Intercalación: utf8mb4_unicode_ci.
+
+---
+
+## 🗄️ Tablas de identidad visual
+
+- `identidad_visual_torneos` — PK/FK `torneo_id`.
+- `identidad_visual_ediciones` — PK/FK `edicion_id`.
+- `identidad_visual_categorias` — PK/FK `categoria_id`.
+
+| Campo común | Tipo | Restricción |
+|---|---|---|
+| Cinco campos `color_*` | CHAR(7) | Nulos o HEX válidos, validados por servicio |
+| `logo_datos` | MEDIUMBLOB | Nulo o binario de hasta 2 MiB |
+| `logo_mime` | VARCHAR(50) | Nulo o MIME admitido |
+| `fecha_creacion` | TIMESTAMP | Registro automático |
+| `fecha_actualizacion` | TIMESTAMP | Actualización automática |
+
+Una restricción CHECK exige que los datos y MIME del logo
+sean ambos nulos o ambos válidos dentro del límite establecido.
+Las tablas utilizan InnoDB y `utf8mb4_unicode_ci`.
+Las claves foráneas utilizan `ON DELETE CASCADE` y
+`ON UPDATE RESTRICT`.
 
 ---
 
@@ -1231,6 +1476,69 @@ Pruebas:
 
 ---
 
+## 🔌 API REST — Identidad visual
+
+Rutas base privadas:
+
+- `/api/torneos/:torneoId/identidad-visual`
+- `/api/torneos/:torneoId/ediciones/:edicionId/identidad-visual`
+- `/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/identidad-visual`
+
+| Método | Ruta relativa | Operación |
+|---|---|---|
+| GET | `/` | Consultar identidad propia, efectiva y heredada |
+| PATCH | `/colores` | Actualizar propiedades cromáticas |
+| GET | `/logo` | Obtener el binario del logotipo |
+| PUT | `/logo` | Guardar o reemplazar logotipo propio |
+| DELETE | `/logo` | Eliminar logotipo propio |
+| DELETE | `/` | Restablecer la identidad propia completa |
+
+Ejemplo de actualización parcial:
+
+```json
+{
+    "color_principal": "#DC2626",
+    "color_acento": null
+}
+```
+
+Un valor `null` elimina la personalización de esa propiedad;
+los campos omitidos se conservan. El servicio rechaza campos
+no reconocidos y valores HEX inválidos.
+
+La respuesta JSON incluye `identidad` con `nivel`, `contexto`,
+`propia`, `efectiva` y `heredada`. Los colores efectivos y
+heredados informan `valor` y `origen`. Los descriptores de
+logotipo incluyen `origen`, `entidad_id`, `mime` y `bytes`.
+
+GET `/logo` admite `modo=efectivo` (predeterminado),
+`modo=propio` y `modo=heredado`. Devuelve bytes con el MIME
+correspondiente y encabezados de protección y no-cache.
+PUT `/logo` recibe el binario directamente, no JSON ni base64,
+con Content-Type PNG, JPEG o WEBP.
+
+| Código HTTP | Resultado |
+|---|---|
+| 200 | Operación completada |
+| 400 | Datos, parámetros o imagen inválidos |
+| 401 | Autenticación requerida |
+| 403 | Origen no permitido |
+| 404 | Contexto o logotipo inexistente |
+| 409 | Conflicto de operación |
+| 413 | Archivo demasiado grande |
+| 415 | Formato o tipo de contenido no admitido |
+| 500 | Error interno inesperado |
+
+Componentes del backend: `identidadVisual.routes.js`,
+`identidadVisual.controller.js`, `identidadVisual.service.js`,
+`identidadVisual.repository.js` y `logo.validator.js`.
+
+Componentes del frontend: `IdentidadVisual.jsx`,
+`SelectorColor.jsx`, `GestorLogo.jsx`, `VistaPreviaIdentidad.jsx`,
+sus hojas de estilo y `identidadVisual.service.js`.
+
+---
+
 ## 🎨 Sistema de Diseño v1.0
 
 | Elemento | Definición |
@@ -1269,7 +1577,100 @@ La definición completa se encuentra en:
 
 ---
 
-## 🧪 Resultados de pruebas — v0.4.0
+## 🧪 Resultados de pruebas — v0.5.0
+
+### Pruebas automatizadas
+
+| Tipo | Resultado |
+|---|---:|
+| Unitarias de autenticación | 13/13 |
+| Unitarias de torneos | 30/30 |
+| Unitarias de ediciones | 59/59 |
+| Unitarias de categorías | 111/111 |
+| Validación de logotipos | 22/22 |
+| Servicio de identidad visual | 76/76 |
+| Integración de autenticación | 1/1 |
+| Integración de torneos | 1/1 |
+| Integración de ediciones | 1/1 |
+| Integración de categorías | 1/1 |
+| Integración de identidad visual | 1/1 |
+| **Total acumulado aprobado** | **316/316** |
+
+Los 316 resultados corresponden a 311 pruebas unitarias
+y cinco pruebas integrales ejecutadas por separado.
+Los controles internos y las repeticiones no se suman
+como pruebas adicionales.
+
+### Regresión final documentada
+
+Ejecución registrada en la captura 42, posterior a la actualización de versión.
+
+| Control | Resultado |
+|---|---:|
+| Pruebas detectadas | 316 |
+| Aprobadas | 311 |
+| Omitidas intencionalmente | 5 |
+| Fallidas | 0 |
+| Canceladas | 0 |
+| TODO | 0 |
+| Duración | 1304,8525 ms |
+
+Las integraciones de identidad visual, autenticación y los
+módulos deportivos anteriores fueron aprobadas en ejecuciones
+separadas, sobre el entorno aislado. El tiempo de ejecución
+corresponde al entorno local y no mide capacidad de carga.
+
+### Validaciones funcionales de HU-007
+
+| Bloque | Resultado |
+|---|---|
+| Selector cromático, contraste y persistencia | Aprobado |
+| Herencia y personalización de colores en tres niveles | Aprobado |
+| Restablecimiento individual y propagación dinámica | Aprobado |
+| Descarte y protección de cambios pendientes | Aprobado |
+| Menú lateral, historial interno, sesión y recarga | Aprobado |
+| Selección, previsualización y persistencia de logotipos | Aprobado |
+| Herencia, reemplazo y eliminación de logotipos | Aprobado |
+| Rechazo de formatos y tamaños no admitidos | Aprobado |
+| Restablecimiento completo de edición y torneo | Aprobado |
+| Distribución e interacción móvil emulada (390 × 844) | Aprobado |
+
+Se detectó una regresión visual en EDICIONES asociada a
+una copia truncada de CSS, cuya recuperación visual fue
+confirmada. También se corrigió la salida por navegación
+interna sin confirmación mediante Data Router y un diálogo
+modal. Las repruebas de menú lateral, historial, cierre de
+sesión y recarga resultaron satisfactorias.
+
+### Verificaciones técnicas
+
+| Control | Resultado |
+|---|---|
+| Pruebas unitarias | 311/311 |
+| Integraciones | 5/5 |
+| Migración de instalaciones existentes | Aprobada |
+| Instalación desde cero | 5/5 |
+| Idempotencia | 5 registradas, 0 pendientes |
+| ESLint posterior a corrección de navegación | Sin errores ni advertencias reportados |
+| Build posterior a corrección de navegación | Exitoso, 2,44 s |
+| Auditoría backend | 0 vulnerabilidades detectadas |
+| Auditoría frontend | 0 vulnerabilidades detectadas |
+| Sincronización de versión local | 0.5.0 |
+| Arranque backend y Dashboard v0.5.0 | Confirmados |
+| Build posterior al cambio de versión | No repetido de forma documentada; build anterior aprobado |
+| Evidencias oficiales | 8/8 revisadas |
+| Limpieza de datos demostrativos | Confirmada por el administrador |
+| CHECK integral | Aprobado el 30/11/2026 |
+
+Las auditorías corresponden al momento de su ejecución.
+La prueba móvil física, la confirmación visual específica
+de WEBP y la restauración efectiva de respaldos siguen
+pendientes. WEBP fue validado mediante pruebas del backend.
+
+---
+
+<details>
+<summary>Resultados históricos de v0.4.0 — HU-006</summary>
 
 ### Pruebas automatizadas
 
@@ -1428,12 +1829,13 @@ responsive en el navegador.
 | Arranque de frontend v0.4.0 | Confirmado |
 | Validación funcional | Satisfactoria |
 | Capturas oficiales | 5/5 revisadas |
-| ESLint final | Pendiente de cierre |
-| Compilación final de producción | Pendiente de cierre |
-| Migraciones desde cero | Pendiente de cierre |
-| Idempotencia de migraciones 001 a 004 | Pendiente de cierre |
-| Limpieza final de datos demostrativos | Pendiente de confirmación |
-| CHECK integral | Pendiente de cierre |
+| ESLint final | Aprobado |
+| Compilación final de producción | Aprobada |
+| Migraciones desde cero | 4/4 |
+| Idempotencia de migraciones 001 a 004 | Aprobada |
+| CHECK integral | HU-006 aprobada y consolidada |
+
+</details>
 
 ---
 
@@ -1444,13 +1846,14 @@ responsive en el navegador.
 | v0.2.0 | 45/45 |
 | v0.3.0 | 105/105 |
 | v0.4.0 | 217/217 |
+| v0.5.0 | 316/316 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0"]
-    y-axis "Pruebas aprobadas" 0 --> 250
-    bar [45, 105, 217]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0"]
+    y-axis "Pruebas aprobadas" 0 --> 350
+    bar [45, 105, 217, 316]
 ```
 
 <details>
@@ -1651,7 +2054,7 @@ Nunca publicar el archivo `.env`.
 npm run migrate
 ```
 
-La versión 0.4.0 contempla cuatro
+La versión 0.5.0 contempla cinco
 migraciones estructurales.
 
 ### 5. Crear el administrador inicial
@@ -1714,12 +2117,12 @@ de forma predeterminada.
 
 Resultado esperado sin integraciones habilitadas:
 
-- 217 pruebas totales.
-- 213 aprobadas.
-- 4 omitidas.
+- 316 pruebas totales.
+- 311 aprobadas.
+- 5 omitidas.
 - 0 fallidas.
 
-Las 217 aprobaciones acumuladas se obtuvieron
+Las 316 aprobaciones acumuladas se obtuvieron
 mediante ejecuciones separadas.
 
 ### Pruebas unitarias de categorías
@@ -1730,16 +2133,26 @@ node --test tests/categoria.service.test.js
 
 Resultado esperado: 111 pruebas aprobadas.
 
+### Pruebas unitarias de identidad visual
+
+```bash
+node --test tests/identidadVisual.service.test.js tests/logo.validator.test.js
+```
+
+Resultado esperado: 98 pruebas aprobadas.
+
 ### Integración de autenticación
 
 Variables temporales:
 
 - `ALTO_INTEGRATION_TEST=1`
+- `PORT=3001`
+- `DB_NAME=altosistemahu004test`
 - `ALTO_TEST_USER`
 - `ALTO_TEST_PASSWORD`
 
-Requiere un backend operativo
-y un administrador habilitado.
+Requiere el backend aislado operativo
+y un administrador de pruebas habilitado.
 
 ```bash
 node --test tests/auth.integration.test.js
@@ -1805,8 +2218,30 @@ y de la sesión antes de crear registros deportivos.
 Los registros se identifican mediante UUID
 y se eliminan al finalizar las comprobaciones.
 
+### Integración de identidad visual
+
+Variables temporales:
+
+- `ALTO_IDENTIDAD_VISUAL_INTEGRATION_TEST=1`
+- `DB_NAME=altosistemahu004test`
+- `PORT=3001`
+- `ALTO_TEST_USER=admin_pruebas`
+- `ALTO_TEST_PASSWORD`
+
+```bash
+node --test tests/identidadVisual.integration.test.js
+```
+
+Requiere una base aislada con las cinco migraciones,
+un backend en el puerto 3001 y un administrador de pruebas.
+Verifica autenticación, contextos, herencia, persistencia,
+validación de imágenes, restablecimiento y restricciones.
+Los registros ficticios se limpian al finalizar.
+
 Las integraciones deportivas no deben ejecutarse
-contra la base principal.
+contra la base principal. Configurar `PORT=3001` también
+en las ejecuciones de integración de los módulos anteriores.
+Retirar las variables temporales y credenciales al finalizar.
 
 Consultar el manual de mantenimiento
 antes de habilitar las integraciones.
@@ -1858,8 +2293,8 @@ técnica complementan las evidencias visuales.
 - [ ] ETAPA 02 — Torneos, ediciones, categorías e identidad visual.
   - [x] HU-004 — Gestión integral de torneos.
   - [x] HU-005 — Gestión de ediciones.
-  - [ ] HU-006 — Gestión de categorías: implementada y verificada, pendiente de cierre formal.
-  - [ ] HU-007 — Identidad visual de competiciones.
+  - [x] HU-006 — Gestión de categorías.
+  - [x] HU-007 — Identidad visual de competiciones: aprobada el 30/11/2026.
   - [ ] HU-008 — Selección del contexto deportivo.
 - [ ] ETAPA 03 — Equipos y zonas.
 - [ ] ETAPA 04 — Listas de buena fe.
@@ -1885,15 +2320,16 @@ técnica complementan las evidencias visuales.
 | v0.1.3 | Consolidación arquitectónica | Aprobada |
 | v0.2.0 | HU-004 — Gestión integral de torneos y Sistema de Diseño | Aprobada y consolidada |
 | v0.3.0 | HU-005 — Gestión de ediciones | Aprobada y consolidada |
-| v0.4.0 | HU-006 — Gestión de categorías | Implementada y verificada; pendiente de cierre formal |
+| v0.4.0 | HU-006 — Gestión de categorías | Aprobada y consolidada |
+| v0.5.0 | HU-007 — Identidad visual de competiciones | Aprobada; consolidación Git pendiente |
 
 ---
 
 ## 📌 Estado actual
 
-**Versión local: v0.4.0**
+**Versión local: v0.5.0**
 
-**Última versión consolidada: v0.3.0**
+**Versión consolidada anterior: v0.4.0**
 
 ALTO-SISTEMA se encuentra en desarrollo activo.
 
@@ -1906,22 +2342,23 @@ TORNEO
         └── CATEGORÍA
 ```
 
-HU-006 incorpora la gestión de categorías
-y completa el tercer nivel jerárquico
-de la arquitectura multitorneo.
+HU-006 completó el tercer nivel jerárquico.
+HU-007 incorpora la identidad visual opcional
+e independiente de los tres niveles deportivos.
 
 ### Balance de validación
 
 | Indicador | Resultado |
 |---|---:|
-| Pruebas unitarias aprobadas | 213 |
-| Pruebas de integración aprobadas | 4 |
-| Total acumulado | 217/217 |
-| Controles de integración de HU-006 | 28/28 |
-| Controles funcionales revisados | 17 |
-| Migraciones implementadas | 4 |
-| Capturas oficiales de v0.4.0 | 5 |
-| Bloqueantes funcionales conocidos | 0 |
+| Pruebas unitarias aprobadas | 311 |
+| Pruebas de integración aprobadas | 5 |
+| Total acumulado | 316/316 |
+| Migraciones implementadas | 5 |
+| Instalación limpia e idempotencia | Aprobadas |
+| Adaptación móvil emulada | Aprobada |
+| Capturas oficiales de v0.5.0 | 8/8 revisadas |
+| Capturas acumuladas | 42 |
+| Bloqueantes funcionales detectados en pruebas completadas | Ninguno pendiente |
 
 ### Limitaciones actuales
 
@@ -1936,22 +2373,25 @@ de la arquitectura multitorneo.
 - Indicadores de ediciones mediante consultas adicionales por torneo.
 - Indicadores de categorías mediante una consulta adicional por tarjeta de edición visible.
 - Optimización agregada de indicadores pendiente si el volumen de registros lo requiere.
-- Identidad visual particular de competiciones pendiente.
+- Validación visual específica de WEBP en frontend pendiente.
+- EyeDropper depende de la compatibilidad del navegador.
+- Los indicadores de contraste son orientativos, no una auditoría de accesibilidad.
+- Identidad visual de copas y logotipos de equipos pendientes.
 - Selección global del contexto deportivo pendiente.
 - Módulos deportivos restantes pendientes.
 - Generación de publicaciones PNG pendiente.
 
-### Cierre de HU-006
+### Cierre de HU-007
 
-La implementación y las pruebas funcionales
-se encuentran completadas.
+HU-007 fue aprobada explícitamente por el administrador el 30/11/2026
+tras el CHECK integral. Se confirmaron la limpieza de datos demostrativos,
+el arranque del backend, el Dashboard v0.5.0 y las ocho evidencias.
+Quedan la revisión final del repositorio, el commit y el push.
+El build aprobado precedió al cambio de versión.
 
-La aprobación integral, las verificaciones
-técnicas finales y la publicación en el
-repositorio permanecen pendientes.
-
-HU-007 no se inicia hasta completar
-formalmente el cierre de HU-006.
+HU-006 quedó consolidada mediante el commit `7ef577e`.
+HU-008 no se inicia hasta completar formalmente el cierre
+de HU-007.
 
 
 ---

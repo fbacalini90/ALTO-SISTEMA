@@ -2,9 +2,8 @@
    ALTO-SISTEMA
    SISTEMA DE DISEÑO v1.0
    MÓDULO EDICIONES
-   HU-006 - v0.4.0
+   HU-007 - v0.5.0
    ================================================== */
-
 
 /* CONTENEDOR PRINCIPAL */
 
@@ -15,10 +14,7 @@
     margin-inline: auto;
 }
 
-
-/* ==================================================
-   NAVEGACIÓN
-   ================================================== */
+/* NAVEGACIÓN */
 
 .ediciones-navegacion {
     display: flex;
@@ -49,10 +45,7 @@
     color: var(--color-primary-light);
 }
 
-
-/* ==================================================
-   CABECERA
-   ================================================== */
+/* CABECERA */
 
 .ediciones-cabecera-acciones {
     display: flex;
@@ -60,10 +53,7 @@
     gap: var(--space-2);
 }
 
-
-/* ==================================================
-   CONTEXTO DEPORTIVO
-   ================================================== */
+/* CONTEXTO DEPORTIVO */
 
 .ediciones-contexto {
     display: flex;
@@ -71,10 +61,8 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--space-4);
-    border-left:
-        var(--border-width-accent)
-        solid
-        var(--color-primary);
+    border-left: var(--border-width-accent)
+        solid var(--color-primary);
 }
 
 .ediciones-contexto-identidad {
@@ -100,15 +88,11 @@
     overflow-wrap: anywhere;
 }
 
-
-/* ==================================================
-   INDICADORES
-   ================================================== */
+/* INDICADORES */
 
 .ediciones-indicadores {
     display: grid;
-    grid-template-columns:
-        repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-4);
 }
 
@@ -126,10 +110,7 @@
     color: var(--color-info, #60a5fa);
 }
 
-
-/* ==================================================
-   MENSAJES
-   ================================================== */
+/* MENSAJES */
 
 .ediciones-alerta {
     align-items: center;
@@ -141,20 +122,15 @@
     color: inherit;
 }
 
-
-/* ==================================================
-   FORMULARIO
-   ================================================== */
+/* FORMULARIO */
 
 .ediciones-formulario-panel {
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
     min-width: 0;
-    border-left:
-        var(--border-width-accent)
-        solid
-        var(--color-primary);
+    border-left: var(--border-width-accent)
+        solid var(--color-primary);
 }
 
 .ediciones-formulario-cabecera {
@@ -181,13 +157,11 @@
     color: var(--color-danger-text);
 }
 
-
 /* FECHAS OPCIONALES */
 
 .ediciones-formulario-fechas {
     display: grid;
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: var(--space-4);
 }
@@ -219,10 +193,7 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     color: var(--color-text-secondary);
 }
 
-
-/* ==================================================
-   BÚSQUEDA Y FILTROS
-   ================================================== */
+/* BÚSQUEDA Y FILTROS */
 
 .ediciones-herramientas {
     gap: var(--space-4);
@@ -236,10 +207,7 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     flex-wrap: wrap;
 }
 
-
-/* ==================================================
-   LISTADO
-   ================================================== */
+/* LISTADO */
 
 .ediciones-listado {
     display: flex;
@@ -256,23 +224,17 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
 
 .ediciones-grid {
     display: grid;
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
 }
 
-
-/* ==================================================
-   TARJETAS
-   ================================================== */
+/* TARJETAS */
 
 .ediciones-tarjeta {
     min-width: 0;
     gap: var(--space-4);
-    border-left:
-        var(--border-width-accent)
-        solid
-        var(--color-text-muted);
+    border-left: var(--border-width-accent)
+        solid var(--color-text-muted);
     transition:
         border-color var(--transition-normal),
         background-color var(--transition-normal);
@@ -282,28 +244,21 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     background-color: var(--color-surface-hover);
 }
 
-
 /* COLOR SEGÚN ESTADO */
 
 .ediciones-tarjeta.ediciones-estado-planificada {
-    border-left-color:
-        var(--color-info, #60a5fa);
+    border-left-color: var(--color-info, #60a5fa);
 }
 
 .ediciones-tarjeta.ediciones-estado-en-curso {
-    border-left-color:
-        var(--color-success);
+    border-left-color: var(--color-success);
 }
 
 .ediciones-tarjeta.ediciones-estado-finalizada {
-    border-left-color:
-        var(--color-text-muted);
+    border-left-color: var(--color-text-muted);
 }
 
-
-/* ==================================================
-   IDENTIDAD DE LA EDICIÓN
-   ================================================== */
+/* IDENTIDAD DE LA EDICIÓN */
 
 .ediciones-tarjeta-cabecera {
     display: flex;
@@ -362,10 +317,7 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     color: var(--color-text-secondary);
 }
 
-
-/* ==================================================
-   ESTADOS DEPORTIVOS
-   ================================================== */
+/* ESTADOS DEPORTIVOS */
 
 .ediciones-estado {
     flex-shrink: 0;
@@ -390,10 +342,7 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     border-color: var(--color-border);
 }
 
-
-/* ==================================================
-   DESCRIPCIÓN
-   ================================================== */
+/* DESCRIPCIÓN */
 
 .ediciones-descripcion {
     flex: 1;
@@ -404,15 +353,11 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     overflow-wrap: anywhere;
 }
 
-
-/* ==================================================
-   FECHAS DE LA EDICIÓN
-   ================================================== */
+/* FECHAS DE LA EDICIÓN */
 
 .ediciones-fechas {
     display: grid;
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
 }
 
@@ -423,10 +368,7 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     min-width: 0;
     padding: var(--space-3);
     background-color: var(--color-surface-active);
-    border:
-        1px
-        solid
-        var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
 }
 
@@ -454,7 +396,6 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     overflow-wrap: anywhere;
 }
 
-
 /* ==================================================
    CATEGORÍAS DE LA EDICIÓN
    HU-006
@@ -469,13 +410,11 @@ input[type="date"]:disabled::-webkit-calendar-picker-indicator {
     border-top: 1px solid var(--color-border);
 }
 
-
 /* INDICADORES DE CATEGORÍAS */
 
 .ediciones-categorias-indicadores {
     display: grid;
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-3);
     min-width: 0;
 }
@@ -515,10 +454,10 @@ strong.as-text-success {
     color: var(--color-success);
 }
 
+/* ACCESOS A CATEGORÍAS E IDENTIDAD VISUAL */
 
-/* ACCESO AL MÓDULO DE CATEGORÍAS */
-
-.ediciones-categorias .ediciones-categorias-acceso {
+.ediciones-categorias .ediciones-categorias-acceso,
+.ediciones-categorias .ediciones-identidad-visual-acceso {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -536,31 +475,48 @@ strong.as-text-success {
     overflow-wrap: anywhere;
 }
 
-.ediciones-categorias-acceso svg {
+.ediciones-categorias-acceso svg,
+.ediciones-identidad-visual-acceso svg {
     width: var(--icon-size-md);
     height: var(--icon-size-md);
     flex-shrink: 0;
 }
 
-.ediciones-categorias-acceso:disabled {
+.ediciones-categorias-acceso:disabled,
+.ediciones-identidad-visual-acceso:disabled {
     cursor: not-allowed;
     opacity: 0.5;
 }
 
-.ediciones-categorias-acceso:focus-visible {
+.ediciones-categorias-acceso:focus-visible,
+.ediciones-identidad-visual-acceso:focus-visible {
     outline: 2px solid var(--color-primary-light);
     outline-offset: 3px;
 }
 
-
 /* ==================================================
-   ACCIONES
+   IDENTIDAD VISUAL DE LA EDICIÓN
+   HU-007
    ================================================== */
+
+.ediciones-categorias .ediciones-identidad-visual-acceso {
+    color: var(--color-primary-light, #9999ff);
+    background-color: transparent;
+    border-color: var(--color-primary-light, #9999ff);
+}
+
+.ediciones-categorias
+.ediciones-identidad-visual-acceso:hover:not(:disabled) {
+    color: var(--color-text-primary, #f5f5f5);
+    background-color: var(--color-primary-muted);
+    border-color: var(--color-primary-light, #9999ff);
+}
+
+/* ACCIONES ADMINISTRATIVAS */
 
 .ediciones-tarjeta-acciones {
     display: grid;
-    grid-template-columns:
-        repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-2);
     margin-top: auto;
 }
@@ -577,10 +533,11 @@ strong.as-text-success {
     color: var(--color-danger-text);
 }
 
-
 /* ==================================================
-   ESCRITORIOS MEDIANOS
+   ADAPTACIÓN RESPONSIVE
    ================================================== */
+
+/* ESCRITORIOS MEDIANOS */
 
 @media (max-width: 1250px) {
 
@@ -590,16 +547,12 @@ strong.as-text-success {
 
 }
 
-
-/* ==================================================
-   TABLETS Y CELULARES
-   ================================================== */
+/* TABLETS Y CELULARES */
 
 @media (max-width: 900px) {
 
     .ediciones-indicadores {
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: var(--space-3);
     }
 
@@ -620,8 +573,7 @@ strong.as-text-success {
     .ediciones-herramientas .as-filters {
         width: 100%;
         display: grid;
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .ediciones-herramientas .as-filter {
@@ -630,10 +582,7 @@ strong.as-text-success {
 
 }
 
-
-/* ==================================================
-   CELULARES PEQUEÑOS
-   ================================================== */
+/* CELULARES PEQUEÑOS */
 
 @media (max-width: 480px) {
 
@@ -712,7 +661,6 @@ strong.as-text-success {
         gap: var(--space-1);
     }
 
-
     /* CATEGORÍAS EN MÓVILES */
 
     .ediciones-categorias {
@@ -738,12 +686,11 @@ strong.as-text-success {
         font-size: 22px;
     }
 
-    .ediciones-categorias
-    .ediciones-categorias-acceso {
+    .ediciones-categorias .ediciones-categorias-acceso,
+    .ediciones-categorias .ediciones-identidad-visual-acceso {
         padding-inline: var(--space-2);
         font-size: 12px;
     }
-
 
     /* ACCIONES ADMINISTRATIVAS */
 
@@ -759,10 +706,7 @@ strong.as-text-success {
 
 }
 
-
-/* ==================================================
-   CELULARES MUY ESTRECHOS
-   ================================================== */
+/* CELULARES MUY ESTRECHOS */
 
 @media (max-width: 360px) {
 
@@ -778,17 +722,14 @@ strong.as-text-success {
         font-size: 20px;
     }
 
-    .ediciones-categorias
-    .ediciones-categorias-acceso {
+    .ediciones-categorias .ediciones-categorias-acceso,
+    .ediciones-categorias .ediciones-identidad-visual-acceso {
         font-size: 11px;
     }
 
 }
 
-
-/* ==================================================
-   MOVIMIENTO REDUCIDO
-   ================================================== */
+/* MOVIMIENTO REDUCIDO */
 
 @media (prefers-reduced-motion: reduce) {
 
@@ -796,7 +737,8 @@ strong.as-text-success {
         transition: none;
     }
 
-    .ediciones-categorias-acceso {
+    .ediciones-categorias-acceso,
+    .ediciones-identidad-visual-acceso {
         transition: none;
     }
 

@@ -1,0 +1,478 @@
+/* ==================================================
+   ALTO-SISTEMA
+   GESTOR DE LOGOTIPOS
+   ================================================== */
+
+.gestor-logo {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 16px;
+  padding: 20px;
+
+  color: #f5f5f5;
+  background: #181818;
+
+  border: 1px solid #303030;
+  border-radius: 10px;
+
+  box-sizing: border-box;
+}
+
+.gestor-logo *,
+.gestor-logo *::before,
+.gestor-logo *::after {
+  box-sizing: border-box;
+}
+
+
+/* CABECERA */
+
+.gestor-logo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 12px;
+}
+
+.gestor-logo-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #9999ff;
+}
+
+.gestor-logo-titulo > h2 {
+  margin: 0;
+
+  color: #f5f5f5;
+
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.gestor-logo-estado {
+  padding: 5px 10px;
+
+  color: #b5b5ff;
+  background: rgba(51, 51, 255, 0.12);
+
+  border: 1px solid rgba(153, 153, 255, 0.25);
+  border-radius: 6px;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+
+/* DISTRIBUCION DE VISTAS */
+
+.gestor-logo-vistas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 16px;
+}
+
+.gestor-logo-vistas-dobles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gestor-logo-vista {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 8px;
+}
+
+.gestor-logo-vista > h3 {
+  margin: 0;
+
+  color: #a3a3a3;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+
+/* CONTENEDOR DE IMAGEN */
+
+.gestor-logo-imagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 200px;
+
+  padding: 16px;
+
+  background-color: #202020;
+
+  background-image:
+    linear-gradient(45deg, #292929 25%, transparent 25%),
+    linear-gradient(-45deg, #292929 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #292929 75%),
+    linear-gradient(-45deg, transparent 75%, #292929 75%);
+
+  background-size: 20px 20px;
+
+  background-position:
+    0 0,
+    0 10px,
+    10px -10px,
+    -10px 0;
+
+  border: 1px solid #303030;
+  border-radius: 6px;
+
+  overflow: hidden;
+}
+
+.gestor-logo-imagen > img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: center;
+
+  user-select: none;
+}
+
+
+/* ESTADOS SIN IMAGEN */
+
+.gestor-logo-vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  gap: 10px;
+
+  color: #a3a3a3;
+
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.gestor-logo-vacio > svg {
+  color: #858585;
+
+  flex-shrink: 0;
+}
+
+.gestor-logo-cargando {
+  animation: gestor-logo-girar 900ms linear infinite;
+}
+
+@keyframes gestor-logo-girar {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* INFORMACION DEL ARCHIVO */
+
+.gestor-logo-detalles {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 4px;
+
+  color: #a3a3a3;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.gestor-logo-nombre {
+  color: #f5f5f5;
+
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.gestor-logo-pendiente {
+  color: #f59e0b;
+
+  font-weight: 600;
+}
+
+
+/* SELECTOR DE ARCHIVOS */
+
+.gestor-logo-input {
+  display: none;
+}
+
+
+/* ESTILOS COMUNES DE BOTONES */
+
+.gestor-logo-seleccionar,
+.gestor-logo-guardar,
+.gestor-logo-cancelar,
+.gestor-logo-eliminar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 44px;
+
+  gap: 8px;
+  padding: 10px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    border-color 120ms ease;
+}
+
+.gestor-logo button > svg {
+  flex-shrink: 0;
+}
+
+
+/* BOTON DE SELECCION */
+
+.gestor-logo-seleccionar {
+  min-height: 54px;
+
+  color: #f5f5f5;
+  background: #202020;
+
+  border: 1px dashed #626262;
+}
+
+.gestor-logo-seleccionar:hover:not(:disabled) {
+  color: #ffffff;
+  background: rgba(51, 51, 255, 0.12);
+
+  border-color: #9999ff;
+}
+
+
+/* TEXTOS DE AYUDA */
+
+.gestor-logo-ayuda {
+  margin: 0;
+
+  color: #a3a3a3;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* MENSAJES DE ERROR */
+
+.gestor-logo-error {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 8px;
+  padding: 12px;
+
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.10);
+
+  border: 1px solid rgba(239, 68, 68, 0.30);
+  border-radius: 6px;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.gestor-logo-error > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.gestor-logo-error > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+
+/* ACCIONES */
+
+.gestor-logo-acciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+
+/* GUARDAR */
+
+.gestor-logo-guardar {
+  color: #ffffff;
+  background: #3333ff;
+}
+
+.gestor-logo-guardar:hover:not(:disabled) {
+  background: #4848ff;
+}
+
+.gestor-logo-guardar:active:not(:disabled) {
+  background: #2929d9;
+}
+
+
+/* CANCELAR */
+
+.gestor-logo-cancelar {
+  color: #f5f5f5;
+  background: #202020;
+
+  border-color: #484848;
+}
+
+.gestor-logo-cancelar:hover:not(:disabled) {
+  background: #282828;
+
+  border-color: #626262;
+}
+
+
+/* ELIMINACION DE LOGOTIPO PROPIO */
+
+.gestor-logo-eliminacion {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+  padding-top: 16px;
+
+  border-top: 1px solid #303030;
+}
+
+.gestor-logo-eliminar {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.08);
+
+  border-color: rgba(239, 68, 68, 0.30);
+}
+
+.gestor-logo-eliminar:hover:not(:disabled) {
+  color: #ffffff;
+  background: #b91c1c;
+
+  border-color: #ef4444;
+}
+
+
+/* ACCESIBILIDAD */
+
+.gestor-logo button:focus-visible {
+  outline: 2px solid #9999ff;
+  outline-offset: 3px;
+}
+
+.gestor-logo button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+/* RESPONSIVE */
+
+@media (min-width: 1440px) {
+  .gestor-logo-imagen {
+    height: 240px;
+  }
+}
+
+@media (max-width: 900px) {
+  .gestor-logo-imagen {
+    height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .gestor-logo {
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .gestor-logo-titulo > h2 {
+    font-size: 23px;
+  }
+
+  .gestor-logo-vistas-dobles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gestor-logo-imagen {
+    height: 180px;
+    padding: 12px;
+  }
+
+  .gestor-logo-acciones {
+    gap: 8px;
+  }
+
+  .gestor-logo-guardar,
+  .gestor-logo-cancelar,
+  .gestor-logo-eliminar {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .gestor-logo-acciones {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gestor-logo-imagen {
+    height: 150px;
+  }
+}
+
+
+/* MOVIMIENTO REDUCIDO */
+
+@media (prefers-reduced-motion: reduce) {
+  .gestor-logo *,
+  .gestor-logo *::before,
+  .gestor-logo *::after {
+    animation: none;
+    transition: none;
+  }
+}

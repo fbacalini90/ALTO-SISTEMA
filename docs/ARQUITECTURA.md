@@ -1,10 +1,11 @@
 # ALTO-SISTEMA — Arquitectura
 
-Versión de referencia: 0.4.0
+Versión de referencia: 0.5.0
 
-Estado: HU-004 y HU-005 consolidadas.
-HU-006 implementada y verificada funcionalmente.
-Pendiente de CHECK integral y publicación definitiva de HU-006.
+Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
+HU-007 — Identidad visual de competiciones aprobada por el administrador
+el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
+Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
 
 ---
 
@@ -118,9 +119,16 @@ frontend/src/
 │   ├── Ediciones.jsx
 │   ├── Ediciones.css
 │   ├── Categorias.jsx
-│   └── Categorias.css
+│   ├── Categorias.css
+│   ├── IdentidadVisual.jsx
+│   └── IdentidadVisual.css
+├── components/
+│   ├── SelectorColor.jsx / SelectorColor.css
+│   ├── GestorLogo.jsx / GestorLogo.css
+│   └── VistaPreviaIdentidad.jsx / VistaPreviaIdentidad.css
 ├── services/
-│   └── api.js
+│   ├── api.js
+│   └── identidadVisual.service.js
 ├── styles/
 │   ├── tokens.css
 │   ├── typography.css
@@ -226,7 +234,7 @@ Contempla:
 
 - URL base configurable.
 - Métodos GET, POST, PUT, PATCH y DELETE.
-- Envío de solicitudes JSON.
+- Envío de solicitudes JSON y binarios de imagen (`putBlob`, `getBlob`).
 - Recepción de respuestas.
 - Inclusión de credenciales de sesión.
 - Tratamiento de errores HTTP.
@@ -285,6 +293,39 @@ pertenencia de los registros solicitados.
 La selección jerárquica de estas pantallas
 no equivale todavía a la selección global
 del contexto deportivo prevista en HU-008.
+
+---
+
+### 3.8. Editor contextual y navegación de HU-007
+
+El acceso IDENTIDAD VISUAL se integra en las tarjetas de TORNEOS,
+EDICIONES y CATEGORÍAS, sin nueva opción del menú lateral. Las rutas
+privadas corresponden a las rutas de la API sin el prefijo `/api`.
+`IdentidadVisual.jsx` reutiliza `SelectorColor`, `GestorLogo` y
+`VistaPreviaIdentidad`, con hojas CSS propias y un servicio contextual.
+El selector incorpora campo de saturación y brillo, control de tono,
+HEX sincronizado, muestras rápidas y EyeDropper cuando está disponible.
+La alternativa manual permanece disponible. Se muestra el origen de
+cada propiedad y una vista previa ilustrativa con tabla de muestra.
+El contraste se informa de forma orientativa (4,5:1 para texto/fondo y
+secundario/principal, 3:1 para acento/fondo); no bloquea el guardado ni
+constituye una auditoría de accesibilidad.
+
+App.jsx utiliza `createBrowserRouter`, `createRoutesFromElements` y
+`RouterProvider`, con contexto de sesión y una instancia estable del
+router. El editor utiliza `useBlocker` y un diálogo modal para VOLVER,
+menú lateral e historial interno. `beforeunload` solicita confirmación
+al recargar o cerrar la pestaña según las capacidades del navegador.
+El evento cancelable `alto:solicitar-cierre-sesion` se emite antes de
+llamar al endpoint de logout. Cancelar conserva el borrador; confirmar
+lo descarta al salir. Durante guardado se impide confirmar una salida
+interna o cerrar sesión. La advertencia de recarga nativa no garantiza
+impedir el cierre del navegador. No se generaliza este bloqueo a otros
+módulos que no lo implementen.
+
+El servicio `api.js` mantiene la sesión y el tratamiento de errores,
+y añade soporte para Blob y cancelación de solicitudes. Las URL
+locales de previsualización se liberan cuando dejan de utilizarse.
 
 ---
 
@@ -1443,7 +1484,7 @@ ediciones lo justifique.
 | Entidad | Categoría |
 | Tabla | `categorias` |
 | Migración | `004_categorias.sql` |
-| Estado | Implementado y verificado; cierre formal pendiente |
+| Estado | Aprobado y consolidado en v0.4.0 |
 
 La categoría representa una subdivisión
 deportiva independiente de una edición.
@@ -2289,6 +2330,78 @@ permanece pendiente.
 
 ---
 
+### 8.19. Módulo de identidad visual (HU-007)
+
+La identidad es opcional y se resuelve por cada propiedad, no por
+bloques completos. Se utiliza el primer valor propio disponible:
+
+```text
+CATEGORÍA → EDICIÓN → TORNEO → PREDETERMINADO
+```
+
+En una edición se omite el nivel categoría; en un torneo se omiten
+ambos niveles inferiores. Un valor nulo representa ausencia de
+personalización. Los valores heredados no se copian a los descendientes.
+Un cambio superior se refleja en la siguiente consulta de las entidades
+que no tengan esa propiedad personalizada. Los colores son sólidos,
+normalizados a `#RRGGBB`. El logotipo se resuelve independientemente;
+si no existe ninguno se presenta un marcador neutro.
+
+| Propiedad | Campo | Predeterminado |
+|---|---|---|
+| Principal | `color_principal` | `#3333FF` |
+| Secundario | `color_secundario` | `#FFFFFF` |
+| Acento | `color_acento` | `#F5C542` |
+| Fondo | `color_fondo` | `#080808` |
+| Texto | `color_texto` | `#F5F5F5` |
+
+Restablecer un color o eliminar el logotipo propio recupera la herencia
+sin alterar otras propiedades. El restablecimiento integral elimina
+únicamente la personalización del nivel solicitado, previa confirmación.
+Los datos deportivos y las personalizaciones propias de otras entidades
+se conservan. La edición de identidad está permitida incluso en torneos
+archivados, ediciones finalizadas o categorías archivadas. Esto no modifica
+las restricciones deportivas de creación, reactivación o reapertura.
+
+Las rutas base privadas son:
+
+- `/api/torneos/:torneoId/identidad-visual`
+- `/api/torneos/:torneoId/ediciones/:edicionId/identidad-visual`
+- `/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/identidad-visual`
+
+| Método | Ruta relativa | Operación |
+|---|---|---|
+| GET | `/` | Consultar identidad |
+| PATCH | `/colores` | Modificar colores propios |
+| GET | `/logo` | Recuperar binario (modo efectivo, propio o heredado) |
+| PUT | `/logo` | Guardar o reemplazar binario propio |
+| DELETE | `/logo` | Eliminar logotipo propio |
+| DELETE | `/` | Restablecer identidad propia |
+
+PATCH admite campos cromáticos reconocidos; `null` elimina un valor
+propio y los omitidos permanecen intactos. Se rechazan objetos vacíos,
+campos desconocidos y valores inválidos. Los IDs se validan y se comprueba
+la pertenencia de cada entidad al contexto. El JSON devuelve `identidad`
+con `nivel`, `contexto`, `propia`, `efectiva` y `heredada`. Los colores
+resueltos incluyen `valor` y `origen`; el descriptor de logo contiene
+`origen`, `entidad_id`, `mime` y `bytes`. GET de logo devuelve el binario
+con MIME correcto, `Cache-Control: no-store` y `nosniff`; si no existe,
+responde 404. PUT recibe bytes, no JSON ni base64. Los errores incluyen
+400 (datos inválidos), 401 (sesión), 403 (origen), 404 (contexto o logo),
+409 (conflicto), 413 (tamaño), 415 (tipo no admitido) y 500 (inesperado).
+
+Componentes: `identidadVisual.routes.js`, `identidadVisual.controller.js`,
+`identidadVisual.service.js`, `identidadVisual.repository.js` y
+`src/utils/logo.validator.js`. PNG, JPEG y WEBP estáticos, hasta 2 MiB (2.097.152 bytes) y dimensiones
+máximas de 4096 × 4096 px, hasta 16.777.216 píxeles. El backend valida
+MIME, firma, metadatos y decodificación completa mediante Sharp; rechaza
+animaciones y archivos inválidos. Se conservan los bytes originales,
+incluidos los metadatos que pudieran contener. No se promete saneamiento
+de metadatos. La interfaz realiza comprobaciones preliminares que no
+sustituyen las del servidor. El logo se guarda por separado de los colores.
+
+---
+
 ## 9. SEGURIDAD
 
 ### 9.1. Controles implementados
@@ -2399,7 +2512,8 @@ database/migrations/
 ├── 001_usuarios.sql
 ├── 002_torneos.sql
 ├── 003_ediciones.sql
-└── 004_categorias.sql
+├── 004_categorias.sql
+└── 005_identidad_visual.sql
 ```
 
 | Versión | Responsabilidad |
@@ -2408,6 +2522,7 @@ database/migrations/
 | 002 | Gestión de torneos |
 | 003 | Gestión de ediciones y relación con torneos |
 | 004 | Gestión de categorías y relación con ediciones |
+| 005 | Identidad visual opcional por nivel |
 
 El migrador contempla:
 
@@ -2436,7 +2551,7 @@ la verificación estructural del migrador.
 HU-006 añade `004_categorias.sql` e incorpora
 su correspondiente verificador estructural.
 
-Las migraciones 001, 002 y 003 se conservan.
+Las migraciones 001 a 004 se conservan sin modificaciones. HU-007 añade `005_identidad_visual.sql` y verifica las tres tablas nuevas antes de registrar su aplicación.
 
 ### 10.3. Integridad
 
@@ -2519,6 +2634,11 @@ las pruebas aisladas de instalación.
 
 ### 10.6. Verificación de HU-006
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 La migración 004 fue aplicada
 sobre las instalaciones existentes.
 
@@ -2564,6 +2684,36 @@ en [MANTENIMIENTO.md](MANTENIMIENTO.md).
 
 ---
 
+### 10.8. Migración 005 y persistencia visual
+
+`005_identidad_visual.sql` crea tres tablas InnoDB con `utf8mb4_unicode_ci`:
+
+| Tabla | PK y FK |
+|---|---|
+| `identidad_visual_torneos` | `torneo_id` |
+| `identidad_visual_ediciones` | `edicion_id` |
+| `identidad_visual_categorias` | `categoria_id` |
+
+Cada entidad posee cero o una fila de identidad propia. La PK es INT y
+FK obligatoria, con `ON DELETE CASCADE` y `ON UPDATE RESTRICT`.
+Cinco campos `color_*` de tipo CHAR(7) admiten NULL. `logo_datos`
+MEDIUMBLOB y `logo_mime` VARCHAR(50) admiten NULL; una restricción CHECK
+exige ambos nulos o ambos presentes, MIME permitido y entre 1 y 2.097.152
+bytes. Se registran fechas de creación y actualización automáticas.
+La validación HEX corresponde al servicio. La cascada elimina solo la
+identidad de la entidad eliminada; las relaciones deportivas siguen
+usando RESTRICT. El repositorio aplica transacciones y bloqueos de
+contexto en orden torneo → edición → categoría; no guarda copias de
+valores heredados. Los BLOB no se incluyen en la consulta JSON.
+
+Migración aplicada en la base principal y en `altosistemahu004test`.
+Instalación limpia en `altosistemahu007fresh`: 5/5. Segunda ejecución:
+5 registradas, 0 pendientes. El migrador verifica las tablas nuevas
+al aplicarlas; la idempotencia no constituye una auditoría de deriva
+estructural de todas las tablas ya registradas.
+
+---
+
 ## 11. ARQUITECTURA MULTITORNEO
 
 ### 11.1. Jerarquía objetivo
@@ -2594,7 +2744,7 @@ se encuentren implementadas actualmente.
 | Torneo | Implementado y consolidado |
 | Edición | Implementada y consolidada |
 | Categoría | Implementada y verificada en HU-006 |
-| Identidad visual | Pendiente |
+| Identidad visual | Aprobada en v0.5.0; consolidación Git pendiente |
 | Selección global del contexto deportivo | Pendiente |
 | Restantes entidades deportivas | Pendiente |
 
@@ -2665,8 +2815,8 @@ La ETAPA 02 contempla:
 |---|---|---|
 | HU-004 | Gestión de torneos | Consolidada en v0.2.0 |
 | HU-005 | Gestión de ediciones | Consolidada en v0.3.0 |
-| HU-006 | Gestión de categorías | Verificada en v0.4.0; cierre pendiente |
-| HU-007 | Identidad visual de competiciones | Pendiente |
+| HU-006 | Gestión de categorías | Consolidada en v0.4.0 |
+| HU-007 | Identidad visual de competiciones | Aprobada en v0.5.0; consolidación Git pendiente |
 | HU-008 | Selección del contexto deportivo | Pendiente |
 
 Las etapas posteriores deberán
@@ -3036,6 +3186,11 @@ en la versión 0.3.0.
 
 ### 14.8. Resultados de HU-006 — v0.4.0
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 #### 14.8.1. Pruebas automatizadas
 
 | Tipo | Resultado |
@@ -3302,6 +3457,40 @@ que no hayan sufrido cambios relevantes.
 
 ---
 
+### 14.9. Resultados de HU-007 — v0.5.0
+
+| Control | Resultado |
+|---|---|
+| Pruebas unitarias | 311/311 |
+| Integraciones aisladas | 5/5 |
+| Total acumulado | 316/316 |
+| Regresión unitaria | 316 detectadas, 311 aprobadas, 5 omitidas, 0 fallidas |
+| Instalación limpia | 5/5 en `altosistemahu007fresh` |
+| Idempotencia | 5 registradas, 0 pendientes |
+| ESLint posterior a corrección | Sin errores ni advertencias informadas |
+| Build posterior a corrección | Exitoso, 2,44 s |
+| Auditoría npm | 0 vulnerabilidades detectadas en ambos proyectos |
+| Emulación móvil | 390 × 844 px, satisfactoria |
+| Versionado local | Seis archivos actualizados a 0.5.0 |
+| CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
+| Publicación de v0.5.0 | Pendiente de commit y push |
+
+La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
+se aprobaron por separado durante HU-007; el total no cuenta sus
+controles internos ni repeticiones como pruebas adicionales.
+Las auditorías y duraciones corresponden al entorno y momento de ejecución.
+
+El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
+la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
+y la aprobación integral de HU-007. Quedan la revisión final de Git,
+el commit y el push. El build de 2,44 s precedió al cambio de versión;
+no se documenta una nueva compilación posterior. La validación
+móvil física, la confirmación visual específica de WEBP (validado en
+backend), la restauración efectiva del respaldo, las pruebas de carga
+y la auditoría formal de accesibilidad no se han acreditado.
+
+---
+
 ## 15. CONTROL ARQUITECTÓNICO
 
 Cada historia de usuario deberá:
@@ -3381,6 +3570,7 @@ ejecutados o confirmados.
 | 0.2.0 | Gestión integral de torneos y Sistema de Diseño v1.0 |
 | 0.3.0 | Gestión de ediciones, integridad referencial y navegación dependiente del torneo |
 | 0.4.0 | Gestión de categorías, navegación jerárquica y consolidación del tercer nivel deportivo |
+| 0.5.0 | Identidad visual, persistencia binaria y Data Router |
 
 La versión 0.2.0 incorpora el primer
 módulo deportivo con un ciclo de vida
@@ -3419,24 +3609,17 @@ flowchart LR
 | Aplicar LIKE con intercalación explícita en categorías | Corregir el fallo de búsqueda detectado |
 | Conservar la navegación dependiente | Evitar anticipar la selección global de contexto |
 
-### 16.2. Próxima evolución
+### 16.2. Decisiones de HU-007 y próxima evolución
 
-HU-007 incorporará la identidad visual
-de las competiciones.
+- Configuración opcional por propiedad; herencia dinámica en el servicio.
+- Tres tablas PK/FK, sin cambiar las relaciones deportivas restrictivas.
+- Binario MySQL validado mediante Sharp; no almacenar archivos en disco.
+- Data Router para protección de navegación interna sin duplicar alertas.
+- Sistema de Diseño v1.0 independiente de la identidad de competiciones.
 
-HU-008 incorporará la selección
-global del contexto deportivo.
-
-Las funcionalidades posteriores
-deberán apoyarse sobre la jerarquía
-de torneos, ediciones y categorías.
-
-La arquitectura deberá evolucionar
-junto con las funcionalidades
-aprobadas del proyecto.
-
-No se iniciará HU-007 hasta completar
-formalmente el cierre de HU-006.
+HU-008 incorporará la selección global del contexto deportivo una vez
+aprobada y consolidada HU-007. No se anticipan logotipos de equipos,
+identidad de copas ni exportación PNG. HU-006 ya está consolidada.
 
 ---
 

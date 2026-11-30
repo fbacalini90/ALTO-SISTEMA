@@ -11,6 +11,7 @@ import {
     CalendarClock,
     Trophy,
     Layers,
+    Palette,
     Plus,
     Search,
     Pencil,
@@ -188,6 +189,7 @@ function CategoriasDeEdicion({
     ruta,
     nombre,
     onGestionar,
+    onIdentidadVisual,
     bloqueado
 }) {
     const [indicadores, setIndicadores] = useState(null);
@@ -284,6 +286,16 @@ function CategoriasDeEdicion({
             >
                 <Layers aria-hidden="true" />
                 GESTIONAR CATEGORÍAS
+            </button>
+            <button
+                type="button"
+                className="as-button as-button-secondary ediciones-identidad-visual-acceso"
+                onClick={onIdentidadVisual}
+                disabled={bloqueado}
+                aria-label={`Gestionar identidad visual de ${nombre}`}
+            >
+                <Palette aria-hidden="true" />
+                IDENTIDAD VISUAL
             </button>
 
         </div>
@@ -1590,8 +1602,12 @@ function GestionEdiciones({ torneoId }) {
                                                 `${rutaBase}/${edicion.id}/categorias`
                                             )
                                         }
+                                    onIdentidadVisual={() =>
+                                            navigate(
+                                                `${rutaBase}/${edicion.id}/identidad-visual`
+                                            )
+                                        }
                                     />
-
 
                                     {/* ACCIONES */}
 

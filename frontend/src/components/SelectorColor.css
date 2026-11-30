@@ -1,0 +1,580 @@
+/* ==================================================
+   ALTO-SISTEMA
+   SELECTOR CROMATICO AVANZADO
+   ================================================== */
+
+.selector-color {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 16px;
+
+  color: #f5f5f5;
+  background: #181818;
+
+  border: 1px solid #303030;
+  border-radius: 10px;
+
+  box-sizing: border-box;
+}
+
+.selector-color *,
+.selector-color *::before,
+.selector-color *::after {
+  box-sizing: border-box;
+}
+
+
+/* ETIQUETA Y PROCEDENCIA */
+
+.selector-color-etiqueta {
+  padding: 0 8px;
+
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+
+  color: #f5f5f5;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.selector-color-origen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 6px 12px;
+
+  font-size: 12px;
+  line-height: 1.5;
+  color: #a3a3a3;
+}
+
+.selector-color-origen > span:first-child {
+  font-weight: 600;
+  color: #b5b5ff;
+}
+
+
+/* AREA BIDIMENSIONAL */
+
+.selector-color-area {
+  position: relative;
+
+  width: 100%;
+  height: 160px;
+
+  background-color: var(--selector-tono, #0000ff);
+
+  background-image:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent);
+
+  border: 1px solid #484848;
+  border-radius: 6px;
+
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.selector-color-marcador {
+  position: absolute;
+
+  width: 15px;
+  height: 15px;
+
+  border: 2px solid #fff;
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 1px #080808,
+    0 1px 5px rgba(0, 0, 0, 0.55);
+
+  transform: translate(-50%, -50%);
+
+  pointer-events: none;
+}
+
+
+/* BARRA DE TONO */
+
+.selector-color-tono {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.selector-color-tono > label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #a3a3a3;
+}
+
+.selector-color-rango-tono {
+  appearance: none;
+  -webkit-appearance: none;
+
+  display: block;
+
+  width: 100%;
+  height: 32px;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+}
+
+.selector-color-rango-tono::-webkit-slider-runnable-track {
+  height: 14px;
+
+  background: linear-gradient(
+    to right,
+    #ff0000 0%,
+    #ffff00 16.67%,
+    #00ff00 33.33%,
+    #00ffff 50%,
+    #0000ff 66.67%,
+    #ff00ff 83.33%,
+    #ff0000 100%
+  );
+
+  border-radius: 999px;
+}
+
+.selector-color-rango-tono::-moz-range-track {
+  height: 14px;
+
+  background: linear-gradient(
+    to right,
+    #ff0000 0%,
+    #ffff00 16.67%,
+    #00ff00 33.33%,
+    #00ffff 50%,
+    #0000ff 66.67%,
+    #ff00ff 83.33%,
+    #ff0000 100%
+  );
+
+  border-radius: 999px;
+}
+
+.selector-color-rango-tono::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+
+  width: 20px;
+  height: 20px;
+
+  margin-top: -3px;
+
+  background: transparent;
+
+  border: 3px solid #fff;
+  border-radius: 50%;
+
+  box-shadow: 0 0 0 1px #080808;
+}
+
+.selector-color-rango-tono::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+
+  background: transparent;
+
+  border: 3px solid #fff;
+  border-radius: 50%;
+
+  box-shadow: 0 0 0 1px #080808;
+}
+
+
+/* CONTROLES DE SATURACION Y BRILLO */
+
+.selector-color-ajustes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.selector-color-ajuste {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  gap: 4px;
+}
+
+.selector-color-ajuste > label {
+  display: flex;
+  justify-content: space-between;
+
+  gap: 4px;
+
+  font-size: 12px;
+  color: #a3a3a3;
+}
+
+.selector-color-ajuste > label > span {
+  color: #f5f5f5;
+  font-variant-numeric: tabular-nums;
+}
+
+.selector-color-ajuste > input[type='range'] {
+  width: 100%;
+  height: 28px;
+
+  margin: 0;
+
+  accent-color: #3333ff;
+
+  cursor: pointer;
+}
+
+
+/* MUESTRA Y CAMPO HEXADECIMAL */
+
+.selector-color-entrada {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.selector-color-muestra {
+  flex: 0 0 48px;
+
+  width: 48px;
+  height: 44px;
+
+  border: 1px solid #626262;
+  border-radius: 6px;
+}
+
+.selector-color-hex {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  min-width: 0;
+
+  gap: 5px;
+}
+
+.selector-color-hex > label {
+  color: #a3a3a3;
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.selector-color-hex > input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+
+  padding: 0 12px;
+
+  color: #f5f5f5;
+  background: #151515;
+
+  border: 1px solid #303030;
+  border-radius: 6px;
+
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.selector-color-hex > input:hover {
+  border-color: #484848;
+}
+
+
+/* CUENTAGOTAS */
+
+.selector-color-cuentagotas {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 44px;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  color: #f5f5f5;
+  background: #202020;
+
+  border: 1px solid #484848;
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.selector-color-cuentagotas:hover:not(:disabled) {
+  background: #282828;
+  border-color: #9999ff;
+}
+
+
+/* TEXTOS DE AYUDA */
+
+.selector-color-ayuda {
+  margin: 0;
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  color: #a3a3a3;
+}
+
+.selector-color-error {
+  margin: 0;
+  padding: 8px 10px;
+
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.1);
+
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+
+/* COLORES RAPIDOS */
+
+.selector-color-rapidos {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+.selector-color-subtitulo {
+  color: #a3a3a3;
+
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.selector-color-paleta {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(32px, 1fr));
+
+  gap: 6px;
+}
+
+.selector-color-rapido {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 36px;
+
+  padding: 4px;
+
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: 6px;
+
+  cursor: pointer;
+
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.selector-color-rapido::before {
+  content: '';
+
+  display: block;
+
+  width: 100%;
+  max-width: 28px;
+  height: 26px;
+
+  background-color: var(--selector-muestra);
+
+  border: 1px solid #626262;
+  border-radius: 4px;
+}
+
+.selector-color-rapido:hover:not(:disabled) {
+  border-color: #626262;
+  background: #282828;
+}
+
+.selector-color-rapido[aria-pressed='true'] {
+  border-color: #9999ff;
+
+  background: rgba(51, 51, 255, 0.12);
+}
+
+
+/* RESTABLECIMIENTO INDIVIDUAL */
+
+.selector-color-restablecer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  min-height: 44px;
+
+  gap: 8px;
+  padding: 10px 12px;
+
+  color: #a3a3a3;
+  background: #202020;
+
+  border: 1px solid #303030;
+  border-radius: 6px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  cursor: pointer;
+
+  transition:
+    color 120ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.selector-color-restablecer:hover:not(:disabled) {
+  color: #f5f5f5;
+  background: #282828;
+  border-color: #626262;
+}
+
+.selector-color-restablecer > svg {
+  flex-shrink: 0;
+}
+
+
+/* ACCESIBILIDAD Y ESTADOS */
+
+.selector-color button:focus-visible,
+.selector-color input:focus-visible {
+  outline: 2px solid #9999ff;
+  outline-offset: 3px;
+}
+
+.selector-color button:disabled,
+.selector-color input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.selector-color:disabled .selector-color-area {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.selector-color:disabled .selector-color-marcador {
+  opacity: 0.65;
+}
+
+
+/* ADAPTACION RESPONSIVE */
+
+@media (min-width: 1440px) {
+  .selector-color-area {
+    height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .selector-color {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .selector-color-etiqueta {
+    font-size: 19px;
+  }
+
+  .selector-color-area {
+    height: 150px;
+  }
+
+  .selector-color-entrada {
+    gap: 8px;
+  }
+
+  .selector-color-hex > input {
+    font-size: 16px;
+  }
+
+  .selector-color-rapido {
+    min-height: 44px;
+  }
+
+  .selector-color-paleta {
+    grid-template-columns:
+      repeat(auto-fit, minmax(40px, 1fr));
+  }
+
+  .selector-color-rango-tono,
+  .selector-color-ajuste > input[type='range'] {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 360px) {
+  .selector-color-ajustes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .selector-color-area {
+    height: 135px;
+  }
+}
+
+
+/* PREFERENCIAS DE MOVIMIENTO */
+
+@media (prefers-reduced-motion: reduce) {
+  .selector-color *,
+  .selector-color *::before,
+  .selector-color *::after {
+    transition: none;
+    animation: none;
+  }
+}

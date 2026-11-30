@@ -1,6 +1,6 @@
 {
   "name": "backend",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Backend de ALTO-SISTEMA - Sistema integral de gestion deportiva",
   "private": true,
   "main": "src/server.js",
@@ -22,7 +22,8 @@
     "express-mysql-session": "^3.0.3",
     "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
-    "mysql2": "^3.24.6"
+    "mysql2": "^3.24.6",
+    "sharp": "^0.35.6"
   },
   "overrides": {
     "express-mysql-session": {

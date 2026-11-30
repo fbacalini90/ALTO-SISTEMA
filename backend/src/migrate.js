@@ -13,6 +13,40 @@ const DIRECTORIO_MIGRACIONES = path.resolve(
     '../../database/migrations'
 );
 
+/* CONFIGURACION DE IDENTIDAD VISUAL */
+
+const TABLAS_IDENTIDAD_VISUAL = Object.freeze([
+    Object.freeze({
+        tabla: 'identidad_visual_torneos',
+        columnaId: 'torneo_id',
+        tablaPadre: 'torneos',
+        claveForanea: 'fk_identidad_visual_torneos_torneo',
+        restriccionLogo: 'chk_identidad_visual_torneos_logo'
+    }),
+    Object.freeze({
+        tabla: 'identidad_visual_ediciones',
+        columnaId: 'edicion_id',
+        tablaPadre: 'ediciones',
+        claveForanea: 'fk_identidad_visual_ediciones_edicion',
+        restriccionLogo: 'chk_identidad_visual_ediciones_logo'
+    }),
+    Object.freeze({
+        tabla: 'identidad_visual_categorias',
+        columnaId: 'categoria_id',
+        tablaPadre: 'categorias',
+        claveForanea: 'fk_identidad_visual_categorias_categoria',
+        restriccionLogo: 'chk_identidad_visual_categorias_logo'
+    })
+]);
+
+const CAMPOS_COLORES = Object.freeze([
+    'color_principal',
+    'color_secundario',
+    'color_acento',
+    'color_fondo',
+    'color_texto'
+]);
+
 /* CARGA DE MIGRACIONES */
 
 async function cargarMigraciones() {
@@ -102,10 +136,7 @@ async function cargarMigraciones() {
 
 /* VERIFICACION DEL HISTORIAL */
 
-function verificarHistorial(
-    migraciones,
-    registradas
-) {
+function verificarHistorial(migraciones, registradas) {
     for (let i = 0; i < registradas.length; i++) {
         const registrada = registradas[i];
         const migracion = migraciones[i];
@@ -386,7 +417,9 @@ async function verificarTablaEdiciones(conexion) {
     );
 
     const campos = new Map(
-        columnas.map((columna) => [columna.Field, columna])
+        columnas.map(
+            (columna) => [columna.Field, columna]
+        )
     );
 
     const id = campos.get('id');
@@ -462,25 +495,34 @@ async function verificarTablaEdiciones(conexion) {
         const filas = indices.filter(
             (indice) => indice.Key_name === clave
         ).sort(
-            (a, b) => Number(a.Seq_in_index) - Number(b.Seq_in_index)
+            (a, b) =>
+                Number(a.Seq_in_index) -
+                Number(b.Seq_in_index)
         );
 
-        return filas.length === columnasEsperadas.length &&
-            filas.every((fila, i) =>
-                fila.Column_name === columnasEsperadas[i] &&
-                Number(fila.Seq_in_index) === i + 1 &&
-                Number(fila.Non_unique) === noUnico &&
-                fila.Sub_part === null
-            );
+        return (
+            filas.length === columnasEsperadas.length &&
+            filas.every(
+                (fila, i) =>
+                    fila.Column_name === columnasEsperadas[i] &&
+                    Number(fila.Seq_in_index) === i + 1 &&
+                    Number(fila.Non_unique) === noUnico &&
+                    fila.Sub_part === null
+            )
+        );
     }
 
     if (
         !coincideIndice('PRIMARY', ['id'], 0) ||
         !coincideIndice(
-            'uq_ediciones_torneo_nombre', ['torneo_id', 'nombre'], 0
+            'uq_ediciones_torneo_nombre',
+            ['torneo_id', 'nombre'],
+            0
         ) ||
         !coincideIndice(
-            'idx_ediciones_torneo_estado', ['torneo_id', 'estado'], 1
+            'idx_ediciones_torneo_estado',
+            ['torneo_id', 'estado'],
+            1
         )
     ) {
         throw new Error(
@@ -539,10 +581,16 @@ async function verificarTablaEdiciones(conexion) {
           AND t.CONSTRAINT_NAME = 'chk_ediciones_fechas'
     `);
 
-    // MySQL puede agregar paréntesis, espacios y comillas de identificador
-    // al representar esta expresión, que solo contiene disyunciones (OR).
+    /*
+     * MySQL puede agregar paréntesis, espacios y comillas
+     * de identificador al representar esta expresión,
+     * que solo contiene disyunciones.
+     */
+
     const normalizarExpresion = (expresion) =>
-        String(expresion).toLowerCase().replace(/[\s`()]/g, '');
+        String(expresion)
+            .toLowerCase()
+            .replace(/[\s`()]/g, '');
 
     const expresionEsperada = normalizarExpresion(
         'fecha_inicio IS NULL OR fecha_finalizacion IS NULL OR fecha_finalizacion >= fecha_inicio'
@@ -551,7 +599,9 @@ async function verificarTablaEdiciones(conexion) {
     if (
         restricciones.length !== 1 ||
         restricciones[0].aplicada !== 'YES' ||
-        normalizarExpresion(restricciones[0].expresion) !== expresionEsperada
+        normalizarExpresion(
+            restricciones[0].expresion
+        ) !== expresionEsperada
     ) {
         throw new Error(
             'La restricción de fechas de ediciones es incompatible.'
@@ -586,7 +636,9 @@ async function verificarTablaCategorias(conexion) {
     );
 
     const campos = new Map(
-        columnas.map((columna) => [columna.Field, columna])
+        columnas.map(
+            (columna) => [columna.Field, columna]
+        )
     );
 
     const id = campos.get('id');
@@ -652,25 +704,34 @@ async function verificarTablaCategorias(conexion) {
         const filas = indices.filter(
             (indice) => indice.Key_name === clave
         ).sort(
-            (a, b) => Number(a.Seq_in_index) - Number(b.Seq_in_index)
+            (a, b) =>
+                Number(a.Seq_in_index) -
+                Number(b.Seq_in_index)
         );
 
-        return filas.length === columnasEsperadas.length &&
-            filas.every((fila, i) =>
-                fila.Column_name === columnasEsperadas[i] &&
-                Number(fila.Seq_in_index) === i + 1 &&
-                Number(fila.Non_unique) === noUnico &&
-                fila.Sub_part === null
-            );
+        return (
+            filas.length === columnasEsperadas.length &&
+            filas.every(
+                (fila, i) =>
+                    fila.Column_name === columnasEsperadas[i] &&
+                    Number(fila.Seq_in_index) === i + 1 &&
+                    Number(fila.Non_unique) === noUnico &&
+                    fila.Sub_part === null
+            )
+        );
     }
 
     if (
         !coincideIndice('PRIMARY', ['id'], 0) ||
         !coincideIndice(
-            'uq_categorias_edicion_nombre', ['edicion_id', 'nombre'], 0
+            'uq_categorias_edicion_nombre',
+            ['edicion_id', 'nombre'],
+            0
         ) ||
         !coincideIndice(
-            'idx_categorias_edicion_estado', ['edicion_id', 'estado'], 1
+            'idx_categorias_edicion_estado',
+            ['edicion_id', 'estado'],
+            1
         )
     ) {
         throw new Error(
@@ -716,20 +777,509 @@ async function verificarTablaCategorias(conexion) {
     }
 }
 
+/* NORMALIZACION DE LA RESTRICCION DE LOGOTIPOS */
+
+/*
+ * Estructura lógica esperada:
+ *
+ * A: logo_datos IS NULL
+ * B: logo_mime IS NULL
+ * C: logo_datos IS NOT NULL
+ * D: logo_mime IS NOT NULL
+ * E: MIME admitido
+ * F: longitud entre 1 y 2097152 bytes
+ *
+ * (A AND B) OR (C AND D AND E AND F)
+ *
+ * HU-007:
+ * MySQL 8.0.45 puede representar los literales MIME
+ * mediante prefijos de codificación y comillas escapadas.
+ *
+ * Las comillas deben normalizarse antes de eliminar
+ * los prefijos de codificación.
+ *
+ * Se conservan las agrupaciones lógicas.
+ */
+
+function normalizarRestriccionLogo(expresion) {
+    let texto = String(expresion)
+        .toLowerCase()
+        .replace(/\\'/g, "'")
+        .replace(/`/g, '')
+        .replace(
+            /\b_(?:utf8mb4|utf8mb3|utf8|latin1|ascii)(?=')/g,
+            ''
+        )
+        .replace(/\s+/g, '')
+        .replace(/octet_length\(/g, 'length(');
+
+    const equivalencias = [
+        ['logo_datosisnotnull', 'C'],
+        ['logo_mimeisnotnull', 'D'],
+        ['logo_datosisnull', 'A'],
+        ['logo_mimeisnull', 'B'],
+        [
+            "logo_mimein('image/png','image/jpeg','image/webp')",
+            'E'
+        ],
+        [
+            'length(logo_datos)between1and2097152',
+            'F'
+        ]
+    ];
+
+    for (const [original, sustituto] of equivalencias) {
+        texto = texto.replaceAll(original, sustituto);
+    }
+
+    const tokens =
+        texto.match(/and|or|[A-F()]/g) || [];
+
+    if (tokens.join('') !== texto) {
+        return null;
+    }
+
+    let posicion = 0;
+
+    function combinar(operador, izquierda, derecha) {
+        const argumentosIzquierda =
+            Array.isArray(izquierda) &&
+            izquierda[0] === operador
+                ? izquierda.slice(1)
+                : [izquierda];
+
+        const argumentosDerecha =
+            Array.isArray(derecha) &&
+            derecha[0] === operador
+                ? derecha.slice(1)
+                : [derecha];
+
+        return [
+            operador,
+            ...argumentosIzquierda,
+            ...argumentosDerecha
+        ];
+    }
+
+    function leerPrimario() {
+        const token = tokens[posicion];
+
+        if (token === '(') {
+            posicion++;
+
+            const resultado = leerDisyuncion();
+
+            if (tokens[posicion] !== ')') {
+                throw new Error(
+                    'Paréntesis incompatible.'
+                );
+            }
+
+            posicion++;
+
+            return resultado;
+        }
+
+        if (
+            typeof token === 'string' &&
+            /^[A-F]$/.test(token)
+        ) {
+            posicion++;
+
+            return token;
+        }
+
+        throw new Error(
+            'Expresión de logotipo incompatible.'
+        );
+    }
+
+    function leerConjuncion() {
+        let resultado = leerPrimario();
+
+        while (tokens[posicion] === 'and') {
+            posicion++;
+
+            resultado = combinar(
+                'AND',
+                resultado,
+                leerPrimario()
+            );
+        }
+
+        return resultado;
+    }
+
+    function leerDisyuncion() {
+        let resultado = leerConjuncion();
+
+        while (tokens[posicion] === 'or') {
+            posicion++;
+
+            resultado = combinar(
+                'OR',
+                resultado,
+                leerConjuncion()
+            );
+        }
+
+        return resultado;
+    }
+
+    try {
+        const resultado = leerDisyuncion();
+
+        if (posicion !== tokens.length) {
+            return null;
+        }
+
+        return JSON.stringify(resultado);
+
+    } catch {
+        return null;
+    }
+}
+
+/* VERIFICACION ESTRUCTURAL DE IDENTIDAD VISUAL */
+
+async function verificarTablaIdentidadVisual(
+    conexion,
+    configuracion
+) {
+    const {
+        tabla,
+        columnaId,
+        tablaPadre,
+        claveForanea,
+        restriccionLogo
+    } = configuracion;
+
+    /*
+     * Los identificadores SQL proceden exclusivamente
+     * de TABLAS_IDENTIDAD_VISUAL.
+     */
+
+    const [tablas] = await conexion.execute(`
+        SELECT
+            ENGINE AS motor,
+            TABLE_COLLATION AS collation,
+            TABLE_TYPE AS tipo
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = ?
+    `, [tabla]);
+
+    if (
+        tablas.length !== 1 ||
+        tablas[0].tipo !== 'BASE TABLE' ||
+        tablas[0].motor !== 'InnoDB' ||
+        tablas[0].collation !== 'utf8mb4_unicode_ci'
+    ) {
+        throw new Error(
+            `La configuración de la tabla ${tabla} es incompatible.`
+        );
+    }
+
+    const [columnas] = await conexion.query(
+        `SHOW FULL COLUMNS FROM \`${tabla}\``
+    );
+
+    const campos = new Map(
+        columnas.map(
+            (columna) => [columna.Field, columna]
+        )
+    );
+
+    const id = campos.get(columnaId);
+    const logoDatos = campos.get('logo_datos');
+    const logoMime = campos.get('logo_mime');
+    const fechaCreacion = campos.get('fecha_creacion');
+    const fechaActualizacion =
+        campos.get('fecha_actualizacion');
+
+    const coloresCorrectos = CAMPOS_COLORES.every(
+        (nombreCampo) => {
+            const campo = campos.get(nombreCampo);
+
+            return (
+                campo?.Type === 'char(7)' &&
+                campo?.Null === 'YES' &&
+                campo?.Default === null &&
+                campo?.Collation === 'utf8mb4_unicode_ci' &&
+                campo?.Extra === ''
+            );
+        }
+    );
+
+    const estructuraCorrecta =
+        columnas.length === 10 &&
+
+        id?.Type === 'int' &&
+        id?.Null === 'NO' &&
+        id?.Default === null &&
+        id?.Extra === '' &&
+        id?.Key === 'PRI' &&
+
+        coloresCorrectos &&
+
+        logoDatos?.Type === 'mediumblob' &&
+        logoDatos?.Null === 'YES' &&
+        logoDatos?.Default === null &&
+        logoDatos?.Collation === null &&
+        logoDatos?.Extra === '' &&
+
+        logoMime?.Type === 'varchar(50)' &&
+        logoMime?.Null === 'YES' &&
+        logoMime?.Default === null &&
+        logoMime?.Collation === 'utf8mb4_unicode_ci' &&
+        logoMime?.Extra === '' &&
+
+        fechaCreacion?.Type === 'timestamp' &&
+        fechaCreacion?.Null === 'NO' &&
+        /^current_timestamp(?:\(\))?$/i.test(
+            String(fechaCreacion?.Default)
+        ) &&
+        !/on update/i.test(
+            String(fechaCreacion?.Extra)
+        ) &&
+
+        fechaActualizacion?.Type === 'timestamp' &&
+        fechaActualizacion?.Null === 'NO' &&
+        /^current_timestamp(?:\(\))?$/i.test(
+            String(fechaActualizacion?.Default)
+        ) &&
+        /on update current_timestamp(?:\(\))?/i.test(
+            String(fechaActualizacion?.Extra)
+        );
+
+    if (!estructuraCorrecta) {
+        throw new Error(
+            `La estructura de ${tabla} no coincide con la migración 005.`
+        );
+    }
+
+    /* CLAVE PRIMARIA */
+
+    const [indices] = await conexion.query(
+        `SHOW INDEX FROM \`${tabla}\``
+    );
+
+    const primaria = indices.filter(
+        (indice) => indice.Key_name === 'PRIMARY'
+    );
+
+    if (
+        primaria.length !== 1 ||
+        primaria[0].Column_name !== columnaId ||
+        Number(primaria[0].Seq_in_index) !== 1 ||
+        Number(primaria[0].Non_unique) !== 0 ||
+        primaria[0].Sub_part !== null
+    ) {
+        throw new Error(
+            `La clave primaria de ${tabla} es incompatible.`
+        );
+    }
+
+    /* CLAVE FORANEA */
+
+    const [referencias] = await conexion.execute(`
+        SELECT
+            k.COLUMN_NAME AS columna,
+            k.REFERENCED_TABLE_SCHEMA AS esquema_referenciado,
+            k.TABLE_SCHEMA AS esquema_local,
+            k.REFERENCED_TABLE_NAME AS tabla_referenciada,
+            k.REFERENCED_COLUMN_NAME AS columna_referenciada,
+            k.ORDINAL_POSITION AS posicion,
+            r.DELETE_RULE AS regla_eliminacion,
+            r.UPDATE_RULE AS regla_actualizacion
+        FROM information_schema.KEY_COLUMN_USAGE AS k
+        INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS AS r
+            ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+           AND r.TABLE_NAME = k.TABLE_NAME
+           AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+        WHERE k.TABLE_SCHEMA = DATABASE()
+          AND k.TABLE_NAME = ?
+          AND k.CONSTRAINT_NAME = ?
+    `, [
+        tabla,
+        claveForanea
+    ]);
+
+    const referencia = referencias[0];
+
+    if (
+        referencias.length !== 1 ||
+        referencia.columna !== columnaId ||
+        referencia.esquema_referenciado !== referencia.esquema_local ||
+        referencia.tabla_referenciada !== tablaPadre ||
+        referencia.columna_referenciada !== 'id' ||
+        Number(referencia.posicion) !== 1 ||
+        referencia.regla_eliminacion !== 'CASCADE' ||
+        referencia.regla_actualizacion !== 'RESTRICT'
+    ) {
+        throw new Error(
+            `La clave foránea de ${tabla} no coincide con la migración 005.`
+        );
+    }
+
+    /* RESTRICCION DE LOGOTIPOS */
+
+    const [restricciones] = await conexion.execute(`
+        SELECT
+            t.ENFORCED AS aplicada,
+            c.CHECK_CLAUSE AS expresion
+        FROM information_schema.TABLE_CONSTRAINTS AS t
+        INNER JOIN information_schema.CHECK_CONSTRAINTS AS c
+            ON c.CONSTRAINT_SCHEMA = t.CONSTRAINT_SCHEMA
+           AND c.CONSTRAINT_NAME = t.CONSTRAINT_NAME
+        WHERE t.TABLE_SCHEMA = DATABASE()
+          AND t.TABLE_NAME = ?
+          AND t.CONSTRAINT_TYPE = 'CHECK'
+          AND t.CONSTRAINT_NAME = ?
+    `, [
+        tabla,
+        restriccionLogo
+    ]);
+
+    const expresionEsperada = JSON.stringify([
+        'OR',
+        ['AND', 'A', 'B'],
+        ['AND', 'C', 'D', 'E', 'F']
+    ]);
+
+    if (
+        restricciones.length !== 1 ||
+        restricciones[0].aplicada !== 'YES' ||
+        normalizarRestriccionLogo(
+            restricciones[0].expresion
+        ) !== expresionEsperada
+    ) {
+        throw new Error(
+            `La restricción de logotipos de ${tabla} es incompatible.`
+        );
+    }
+
+    console.log(`VERIFICADA: ${tabla}`);
+}
+
+/* VERIFICACION INTEGRAL DE MIGRACION 005 */
+
+async function verificarIdentidadVisual(conexion) {
+    for (const configuracion of TABLAS_IDENTIDAD_VISUAL) {
+        await verificarTablaIdentidadVisual(
+            conexion,
+            configuracion
+        );
+    }
+}
+
+/* PREPARACION DE SENTENCIAS DE MIGRACION 005 */
+
+/*
+ * La migración 005 contiene exclusivamente tres
+ * sentencias CREATE TABLE y comentarios de línea.
+ *
+ * Esta separación no constituye un analizador SQL
+ * genérico y se limita a la migración 005.
+ */
+
+function prepararSentenciasIdentidadVisual(migracion) {
+    const contenidoSinComentarios =
+        migracion.contenido.replace(
+            /^[ \t]*--.*$/gm,
+            ''
+        );
+
+    const sentencias = contenidoSinComentarios
+        .split(';')
+        .map((sentencia) => sentencia.trim())
+        .filter(Boolean);
+
+    if (
+        sentencias.length !==
+        TABLAS_IDENTIDAD_VISUAL.length
+    ) {
+        throw new Error(
+            'La migración 005 debe contener exactamente tres sentencias CREATE TABLE.'
+        );
+    }
+
+    const preparadas = [];
+
+    for (
+        let i = 0;
+        i < TABLAS_IDENTIDAD_VISUAL.length;
+        i++
+    ) {
+        const configuracion =
+            TABLAS_IDENTIDAD_VISUAL[i];
+
+        const sentencia = sentencias[i];
+
+        const coincidencia = sentencia.match(
+            /^CREATE\s+TABLE\s+`?([a-z0-9_]+)`?\s*\(/i
+        );
+
+        if (
+            !coincidencia ||
+            coincidencia[1] !== configuracion.tabla
+        ) {
+            throw new Error(
+                `Sentencia inesperada en la migración 005. Se esperaba la creación de ${configuracion.tabla}.`
+            );
+        }
+
+        preparadas.push({
+            tabla: configuracion.tabla,
+            sentencia
+        });
+    }
+
+    return preparadas;
+}
+
+/* VERIFICACION PREVIA DE MIGRACION 005 */
+
+async function verificarAusenciaDeIdentidadVisual(conexion) {
+    const nombres = TABLAS_IDENTIDAD_VISUAL.map(
+        (configuracion) => configuracion.tabla
+    );
+
+    const [existentes] = await conexion.execute(`
+        SELECT
+            TABLE_NAME AS tabla
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME IN (?, ?, ?)
+        ORDER BY TABLE_NAME
+    `, nombres);
+
+    if (existentes.length > 0) {
+        const listado = existentes.map(
+            (fila) => fila.tabla
+        ).join(', ');
+
+        throw new Error(
+            'La migración 005 figura como pendiente, pero existen objetos de identidad visual: ' +
+            listado +
+            '. Se requiere revisión manual antes de continuar.'
+        );
+    }
+}
+
 /* REGISTRO DE VERIFICADORES */
 
 const VERIFICADORES = new Map([
     [1, verificarTablaUsuarios],
     [2, verificarTablaTorneos],
     [3, verificarTablaEdiciones],
-    [4, verificarTablaCategorias]
+    [4, verificarTablaCategorias],
+    [5, verificarIdentidadVisual]
 ]);
 
 /* VERIFICACION PREVENTIVA */
 
-function verificarDisponibilidadDeVerificadores(
-    migraciones
-) {
+function verificarDisponibilidadDeVerificadores(migraciones) {
     for (const migracion of migraciones) {
         if (!VERIFICADORES.has(migracion.version)) {
             throw new Error(
@@ -741,10 +1291,7 @@ function verificarDisponibilidadDeVerificadores(
 
 /* VERIFICACIONES ESPECIFICAS */
 
-async function verificarMigracion(
-    conexion,
-    migracion
-) {
+async function verificarMigracion(conexion, migracion) {
     const verificar = VERIFICADORES.get(
         migracion.version
     );
@@ -756,6 +1303,84 @@ async function verificarMigracion(
     }
 
     await verificar(conexion);
+}
+
+/* PREPARACION DE UNA MIGRACION */
+
+async function prepararMigracion(conexion, migracion) {
+    if (migracion.version !== 5) {
+        return null;
+    }
+
+    const sentencias =
+        prepararSentenciasIdentidadVisual(migracion);
+
+    await verificarAusenciaDeIdentidadVisual(
+        conexion
+    );
+
+    return sentencias;
+}
+
+/* EJECUCION DE SENTENCIAS SQL */
+
+async function ejecutarSentenciasMigracion(
+    conexion,
+    migracion,
+    sentenciasPreparadas
+) {
+    if (migracion.version !== 5) {
+        await conexion.query(
+            migracion.contenido
+        );
+
+        return;
+    }
+
+    if (
+        !Array.isArray(sentenciasPreparadas) ||
+        sentenciasPreparadas.length !==
+            TABLAS_IDENTIDAD_VISUAL.length
+    ) {
+        throw new Error(
+            'No se prepararon correctamente las sentencias de la migración 005.'
+        );
+    }
+
+    const completadas = [];
+
+    for (const elemento of sentenciasPreparadas) {
+        console.log(
+            `Creando tabla: ${elemento.tabla}`
+        );
+
+        try {
+            await conexion.query(
+                elemento.sentencia
+            );
+
+            completadas.push(elemento.tabla);
+
+            console.log(
+                `CREADA: ${elemento.tabla}`
+            );
+
+        } catch (error) {
+            const detalle =
+                completadas.length > 0
+                    ? completadas.join(', ')
+                    : 'ninguna confirmada';
+
+            throw new Error(
+                `Falló la creación de ${elemento.tabla}. ` +
+                `Tablas creadas previamente: ${detalle}. ` +
+                'La migración 005 permanece incompleta. ' +
+                'No se ejecutará ninguna eliminación automática. ' +
+                `Detalle: ${error.message}`,
+                { cause: error }
+            );
+        }
+    }
 }
 
 /* EJECUCION DE MIGRACIONES */
@@ -795,7 +1420,9 @@ async function ejecutarMigraciones() {
 
         nombreBloqueo = crypto
             .createHash('sha256')
-            .update(`alto-sistema:migraciones:${nombreBase}`)
+            .update(
+                `alto-sistema:migraciones:${nombreBase}`
+            )
             .digest('hex');
 
         const [bloqueos] = await conexion.execute(
@@ -839,6 +1466,17 @@ async function ejecutarMigraciones() {
                 `Ejecutando: ${migracion.archivo}`
             );
 
+            /*
+             * La preparación se realiza antes de registrar
+             * el inicio de la migración.
+             */
+
+            const sentenciasPreparadas =
+                await prepararMigracion(
+                    conexion,
+                    migracion
+                );
+
             await migracionRepository.iniciarMigracion(
                 conexion,
                 migracion.version,
@@ -846,14 +1484,31 @@ async function ejecutarMigraciones() {
                 migracion.checksum
             );
 
-            await conexion.query(
-                migracion.contenido
+            /*
+             * Desde este punto, cualquier error conservará
+             * la migración registrada como incompleta.
+             */
+
+            await ejecutarSentenciasMigracion(
+                conexion,
+                migracion,
+                sentenciasPreparadas
             );
 
-            await verificarMigracion(
-                conexion,
-                migracion
-            );
+            try {
+                await verificarMigracion(
+                    conexion,
+                    migracion
+                );
+
+            } catch (error) {
+                throw new Error(
+                    `Falló la verificación estructural de ${migracion.archivo}. ` +
+                    'La migración permanece incompleta y requiere revisión manual. ' +
+                    `Detalle: ${error.message}`,
+                    { cause: error }
+                );
+            }
 
             await migracionRepository.completarMigracion(
                 conexion,
@@ -877,6 +1532,7 @@ async function ejecutarMigraciones() {
                     [nombreBloqueo]
                 );
             }
+
         } finally {
             if (conexion) {
                 conexion.release();

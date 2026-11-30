@@ -2,16 +2,17 @@
 
 Versión del Sistema de Diseño: 1.0
 
-Versión de ALTO-SISTEMA: 0.4.0
+Versión de ALTO-SISTEMA: 0.5.0
 
 Historia de usuario de origen: HU-004.
 
-Incremento actual: HU-006 — Gestión de categorías.
+Incremento actual: HU-007 — Identidad visual de competiciones.
 
-Estado: Sistema de Diseño v1.0 consolidado en HU-004.
-Aplicación a EDICIONES consolidada en HU-005.
-Aplicación a CATEGORÍAS implementada y verificada.
-Pendiente de CHECK integral y consolidación de HU-006.
+Estado: Sistema de Diseño v1.0 vigente.
+HU-004, HU-005 y HU-006 aprobadas y consolidadas.
+HU-007 — Identidad visual de competiciones aprobada por el administrador
+el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
+Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
 
 ---
 
@@ -147,6 +148,7 @@ general de la aplicación.
 | 0.2.0 | Incorporación del Sistema de Diseño v1.0 y TORNEOS |
 | 0.3.0 | Aplicación a EDICIONES |
 | 0.4.0 | Aplicación a CATEGORÍAS |
+| 0.5.0 | Editor de identidad visual; Sistema de Diseño 1.0 vigente |
 
 Los incrementos posteriores a HU-004 amplían
 la aplicación del Sistema de Diseño sin redefinir
@@ -1136,7 +1138,7 @@ La confirmación deberá identificar el registro afectado.
 El administrador deberá poder cancelar
 sin modificar información.
 
-Las versiones 0.2.0, 0.3.0 y 0.4.0 utilizan
+Las versiones 0.2.0, 0.3.0, 0.4.0 y 0.5.0 utilizan
 el mecanismo nativo de confirmación del navegador.
 
 Su apariencia depende del navegador
@@ -1865,105 +1867,104 @@ correspondiente.
 
 ### 16.1. Separación de identidades
 
-Se distinguen:
+El Sistema de Diseño v1.0 sigue gobernando la administración, la
+navegación, los botones y los estados semánticos. La paleta deportiva
+no modifica los tokens institucionales ni el significado de los estados.
 
-1. Identidad institucional de ALTO-SISTEMA.
-2. Identidad visual de las competiciones.
+### 16.2. Paleta e identidad efectiva
 
-Ambas deberán conservar responsabilidades independientes.
+La identidad es opcional y se resuelve por cada propiedad, no por
+bloques completos. Se utiliza el primer valor propio disponible:
 
-### 16.2. Configuración deportiva
+```text
+CATEGORÍA → EDICIÓN → TORNEO → PREDETERMINADO
+```
 
-Las futuras competiciones podrán disponer de:
+En una edición se omite el nivel categoría; en un torneo se omiten
+ambos niveles inferiores. Un valor nulo representa ausencia de
+personalización. Los valores heredados no se copian a los descendientes.
+Un cambio superior se refleja en la siguiente consulta de las entidades
+que no tengan esa propiedad personalizada. Los colores son sólidos,
+normalizados a `#RRGGBB`. El logotipo se resuelve independientemente;
+si no existe ninguno se presenta un marcador neutro.
 
-- Logotipos.
-- Colores.
-- Identidad por edición.
-- Identidad por categoría.
-- Identidad por copa.
-- Configuración de publicaciones.
+| Propiedad | Campo | Predeterminado |
+|---|---|---|
+| Principal | `color_principal` | `#3333FF` |
+| Secundario | `color_secundario` | `#FFFFFF` |
+| Acento | `color_acento` | `#F5C542` |
+| Fondo | `color_fondo` | `#080808` |
+| Texto | `color_texto` | `#F5F5F5` |
 
-### 16.3. Colores configurables
+Restablecer un color o eliminar el logotipo propio recupera la herencia
+sin alterar otras propiedades. El restablecimiento integral elimina
+únicamente la personalización del nivel solicitado, previa confirmación.
+Los datos deportivos y las personalizaciones propias de otras entidades
+se conservan. La edición de identidad está permitida incluso en torneos
+archivados, ediciones finalizadas o categorías archivadas. Esto no modifica
+las restricciones deportivas de creación, reactivación o reapertura.
 
-Los colores particulares de las competiciones
-deberán configurarse mediante valores apropiados.
+### 16.3. Editor y selector cromático
 
-No deberán requerir modificaciones directas
-de los tokens institucionales.
+El acceso IDENTIDAD VISUAL se integra en las tarjetas de TORNEOS,
+EDICIONES y CATEGORÍAS, sin nueva opción del menú lateral. Las rutas
+privadas corresponden a las rutas de la API sin el prefijo `/api`.
+`IdentidadVisual.jsx` reutiliza `SelectorColor`, `GestorLogo` y
+`VistaPreviaIdentidad`, con hojas CSS propias y un servicio contextual.
+El selector incorpora campo de saturación y brillo, control de tono,
+HEX sincronizado, muestras rápidas y EyeDropper cuando está disponible.
+La alternativa manual permanece disponible. Se muestra el origen de
+cada propiedad y una vista previa ilustrativa con tabla de muestra.
+El contraste se informa de forma orientativa (4,5:1 para texto/fondo y
+secundario/principal, 3:1 para acento/fondo); no bloquea el guardado ni
+constituye una auditoría de accesibilidad.
 
-### 16.4. Logotipos
+App.jsx utiliza `createBrowserRouter`, `createRoutesFromElements` y
+`RouterProvider`, con contexto de sesión y una instancia estable del
+router. El editor utiliza `useBlocker` y un diálogo modal para VOLVER,
+menú lateral e historial interno. `beforeunload` solicita confirmación
+al recargar o cerrar la pestaña según las capacidades del navegador.
+El evento cancelable `alto:solicitar-cierre-sesion` se emite antes de
+llamar al endpoint de logout. Cancelar conserva el borrador; confirmar
+lo descarta al salir. Durante guardado se impide confirmar una salida
+interna o cerrar sesión. La advertencia de recarga nativa no garantiza
+impedir el cierre del navegador. No se generaliza este bloqueo a otros
+módulos que no lo implementen.
 
-Los futuros logotipos deberán mantener
-proporciones correctas.
+### 16.4. Gestor de logotipos
 
-No deberán deformarse para adaptarse
-a contenedores.
+PNG, JPEG y WEBP estáticos, hasta 2 MiB (2.097.152 bytes) y dimensiones
+máximas de 4096 × 4096 px, hasta 16.777.216 píxeles. El backend valida
+MIME, firma, metadatos y decodificación completa mediante Sharp; rechaza
+animaciones y archivos inválidos. Se conservan los bytes originales,
+incluidos los metadatos que pudieran contener. No se promete saneamiento
+de metadatos. La interfaz realiza comprobaciones preliminares que no
+sustituyen las del servidor. El logo se guarda por separado de los colores.
 
-### 16.5. Publicaciones deportivas
+La imagen se muestra con ajuste proporcional, sin deformación, con
+fondo que permite distinguir transparencias y marcador neutro cuando
+no existe logo. Se identifica procedencia, formato y tamaño. El archivo
+seleccionado puede cancelarse sin persistir modificaciones.
 
-El sistema de publicaciones deberá utilizar
-la identidad del contexto deportivo correspondiente.
+### 16.5. Distribución y accesibilidad
 
-Las placas deportivas dispondrán
-de estándares propios.
+En escritorio amplio el editor dispone colores y logotipo a la
+izquierda y vista previa a la derecha. Hasta 1250 px se reorganiza
+en una columna; se mantienen los puntos de corte de 900, 480 y 360 px.
+Los controles principales tienen altura mínima de 44 px. El área de
+la tabla de muestra puede desplazarse horizontalmente sin desbordar
+la página. El diálogo modal de salida utiliza estética institucional,
+texto explícito, foco visible y botones diferenciados; se cancela con
+PERMANECER o Escape. El contraste es orientativo y EyeDropper depende
+del navegador. La prueba móvil de 390 × 844 px se realizó por emulación.
 
-La tipografía administrativa del Sistema de Diseño
-no determina automáticamente la tipografía
-definitiva de las publicaciones.
+### 16.6. Alcance y evolución
 
-### 16.6. Estado
-
-| Funcionalidad | Estado |
-|---|---|
-| Identidad institucional | Implementada |
-| Identidad visual de torneos | Pendiente |
-| Identidad visual de ediciones | Pendiente |
-| Identidad visual de categorías | Pendiente |
-| Identidad visual de copas | Pendiente |
-| Exportación PNG | Pendiente |
-
-La configuración de identidades deportivas
-corresponde a HU-007.
-
-La exportación de publicaciones corresponde
-a la ETAPA 10.
-
-### 16.7. Relación con HU-006
-
-La gestión de categorías incorpora
-el tercer nivel de la arquitectura multitorneo.
-
-No incorpora todavía configuraciones
-visuales particulares.
-
-Las categorías utilizan la identidad
-institucional de ALTO-SISTEMA.
-
-Los estados administrativos utilizan colores
-semánticos y no colores identificativos
-particulares de cada competición.
-
-### 16.8. Próxima evolución visual
-
-HU-007 deberá definir los mecanismos
-de personalización visual de las competiciones.
-
-Las decisiones relacionadas con:
-
-- Almacenamiento de logotipos.
-- Formatos de archivos.
-- Dimensiones.
-- Colores configurables.
-- Herencia entre contextos.
-- Previsualización.
-- Sustitución de recursos.
-- Identidad de futuras copas.
-
-Deberán establecerse durante la historia
-de usuario correspondiente.
-
-No se consideran decisiones implementadas
-ni aprobadas por HU-006.
+Implementadas y verificadas las identidades de torneo, edición y
+categoría; HU-007 aprobada, consolidación Git pendiente. Identidades de copas, logotipos de
+equipos y exportación PNG pendientes. La tabla de muestra no establece
+el diseño definitivo de las placas ni usa datos reales. La tipografía
+administrativa tampoco fija automáticamente la de las publicaciones.
 
 ---
 
@@ -2790,7 +2791,7 @@ de la aplicación.
 
 ### 19.8. Evolución de confirmaciones
 
-Las versiones 0.2.0, 0.3.0 y 0.4.0 utilizan
+Las versiones 0.2.0, 0.3.0, 0.4.0 y 0.5.0 utilizan
 confirmaciones nativas del navegador.
 
 La eventual incorporación de un diálogo personalizado deberá:
@@ -2906,7 +2907,8 @@ representadas en las capturas.
 | Módulos provisionales | Aplicado |
 | Torneos | Aplicado, verificado y consolidado |
 | Ediciones | Aplicado, verificado y consolidado |
-| Categorías | Aplicado y verificado; cierre pendiente |
+| Categorías | Aplicado y consolidado |
+| Identidad visual | Aplicado, verificado y aprobado; consolidación Git pendiente |
 | Equipos | Pendiente |
 | Listas de buena fe | Pendiente |
 | Partidos | Pendiente |
@@ -2975,18 +2977,20 @@ evaluación visual sistemática entre navegadores.
 | Propiedad | Valor |
 |---|---|
 | Sistema de Diseño | 1.0 |
-| ALTO-SISTEMA | 0.4.0 |
+| ALTO-SISTEMA | 0.5.0 |
 | Historia de usuario de origen | HU-004 |
-| Incremento actual | HU-006 |
+| Incremento actual | HU-007 |
 | Color institucional | #3333FF |
 | Tipografía de encabezados | Barlow Condensed |
 | Tipografía administrativa | Inter |
 | Iconografía | Lucide React |
 | Estado funcional de HU-006 | Verificado |
-| Estado técnico de HU-006 | Verificaciones finales pendientes |
+| Estado técnico de HU-006 | Consolidado |
+| Estado técnico de HU-007 | Implementado, verificado y aprobado; consolidación Git pendiente |
 | Aprobación formal de HU-004 | Consolidada |
 | Aprobación formal de HU-005 | Consolidada |
-| Aprobación formal de HU-006 | Pendiente de CHECK integral |
+| Aprobación formal de HU-006 | Consolidada (`7ef577e`) |
+| Aprobación formal de HU-007 | Aprobada el 30/11/2026 |
 
 El Sistema de Diseño v1.0 constituye
 la referencia visual institucional
@@ -3026,6 +3030,11 @@ Commit:
 `ccfb4d2`
 
 ### 20.7. Lista de control de HU-006
+
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
 
 - [x] Sistema de Diseño v1.0 aplicado a CATEGORÍAS.
 - [x] Identidad institucional conservada.
@@ -3082,6 +3091,7 @@ flowchart LR
 | 0.2.0 | 1.0 |
 | 0.3.0 | 1.0 |
 | 0.4.0 | 1.0 |
+| 0.5.0 | 1.0 |
 
 La numeración interna del Sistema de Diseño
 permanece en 1.0.
@@ -3097,6 +3107,7 @@ previamente aprobados.
 | 0.2.0 | 43 | 2 | 45 |
 | 0.3.0 | 102 | 3 | 105 |
 | 0.4.0 | 213 | 4 | 217 |
+| 0.5.0 | 311 | 5 | 316 |
 
 Estos resultados corresponden a pruebas
 automatizadas del backend.
@@ -3106,32 +3117,50 @@ visual del Sistema de Diseño.
 
 ### 20.10. Estado actual
 
-Versión de ALTO-SISTEMA:
+ALTO-SISTEMA **0.5.0** (última consolidada 0.4.0).
+Sistema de Diseño **1.0**, sin cambios de versión institucional.
+HU-007 aprobada; pendiente de consolidación Git. Próxima HU-008.
 
-**0.4.0**
+### 20.11. Validación de identidad visual
 
-Versión del Sistema de Diseño:
+Se aprobaron los controles manuales de colores, contraste, herencia,
+logotipos, confirmaciones y emulación móvil. Se corrigió una regresión
+visual de EDICIONES asociada a CSS truncado, con recuperación confirmada,
+y la ausencia de confirmación al navegar por el menú lateral.
 
-**1.0**
+| Control | Resultado |
+|---|---|
+| Pruebas unitarias | 311/311 |
+| Integraciones aisladas | 5/5 |
+| Total acumulado | 316/316 |
+| Regresión unitaria | 316 detectadas, 311 aprobadas, 5 omitidas, 0 fallidas |
+| Instalación limpia | 5/5 en `altosistemahu007fresh` |
+| Idempotencia | 5 registradas, 0 pendientes |
+| ESLint posterior a corrección | Sin errores ni advertencias informadas |
+| Build posterior a corrección | Exitoso, 2,44 s |
+| Auditoría npm | 0 vulnerabilidades detectadas en ambos proyectos |
+| Emulación móvil | 390 × 844 px, satisfactoria |
+| Versionado local | Seis archivos actualizados a 0.5.0 |
+| CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
+| Publicación de v0.5.0 | Pendiente de commit y push |
 
-Última versión consolidada de ALTO-SISTEMA:
+La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
+se aprobaron por separado durante HU-007; el total no cuenta sus
+controles internos ni repeticiones como pruebas adicionales.
+Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
-**0.3.0**
+El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
+la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
+y la aprobación integral de HU-007. Quedan la revisión final de Git,
+el commit y el push. El build de 2,44 s precedió al cambio de versión;
+no se documenta una nueva compilación posterior. La validación
+móvil física, la confirmación visual específica de WEBP (validado en
+backend), la restauración efectiva del respaldo, las pruebas de carga
+y la auditoría formal de accesibilidad no se han acreditado.
 
-Historia en proceso de cierre:
-
-**HU-006 — Gestión de categorías**
-
-Próxima historia de usuario:
-
-**HU-007 — Identidad visual de competiciones**
-
-La próxima historia deberá conservar
-la independencia entre la identidad institucional
-y las identidades particulares de las competiciones.
-
-HU-007 no se iniciará hasta completar
-el CHECK integral y la consolidación de HU-006.
+Los resultados del backend no representan pruebas visuales automatizadas.
+Las capturas nuevas se incorporarán únicamente cuando existan y se
+revisen, conservando las 34 referencias históricas del README principal.
 
 ---
 

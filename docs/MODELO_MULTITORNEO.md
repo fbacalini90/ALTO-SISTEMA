@@ -1,12 +1,11 @@
 # ALTO-SISTEMA — Modelo multitorneo
 
-Versión de referencia: 0.4.0
+Versión de referencia: 0.5.0
 
-Estado: implementación parcial.
-
-HU-004 y HU-005 aprobadas y consolidadas.
-HU-006 implementada y verificada técnica y funcionalmente,
-pendiente de CHECK integral y consolidación definitiva.
+Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
+HU-007 — Identidad visual de competiciones aprobada por el administrador
+el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
+Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
 
 ---
 
@@ -865,7 +864,7 @@ automáticamente sus reglas deportivas.
 | Entidad | Categoría |
 | Tabla | `categorias` |
 | Migración | `004_categorias.sql` |
-| Estado | Implementado y verificado; cierre formal pendiente |
+| Estado | Aprobado y consolidado en v0.4.0 |
 
 HU-006 incorpora el tercer nivel
 de la arquitectura multitorneo.
@@ -1903,107 +1902,96 @@ ni modifica las reglas previamente aprobadas.
 
 ## 13. IDENTIDAD VISUAL
 
-### 13.1. Identidad de las competiciones
+### 13.1. Separación de identidades
 
-La identidad visual de las competiciones
-no deberá estar fijada directamente
-en el código.
+La identidad institucional (Sistema de Diseño v1.0) conserva su
+apariencia, tipografía y colores semánticos. La identidad de las
+competiciones configura logotipos y colores destinados a vistas y
+futuras publicaciones del contexto deportivo.
 
-El sistema deberá permitir configurar:
+### 13.2. Reglas de herencia de HU-007
 
-- Logotipos.
-- Colores mediante valores HEX.
-- Identidad del torneo.
-- Identidad de la edición.
-- Identidad de las categorías.
-- Identidad de las copas.
+La identidad es opcional y se resuelve por cada propiedad, no por
+bloques completos. Se utiliza el primer valor propio disponible:
 
-Las publicaciones deberán utilizar
-la identidad visual del contexto
-deportivo correspondiente.
+```text
+CATEGORÍA → EDICIÓN → TORNEO → PREDETERMINADO
+```
 
-### 13.2. Sistema de Diseño institucional
+En una edición se omite el nivel categoría; en un torneo se omiten
+ambos niveles inferiores. Un valor nulo representa ausencia de
+personalización. Los valores heredados no se copian a los descendientes.
+Un cambio superior se refleja en la siguiente consulta de las entidades
+que no tengan esa propiedad personalizada. Los colores son sólidos,
+normalizados a `#RRGGBB`. El logotipo se resuelve independientemente;
+si no existe ninguno se presenta un marcador neutro.
 
-La versión 0.2.0 incorpora el Sistema
-de Diseño v1.0 de ALTO-SISTEMA.
+| Propiedad | Campo | Predeterminado |
+|---|---|---|
+| Principal | `color_principal` | `#3333FF` |
+| Secundario | `color_secundario` | `#FFFFFF` |
+| Acento | `color_acento` | `#F5C542` |
+| Fondo | `color_fondo` | `#080808` |
+| Texto | `color_texto` | `#F5F5F5` |
 
-Características principales:
+Restablecer un color o eliminar el logotipo propio recupera la herencia
+sin alterar otras propiedades. El restablecimiento integral elimina
+únicamente la personalización del nivel solicitado, previa confirmación.
+Los datos deportivos y las personalizaciones propias de otras entidades
+se conservan. La edición de identidad está permitida incluso en torneos
+archivados, ediciones finalizadas o categorías archivadas. Esto no modifica
+las restricciones deportivas de creación, reactivación o reapertura.
 
-- Azul institucional `#3333FF`.
-- Fondo general `#080808`.
-- Tipografía Barlow Condensed.
-- Tipografía Inter.
-- Iconografía Lucide React.
-- Design Tokens.
-- Componentes reutilizables.
-- Diseño responsive.
-- Estados visuales semánticos.
+### 13.3. Logotipos
 
-HU-005 y HU-006 reutilizan el Sistema
-de Diseño v1.0 sin modificar
-su identidad institucional.
+PNG, JPEG y WEBP estáticos, hasta 2 MiB (2.097.152 bytes) y dimensiones
+máximas de 4096 × 4096 px, hasta 16.777.216 píxeles. El backend valida
+MIME, firma, metadatos y decodificación completa mediante Sharp; rechaza
+animaciones y archivos inválidos. Se conservan los bytes originales,
+incluidos los metadatos que pudieran contener. No se promete saneamiento
+de metadatos. La interfaz realiza comprobaciones preliminares que no
+sustituyen las del servidor. El logo se guarda por separado de los colores.
 
-La definición completa se encuentra en:
+### 13.4. Persistencia e integridad
 
-[SISTEMA_DE_DISENO.md](SISTEMA_DE_DISENO.md)
+`005_identidad_visual.sql` crea tres tablas InnoDB con `utf8mb4_unicode_ci`:
 
-### 13.3. Independencia de identidades visuales
+| Tabla | PK y FK |
+|---|---|
+| `identidad_visual_torneos` | `torneo_id` |
+| `identidad_visual_ediciones` | `edicion_id` |
+| `identidad_visual_categorias` | `categoria_id` |
 
-Se distinguen dos sistemas visuales:
+Cada entidad posee cero o una fila de identidad propia. La PK es INT y
+FK obligatoria, con `ON DELETE CASCADE` y `ON UPDATE RESTRICT`.
+Cinco campos `color_*` de tipo CHAR(7) admiten NULL. `logo_datos`
+MEDIUMBLOB y `logo_mime` VARCHAR(50) admiten NULL; una restricción CHECK
+exige ambos nulos o ambos presentes, MIME permitido y entre 1 y 2.097.152
+bytes. Se registran fechas de creación y actualización automáticas.
+La validación HEX corresponde al servicio. La cascada elimina solo la
+identidad de la entidad eliminada; las relaciones deportivas siguen
+usando RESTRICT. El repositorio aplica transacciones y bloqueos de
+contexto en orden torneo → edición → categoría; no guarda copias de
+valores heredados. Los BLOB no se incluyen en la consulta JSON.
 
-1. Identidad institucional de ALTO-SISTEMA.
-2. Identidad personalizable de las competiciones.
-
-La identidad institucional define
-la apariencia general de la aplicación.
-
-La identidad de las competiciones determinará
-sus propios logotipos, colores y publicaciones.
-
-Los colores y logotipos de las competiciones
-no deberán modificar accidentalmente
-la identidad institucional de ALTO-SISTEMA.
-
-### 13.4. Publicaciones deportivas
-
-La exportación de placas deberá realizarse
-en formato PNG, con ancho uniforme
-y altura adaptable al contenido.
-
-Los estándares específicos de las publicaciones
-se definirán durante la etapa correspondiente.
-
-### 13.5. Estado de implementación
+### 13.5. Alcance actual y evolución
 
 | Funcionalidad | Estado |
 |---|---|
-| Sistema de Diseño institucional | Implementado y verificado |
-| Identidad visual de torneos | Pendiente |
-| Identidad visual de ediciones | Pendiente |
-| Identidad visual de categorías | Pendiente |
-| Identidad visual de copas | Pendiente |
-| Publicaciones deportivas PNG | Pendiente |
+| Sistema de Diseño institucional | Consolidado |
+| Identidad de torneos, ediciones y categorías | Aprobada; consolidación Git pendiente |
+| Identidad de copas | Pendiente (ETAPA 08) |
+| Logotipos de equipos | Pendiente (ETAPA 03) |
+| Selector global de contexto | Pendiente (HU-008) |
+| Publicaciones deportivas PNG | Pendiente (ETAPA 10) |
 
-La identidad visual de competiciones
-corresponde a HU-007.
+La vista previa actual utiliza datos ilustrativos. No contiene
+estadísticas reales ni exporta archivos. Las futuras publicaciones
+deberán utilizar la identidad efectiva del contexto; sus estándares
+se definirán durante la etapa correspondiente. No se alteran reglas
+de competición, estadísticas, disciplina ni ciclos de vida aprobados.
 
-La generación de publicaciones
-corresponde a la ETAPA 10.
-
-### 13.6. Relación con HU-006
-
-La implementación de los tres niveles
-jerárquicos permite avanzar posteriormente
-hacia la configuración visual de competiciones.
-
-HU-006 no incorpora todavía campos
-de logotipos, colores o configuraciones
-visuales particulares.
-
-Los criterios de almacenamiento,
-personalización y eventual herencia
-de identidades visuales deberán
-definirse expresamente en HU-007.
+Consultar [Sistema de Diseño](SISTEMA_DE_DISENO.md).
 
 ---
 
@@ -2043,6 +2031,7 @@ controladas, verificables y documentadas.
 | 002_torneos.sql | Gestión de torneos |
 | 003_ediciones.sql | Gestión de ediciones e integridad TORNEO–EDICIÓN |
 | 004_categorias.sql | Gestión de categorías e integridad EDICIÓN–CATEGORÍA |
+| 005_identidad_visual.sql | Identidad visual opcional por entidad |
 
 Las migraciones aplicadas deberán conservarse
 sin modificaciones posteriores.
@@ -2157,6 +2146,11 @@ La base de instalación limpia utilizada fue:
 `altosistemahu005fresh`
 
 ### 14.9. Verificación de migraciones en HU-006
+
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
 
 | Entorno | Migraciones aplicadas |
 |---|---:|
@@ -2577,6 +2571,11 @@ automatizadas independientes.
 
 ### 17.7. Controles pendientes de HU-006
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 - Instalación limpia de cuatro migraciones.
 - Idempotencia.
 - ESLint final.
@@ -2604,6 +2603,7 @@ automatizadas independientes.
 | 0.2.0 | Gestión integral de torneos y Sistema de Diseño v1.0 |
 | 0.3.0 | Gestión de ediciones e integridad TORNEO–EDICIÓN |
 | 0.4.0 | Gestión de categorías e integridad EDICIÓN–CATEGORÍA |
+| 0.5.0 | Identidad visual independiente con herencia dinámica |
 
 ```mermaid
 flowchart LR
@@ -2621,9 +2621,9 @@ flowchart LR
 |---|---|
 | Torneos | Implementado y consolidado |
 | Ediciones | Implementado y consolidado |
-| Categorías | Implementado y verificado; cierre pendiente |
+| Categorías | Aprobado y consolidado en v0.4.0 |
 | Reglamentos deportivos | Pendiente |
-| Identidad visual de competiciones | Pendiente |
+| Identidad visual de competiciones | Aprobada en v0.5.0; consolidación Git pendiente |
 | Selector de contexto deportivo | Pendiente |
 | Equipos e inscripciones | Pendiente |
 | Listas de buena fe | Pendiente |
@@ -2678,8 +2678,8 @@ entre ediciones y categorías.
 |---|---|---|
 | HU-004 | Gestión integral de torneos | Aprobada y consolidada |
 | HU-005 | Gestión de ediciones | Aprobada y consolidada |
-| HU-006 | Gestión de categorías | Verificada; cierre pendiente |
-| HU-007 | Identidad visual | Pendiente |
+| HU-006 | Gestión de categorías | Consolidada en v0.4.0 |
+| HU-007 | Identidad visual | Aprobada en v0.5.0; consolidación Git pendiente |
 | HU-008 | Selección del contexto deportivo | Pendiente |
 
 La ETAPA 02 permanecerá abierta
@@ -2770,6 +2770,11 @@ ejecutadas y aprobadas por separado.
 
 ### 18.8. Controles complementarios de categorías
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 | Control | Resultado |
 |---|---|
 | Migración 004 sobre base principal | Satisfactoria |
@@ -2819,13 +2824,14 @@ prioriza las novedades de cada versión.
 | 0.2.0 | 43 | 2 | 45 |
 | 0.3.0 | 102 | 3 | 105 |
 | 0.4.0 | 213 | 4 | 217 |
+| 0.5.0 | 311 | 5 | 316 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0"]
-    y-axis "Pruebas aprobadas" 0 --> 250
-    bar [45, 105, 217]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0"]
+    y-axis "Pruebas aprobadas" 0 --> 350
+    bar [45, 105, 217, 316]
 ```
 
 La cantidad de pruebas constituye
@@ -2836,7 +2842,8 @@ completa de cobertura o calidad.
 
 ### 18.11. Limitaciones actuales
 
-- Identidades visuales particulares pendientes.
+- Identidad visual de copas y logotipos de equipos pendientes.
+- Validación visual específica de WEBP pendiente.
 - Selector global de contexto pendiente.
 - Equipos e inscripciones pendientes.
 - Reglamentos de edad pendientes.
@@ -2852,34 +2859,43 @@ completa de cobertura o calidad.
 
 ### 18.12. Estado actual
 
-Versión local:
+Versión local: **v0.5.0**. Última consolidada: **v0.4.0** (`7ef577e`).
+HU-007 aprobada el 30/11/2026; consolidación Git pendiente.
+La jerarquía TORNEO → EDICIÓN → CATEGORÍA se conserva, con identidad
+visual opcional por cada nivel. Próxima historia: HU-008 — Selección
+del contexto deportivo, una vez consolidada HU-007.
 
-**v0.4.0**
+### 18.13. Verificación de HU-007
 
-Última versión consolidada:
+| Control | Resultado |
+|---|---|
+| Pruebas unitarias | 311/311 |
+| Integraciones aisladas | 5/5 |
+| Total acumulado | 316/316 |
+| Regresión unitaria | 316 detectadas, 311 aprobadas, 5 omitidas, 0 fallidas |
+| Instalación limpia | 5/5 en `altosistemahu007fresh` |
+| Idempotencia | 5 registradas, 0 pendientes |
+| ESLint posterior a corrección | Sin errores ni advertencias informadas |
+| Build posterior a corrección | Exitoso, 2,44 s |
+| Auditoría npm | 0 vulnerabilidades detectadas en ambos proyectos |
+| Emulación móvil | 390 × 844 px, satisfactoria |
+| Versionado local | Seis archivos actualizados a 0.5.0 |
+| CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
+| Publicación de v0.5.0 | Pendiente de commit y push |
 
-**v0.3.0**
+La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
+se aprobaron por separado durante HU-007; el total no cuenta sus
+controles internos ni repeticiones como pruebas adicionales.
+Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
-Historia en proceso de cierre:
-
-**HU-006 — Gestión de categorías**
-
-Jerarquía deportiva implementada:
-
-```text
-TORNEO
-  └── EDICIÓN
-        └── CATEGORÍA
-```
-
-Próxima historia:
-
-**HU-007 — Identidad visual de competiciones**
-
-La implementación de HU-007 no comenzará
-hasta completar las verificaciones finales,
-aprobar el CHECK integral y consolidar
-HU-006 mediante Git.
+El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
+la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
+y la aprobación integral de HU-007. Quedan la revisión final de Git,
+el commit y el push. El build de 2,44 s precedió al cambio de versión;
+no se documenta una nueva compilación posterior. La validación
+móvil física, la confirmación visual específica de WEBP (validado en
+backend), la restauración efectiva del respaldo, las pruebas de carga
+y la auditoría formal de accesibilidad no se han acreditado.
 
 ---
 

@@ -1,13 +1,13 @@
 # ALTO-SISTEMA — Manual de mantenimiento
 
-Versión de referencia: 0.4.0
+Versión de referencia: 0.5.0
 
 Entorno principal: Windows 11.
 
-Estado: HU-004 y HU-005 aprobadas y consolidadas.
-HU-006 implementada y verificada.
-Pendiente de verificaciones finales, CHECK integral
-y publicación definitiva.
+Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
+HU-007 — Identidad visual de competiciones aprobada por el administrador
+el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
+Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
 
 ---
 
@@ -26,6 +26,7 @@ Este manual contempla:
 - Administración de torneos.
 - Administración de ediciones.
 - Administración de categorías.
+- Administración de identidad visual.
 - Migraciones.
 - Respaldos.
 - Restauración.
@@ -67,7 +68,7 @@ conforme evolucione el sistema.
 | MySQL | 8.0.45 |
 | Git | 2.55.0 para Windows |
 | Vite | 8.4.0 |
-| ALTO-SISTEMA | 0.4.0 |
+| ALTO-SISTEMA | 0.5.0 |
 | Sistema de Diseño | 1.0 |
 
 Las versiones corresponden al entorno
@@ -393,7 +394,8 @@ database/migrations/
 ├── 001_usuarios.sql
 ├── 002_torneos.sql
 ├── 003_ediciones.sql
-└── 004_categorias.sql
+├── 004_categorias.sql
+└── 005_identidad_visual.sql
 ```
 
 ### 7.2. Migraciones disponibles
@@ -404,6 +406,7 @@ database/migrations/
 | 002 | 002_torneos.sql | Registro de torneos |
 | 003 | 003_ediciones.sql | Ediciones de cada torneo |
 | 004 | 004_categorias.sql | Categorías de cada edición |
+| 005 | 005_identidad_visual.sql | Identidad visual de los tres niveles |
 
 ### 7.3. Ejecución
 
@@ -442,34 +445,24 @@ previamente aplicadas.
 | 0.2.0 | 2 |
 | 0.3.0 | 3 |
 | 0.4.0 | 4 |
+| 0.5.0 | 5 |
 
-La instalación limpia y la idempotencia
-de las cuatro migraciones deberán
-verificarse durante el cierre de HU-006.
+La instalación limpia e idempotencia de las cuatro migraciones se aprobaron en HU-006; en HU-007 se comprobaron las cinco.
 
-### 7.6. Resultado esperado en v0.4.0
+### 7.6. Resultado esperado en v0.5.0
 
 ```text
-================================
-ALTO-SISTEMA v0.4.0
+ALTO-SISTEMA v0.5.0
 MIGRACIONES DE BASE DE DATOS
-================================
 Base de datos: alto_sistema
-Registradas: 4
+Registradas: 5
 Pendientes: 0
-================================
 BASE DE DATOS ACTUALIZADA
-================================
 ```
 
-El ejemplo representa el resultado esperado
-de una ejecución sobre una base actualizada.
-
-La migración 004 ya fue aplicada en la base
-principal y en la base aislada de integración.
-
-La ejecución final de idempotencia
-permanece pendiente de confirmación.
+Ejemplo esperado tras reiniciar con la versión actualizada. La migración
+005 ya se aplicó en principal y pruebas; la instalación limpia e
+idempotencia se confirmaron aún con la numeración 0.4.0, antes de versionar.
 
 ### 7.7. Restricciones
 
@@ -1488,6 +1481,26 @@ deportiva real o histórica.
 
 ---
 
+### 12.27. Gestión de identidad visual (HU-007)
+
+Acceder desde el botón IDENTIDAD VISUAL de la tarjeta del torneo,
+edición o categoría. Modificar el color elegido y guardar colores.
+Seleccionar un logotipo, verificar la vista previa y guardar logotipo
+por separado. Eliminar el logo propio recupera el heredado. Restablecer
+identidad elimina solo los valores propios del contexto seleccionado.
+Verificar siempre el origen de cada propiedad. Se permite editar
+identidad de contextos archivados o finalizados.
+
+PNG, JPEG y WEBP estáticos, hasta 2 MiB (2.097.152 bytes) y dimensiones
+máximas de 4096 × 4096 px, hasta 16.777.216 píxeles. El backend valida
+MIME, firma, metadatos y decodificación completa mediante Sharp; rechaza
+animaciones y archivos inválidos. Se conservan los bytes originales,
+incluidos los metadatos que pudieran contener. No se promete saneamiento
+de metadatos. La interfaz realiza comprobaciones preliminares que no
+sustituyen las del servidor. El logo se guarda por separado de los colores.
+
+---
+
 ## 13. DIAGNÓSTICO DE LA API
 
 ### 13.1. Endpoints de torneos
@@ -1754,22 +1767,19 @@ El comando utiliza Node.js Test Runner.
 Las pruebas de integración permanecen
 deshabilitadas de forma predeterminada.
 
-### 14.2. Resultado esperado en v0.4.0
+### 14.2. Resultado esperado en v0.5.0
 
 ```text
-tests 217
-pass 213
+tests 316
+pass 311
 fail 0
 cancelled 0
-skipped 4
+skipped 5
 todo 0
 ```
 
-Las cuatro integraciones requieren
-habilitación explícita.
-
-El resultado acumulado de 217/217
-se obtuvo mediante ejecuciones separadas.
+Las cinco integraciones requieren habilitación explícita. El acumulado
+316/316 se obtuvo mediante ejecuciones separadas.
 
 ### 14.3. Distribución
 
@@ -1779,9 +1789,11 @@ se obtuvo mediante ejecuciones separadas.
 | Unitarias de torneos | 30 |
 | Unitarias de ediciones | 59 |
 | Unitarias de categorías | 111 |
-| Total de pruebas unitarias | 213 |
-| Integraciones opcionales | 4 |
-| Total general | 217 |
+| Servicio de identidad visual | 76 |
+| Validador de logotipos | 22 |
+| Total unitarias | 311 |
+| Integraciones opcionales | 5 |
+| Total general | 316 |
 
 ### 14.4. Pruebas de eliminación
 
@@ -2012,8 +2024,7 @@ Verificar que el migrador indique:
 Base de datos: altosistemahu004test
 ```
 
-En v0.4.0 deberán encontrarse aplicadas
-las migraciones 001 a 004.
+En v0.5.0 deberán encontrarse aplicadas las migraciones 001 a 005.
 
 ### 16.5. Administrador de pruebas
 
@@ -2075,96 +2086,47 @@ verificaciones.
 No deberá confundirse con el entorno
 de integración HTTP.
 
-### 16.8. Instalación limpia de v0.4.0
+### 16.8. Instalación limpia de v0.5.0
 
-Para verificar las cuatro migraciones
-sin estructuras ni registros previos,
-se propone una nueva base aislada:
+Se utilizó `altosistemahu007fresh` como base nueva, distinta de
+`alto_sistema` y de `altosistemahu004test`. La base se conserva como
+evidencia; no reutilizarla como vacía. Para repetir, elegir otro nombre
+nuevo y ajustar todas las referencias en el procedimiento.
 
-`altosistemahu006fresh`
-
-Antes de crearla, comprobar:
-
-```sql
-SHOW DATABASES LIKE 'altosistemahu006fresh';
-```
-
-Si no existe, crearla mediante
-una cuenta autorizada:
+La cuenta de aplicación puede no tener permiso CREATE DATABASE (1044).
+Crear la base con una cuenta autorizada y conceder permisos únicamente
+sobre esa base. Ejemplo del procedimiento realizado (una sola vez):
 
 ```sql
-CREATE DATABASE altosistemahu006fresh
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE altosistemahu007fresh
+CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+GRANT ALL PRIVILEGES ON altosistemahu007fresh.* TO 'pancho'@'localhost';
 ```
 
-Conceder a la cuenta de aplicación
-los permisos necesarios sobre
-esta base específica.
+No usar DROP DATABASE ni otorgar permisos globales. La contraseña de
+MySQL no es la del administrador de ALTO-SISTEMA.
 
-No utilizar una base existente
-sin verificar previamente su contenido.
+### 16.9. Ejecución e idempotencia de v0.5.0
 
-### 16.9. Ejecución e idempotencia de v0.4.0
-
-Una vez preparada la nueva base,
-desde la cuarta terminal,
-ubicada en backend:
+Desde backend, con una base aislada recién creada, adaptar el nombre
+de destino y verificarlo antes de migrar. Ejemplo de HU-007:
 
 ```powershell
 $anteriorDB = $env:DB_NAME
-
 try {
-    $env:DB_NAME = "altosistemahu006fresh"
-
-    node -e "const { pool } = require('./src/config/database'); (async () => { try { const [rows] = await pool.query('SELECT DATABASE() AS db'); console.log('Base seleccionada:', rows[0].db); if (rows[0].db !== 'altosistemahu006fresh') process.exitCode = 1; } finally { await pool.end(); } })().catch(error => { console.error(error.message); process.exitCode = 1; });"
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Base de instalación incorrecta."
-    }
-
+    $env:DB_NAME = "altosistemahu007fresh"
+    node -e "const { pool } = require('./src/config/database'); (async () => { try { const [r] = await pool.query('SELECT DATABASE() AS db'); console.log(r[0].db); if (r[0].db !== 'altosistemahu007fresh') process.exitCode = 1; } finally { await pool.end(); } })().catch(error => { console.error(error.message); process.exitCode = 1; });"
+    if ($LASTEXITCODE -ne 0) { throw "Base incorrecta" }
     npm run migrate
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Falló la instalación limpia."
-    }
-
+    if ($LASTEXITCODE -ne 0) { throw "Falló migración" }
     npm run migrate
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Falló la verificación de idempotencia."
-    }
-} finally {
-    $env:DB_NAME = $anteriorDB
-}
+    if ($LASTEXITCODE -ne 0) { throw "Falló idempotencia" }
+} finally { $env:DB_NAME = $anteriorDB }
 ```
 
-Resultado esperado de la primera ejecución:
-
-```text
-Registradas: 0
-Pendientes: 4
-```
-
-Deberán aplicarse las migraciones:
-
-- 001_usuarios.sql.
-- 002_torneos.sql.
-- 003_ediciones.sql.
-- 004_categorias.sql.
-
-Resultado esperado de la segunda ejecución:
-
-```text
-Registradas: 4
-Pendientes: 0
-```
-
-Estos resultados corresponden
-al procedimiento previsto.
-
-Su ejecución y confirmación permanecen
-pendientes del cierre técnico de HU-006.
+Primera ejecución real: 0 registradas, 5 pendientes, cinco aplicadas y
+tres tablas de identidad creadas y verificadas. Segunda ejecución real:
+5 registradas, 0 pendientes. No se modificó la base principal.
 
 ### 16.10. Conservación de bases aisladas
 
@@ -2544,6 +2506,43 @@ sin verificar su aislamiento.
 
 ---
 
+### 17.14. Integración de identidad visual (HU-007)
+
+Usar únicamente `altosistemahu004test`, con las cinco migraciones y
+backend aislado en 3001. Verificar primero la base efectiva del servidor
+como en 16.4. Desde otra terminal en backend, usar las credenciales
+privadas del administrador de pruebas:
+
+```powershell
+$anteriorDB = $env:DB_NAME
+$anteriorPuerto = $env:PORT
+try {
+    $env:DB_NAME = "altosistemahu004test"
+    $env:PORT = "3001"
+    $env:ALTO_IDENTIDAD_VISUAL_INTEGRATION_TEST = "1"
+    $env:ALTO_TEST_USER = "admin_pruebas"
+    $password = Read-Host "Password de admin_pruebas" -AsSecureString
+    $env:ALTO_TEST_PASSWORD = ([System.Net.NetworkCredential]::new("", $password)).Password
+    node --test tests/identidadVisual.integration.test.js
+    if ($LASTEXITCODE -ne 0) { throw "Falló integración" }
+} finally {
+    $env:DB_NAME = $anteriorDB
+    $env:PORT = $anteriorPuerto
+    Remove-Item Env:ALTO_IDENTIDAD_VISUAL_INTEGRATION_TEST -ErrorAction SilentlyContinue
+    Remove-Item Env:ALTO_TEST_USER -ErrorAction SilentlyContinue
+    Remove-Item Env:ALTO_TEST_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Variable password -ErrorAction SilentlyContinue
+}
+```
+
+No ejecutar contra principal. La suite verifica 19 controles y limpia
+los registros ficticios mediante el contexto identificado por UUID.
+La ejecución aprobada registró 3850,9228 ms. Las integraciones de
+módulos anteriores fueron aprobadas por separado; autenticación
+registró 527,6035 ms. Detener el backend aislado cuando finalicen.
+
+---
+
 ## 18. VERIFICACIÓN DEL FRONTEND
 
 ### 18.1. Análisis estático
@@ -2702,6 +2701,11 @@ en el repositorio antes del commit.
 
 ### 18.11. Verificación técnica pendiente
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 Antes de finalizar HU-006:
 
 ```powershell
@@ -2712,6 +2716,25 @@ npm run build
 No se considerarán aprobados
 estos controles hasta obtener
 sus resultados correspondientes.
+
+---
+
+### 18.12. Verificación del editor de identidad visual
+
+Comprobar paleta, persistencia, herencia por propiedad, logos, descarte,
+restablecimiento y advertencias al salir. En emulación de 390 × 844 px
+se aprobaron distribución, selector, carga y eliminación de logos y
+cuadro de salida. El desplazamiento horizontal se admite dentro de la
+tabla ilustrativa, no en la página general. El teléfono físico y la
+confirmación visual específica de WEBP siguen pendientes.
+
+Si EDICIONES pierde estilos, comprobar el contenido real de
+`frontend/src/pages/Ediciones.css` y la carga de Vite antes de reemplazar
+archivos. Un CSS truncado puede superar lint y build. No reiniciar
+MySQL ni tocar datos para resolver un fallo visual. Si no aparece la
+advertencia de cambios, comprobar Data Router, `useBlocker`, el diálogo
+y el evento cancelable de cierre de sesión. Repetir pruebas de cancelar
+y confirmar sin persistir cambios accidentalmente.
 
 ---
 
@@ -2909,6 +2932,18 @@ La generación de un respaldo
 posterior a HU-006 y su restauración
 aislada deberán registrarse cuando
 se realicen efectivamente.
+
+---
+
+### 19.11. Respaldo previo a HU-007
+
+Se generó un respaldo SQL de la base principal v0.4.0 antes de migrar
+(8803 bytes), conservado fuera de Git. La restauración real sigue
+pendiente. Los respaldos posteriores a v0.5.0 deberán incluir las tres
+tablas nuevas y los binarios de logotipos. Usar `--hex-blob` en mysqldump
+para representar los BLOB sin pérdida y verificar una restauración en
+una base aislada antes de considerar validada la recuperabilidad.
+No publicar respaldos ni archivos que contengan datos privados.
 
 ---
 
@@ -3729,7 +3764,7 @@ Desde backend o frontend,
 según corresponda:
 
 ```powershell
-npm version 0.4.0 --no-git-tag-version
+npm version 0.5.0 --no-git-tag-version
 ```
 
 El comando deberá utilizarse
@@ -3813,7 +3848,7 @@ Historial:
 |---|---|---|
 | 0.2.0 | HU-004 | 27654c0 |
 | 0.3.0 | HU-005 | ccfb4d2 |
-| 0.4.0 | HU-006 | Pendiente |
+| 0.4.0 | HU-006 | `7ef577e` |
 
 Mensaje propuesto para HU-006:
 
@@ -3871,10 +3906,10 @@ Select-String -Path backend/src/config/app.config.js, frontend/src/config/app.co
 Se verifican ocho valores distribuidos
 en seis archivos.
 
-Resultado esperado de HU-006:
+Resultado esperado de HU-007:
 
 ```text
-0.4.0
+0.5.0
 ```
 
 En todos los valores correspondientes.
@@ -4246,7 +4281,12 @@ Resultados complementarios:
 HU-005 consolidada mediante
 el commit `ccfb4d2`.
 
-### 25.12. Estado operativo actual — v0.4.0
+### 25.12. Registro operativo histórico — v0.4.0
+
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
 
 | Propiedad | Valor |
 |---|---|
@@ -4339,6 +4379,11 @@ con verificación automatizada.
 
 ### 25.16. Verificaciones complementarias de HU-006
 
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
+
 | Control | Resultado |
 |---|---|
 | Migración 004 principal | Aplicada |
@@ -4360,6 +4405,11 @@ con verificación automatizada.
 | Limpieza de registros demostrativos | Pendiente de confirmación |
 
 ### 25.17. Lista de cierre de HU-006
+
+Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
+consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
+corresponden a ese momento, no al estado actual de HU-007.
+
 
 - [x] Alcance funcional aprobado.
 - [x] Respaldo preventivo de v0.3.0.
@@ -4401,19 +4451,44 @@ con verificación automatizada.
 - [ ] Commit.
 - [ ] Publicación en GitHub.
 
-### 25.18. Próximo incremento
+### 25.18. Estado operativo de HU-007 — v0.5.0
 
-La próxima historia de usuario prevista es:
+| Control | Resultado |
+|---|---|
+| Pruebas unitarias | 311/311 |
+| Integraciones aisladas | 5/5 |
+| Total acumulado | 316/316 |
+| Regresión unitaria | 316 detectadas, 311 aprobadas, 5 omitidas, 0 fallidas |
+| Instalación limpia | 5/5 en `altosistemahu007fresh` |
+| Idempotencia | 5 registradas, 0 pendientes |
+| ESLint posterior a corrección | Sin errores ni advertencias informadas |
+| Build posterior a corrección | Exitoso, 2,44 s |
+| Auditoría npm | 0 vulnerabilidades detectadas en ambos proyectos |
+| Emulación móvil | 390 × 844 px, satisfactoria |
+| Versionado local | Seis archivos actualizados a 0.5.0 |
+| CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
+| Publicación de v0.5.0 | Pendiente de commit y push |
 
-**HU-007 — Identidad visual de competiciones**
+La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
+se aprobaron por separado durante HU-007; el total no cuenta sus
+controles internos ni repeticiones como pruebas adicionales.
+Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
-No se iniciará su implementación
-hasta finalizar formalmente
-HU-006 y consolidar v0.4.0.
+El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
+la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
+y la aprobación integral de HU-007. Quedan la revisión final de Git,
+el commit y el push. El build de 2,44 s precedió al cambio de versión;
+no se documenta una nueva compilación posterior. La validación
+móvil física, la confirmación visual específica de WEBP (validado en
+backend), la restauración efectiva del respaldo, las pruebas de carga
+y la auditoría formal de accesibilidad no se han acreditado.
 
-Las verificaciones pendientes fuera
-del alcance actual permanecerán
-registradas en el presente manual.
+### 25.19. Próximo incremento
+
+HU-008 — Selección del contexto deportivo. No se iniciará hasta la
+aprobación integral y consolidación de HU-007. HU-006 quedó consolidada
+mediante `7ef577e`. El administrador confirmó el reinicio del backend
+y el Dashboard v0.5.0. El CHECK integral fue aprobado el 30/11/2026.
 
 ---
 
