@@ -1,0 +1,190 @@
+
+/* ==================================================
+   ALTO-SISTEMA
+   HU-008 — CONTEXTO DEPORTIVO GLOBAL
+   PROTECCION DE MODULOS DEPORTIVOS
+   ================================================== */
+
+
+/* PAGINA PRINCIPAL */
+
+.contexto-requerido {
+    width: 100%;
+    min-width: 0;
+}
+
+
+/* PANEL INFORMATIVO */
+
+.contexto-requerido-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: var(--space-4);
+
+    min-height: 320px;
+
+    padding: var(--space-8);
+
+    text-align: center;
+}
+
+
+/* ICONOGRAFIA */
+
+.contexto-requerido-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 80px;
+    height: 80px;
+
+    flex-shrink: 0;
+
+    background-color: var(--color-primary-muted);
+    color: var(--color-primary-light);
+
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl);
+}
+
+
+.contexto-requerido-icono svg {
+    width: 40px;
+    height: 40px;
+}
+
+
+/* TITULO */
+
+.contexto-requerido-panel h2 {
+    margin: 0;
+
+    color: var(--color-text);
+
+    font-family: var(--font-heading);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1.2;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* DESCRIPCION */
+
+.contexto-requerido-panel p {
+    max-width: 540px;
+
+    margin: 0;
+
+    color: var(--color-text-secondary);
+
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ESTADO DE CARGA */
+
+.contexto-requerido-panel .as-spinner {
+    width: 24px;
+    height: 24px;
+
+    flex-shrink: 0;
+}
+
+
+/* ACCIONES */
+
+.contexto-requerido-boton {
+    min-height: 44px;
+    max-width: 100%;
+
+    margin-top: var(--space-2);
+
+    white-space: normal;
+    text-align: center;
+}
+
+
+.contexto-requerido-boton svg {
+    width: 18px;
+    height: 18px;
+
+    flex-shrink: 0;
+}
+
+
+/* ==================================================
+   TABLETS Y CELULARES
+   ================================================== */
+
+@media (max-width: 900px) {
+
+    .contexto-requerido-panel {
+        min-height: 280px;
+
+        padding: var(--space-6);
+    }
+
+}
+
+
+/* CELULARES PEQUEÑOS */
+
+@media (max-width: 480px) {
+
+    .contexto-requerido-panel {
+        gap: var(--space-3);
+
+        min-height: 260px;
+
+        padding: var(--space-5);
+    }
+
+
+    .contexto-requerido-icono {
+        width: 64px;
+        height: 64px;
+    }
+
+
+    .contexto-requerido-icono svg {
+        width: 32px;
+        height: 32px;
+    }
+
+
+    .contexto-requerido-panel h2 {
+        font-size: var(--font-size-xl);
+    }
+
+
+    .contexto-requerido-panel p {
+        font-size: var(--font-size-sm);
+    }
+
+
+    .contexto-requerido-boton {
+        width: 100%;
+    }
+
+}
+
+
+/* MOVIMIENTO REDUCIDO */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .contexto-requerido-panel .as-spinner {
+        animation: none;
+    }
+
+}

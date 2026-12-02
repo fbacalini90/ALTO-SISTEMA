@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import {
     NavLink,
@@ -20,6 +20,12 @@ import {
     obtenerIconoModulo
 } from '../config/iconos.config';
 
+import SelectorContextoDeportivo from '../components/SelectorContextoDeportivo';
+
+import {
+    useContextoDeportivo
+} from '../contexts/ContextoDeportivo';
+
 import './AppLayout.css';
 
 /* ESTRUCTURA PRINCIPAL */
@@ -35,6 +41,78 @@ export default function AppLayout({
         useState(false);
 
     const botonMenu = useRef(null);
+
+
+    const layoutRef = useRef(null);
+
+    const cabeceraRef = useRef(null);
+
+    const {
+        ocupado
+    } = useContextoDeportivo();
+
+    const cambioEnCurso =
+        ocupado === 'cambio';
+
+
+    /* ALTURA DINAMICA DE LA CABECERA */
+
+    useLayoutEffect(() => {
+
+        const layout = layoutRef.current;
+
+        const cabecera = cabeceraRef.current;
+
+        if (!layout || !cabecera) {
+            return undefined;
+        }
+
+        function actualizarAltura() {
+
+            const altura = Math.ceil(
+                cabecera.getBoundingClientRect().height
+            );
+
+            layout.style.setProperty(
+                '--app-header-height',
+                `${altura}px`
+            );
+
+        }
+
+        actualizarAltura();
+
+        const observador =
+            typeof ResizeObserver !== 'undefined'
+
+                ? new ResizeObserver(actualizarAltura)
+
+                : null;
+
+        observador?.observe(cabecera);
+
+        window.addEventListener(
+            'resize',
+            actualizarAltura
+        );
+
+        return () => {
+
+            observador?.disconnect();
+
+            window.removeEventListener(
+                'resize',
+                actualizarAltura
+            );
+
+            layout.style.removeProperty(
+                '--app-header-height'
+            );
+
+        };
+
+    }, []);
+
 
     /* CERRAR MENÚ */
 
@@ -92,11 +170,17 @@ export default function AppLayout({
 
     return (
 
-        <div className="app-layout">
+        <div
+            ref={layoutRef}
+            className="app-layout"
+        >
 
             {/* CABECERA PRINCIPAL */}
 
-            <header className="app-header">
+            <header
+                ref={cabeceraRef}
+                className="app-header"
+            >
 
                 <div className="app-header-marca">
 
@@ -124,12 +208,28 @@ export default function AppLayout({
 
                     </button>
 
+
                     <NavLink
                         to="/"
                         className="app-marca"
-                        onClick={cerrarMenu}
+                        aria-disabled={cambioEnCurso}
+                        tabIndex={cambioEnCurso ? -1 : undefined}
+                        onClick={evento => {
+
+                            if (cambioEnCurso) {
+
+                                evento.preventDefault();
+
+                                return;
+
+                            }
+
+                            cerrarMenu();
+
+                        }}
                         aria-label="ALTO-SISTEMA — Inicio"
                     >
+
 
                         <span className="app-marca-nombre">
 
@@ -180,6 +280,14 @@ export default function AppLayout({
 
                 </div>
 
+                {/* SELECTOR GLOBAL DE CONTEXTO */}
+
+                <div className="app-header-contexto">
+
+                    <SelectorContextoDeportivo />
+
+                </div>
+
             </header>
 
             {/* FONDO DEL MENÚ MÓVIL */}
@@ -195,7 +303,10 @@ export default function AppLayout({
 
             )}
 
-            <div className="app-cuerpo">
+            <div
+                className="app-cuerpo"
+                inert={cambioEnCurso ? true : undefined}
+            >
 
                 {/* MENÚ LATERAL */}
 

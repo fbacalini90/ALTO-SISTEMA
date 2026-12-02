@@ -1,11 +1,11 @@
 # ALTO-SISTEMA — Modelo multitorneo
 
-Versión de referencia: 0.5.0
+Versión de referencia: 0.6.0
 
-Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
-HU-007 — Identidad visual de competiciones aprobada por el administrador
-el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
-Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
+Estado: HU-004 a HU-007 aprobadas y consolidadas.
+HU-008 — Selección del contexto deportivo aprobada funcionalmente;
+ETAPA 02 finalizada funcionalmente. Consolidación documental y Git pendiente.
+Versión consolidada anterior: 0.5.0 (commit `2752a76`).
 
 ---
 
@@ -353,11 +353,12 @@ HU-005 incorpora EDICIONES en v0.3.0.
 
 HU-006 incorpora CATEGORÍAS en v0.4.0.
 
+HU-007 incorpora la identidad visual en v0.5.0.
+HU-008 incorpora la selección global del contexto en v0.6.0.
+
 Permanecen pendientes:
 
-- Identidad visual de competiciones.
 - Reglamentos deportivos.
-- Selección global del contexto deportivo.
 - Equipos inscritos.
 - Restantes entidades deportivas dependientes.
 
@@ -693,9 +694,8 @@ en el menú lateral.
 La gestión de ediciones depende
 del torneo seleccionado.
 
-Esta navegación no constituye todavía
-el selector integral de contexto deportivo
-previsto para HU-008.
+Esta navegación es independiente del selector global
+de contexto deportivo incorporado en HU-008.
 
 ### 5.8. Eliminación y conservación histórica
 
@@ -817,8 +817,9 @@ No se encuentran implementados todavía:
 - Copas.
 - Estadísticas deportivas.
 - Disciplina.
-- Identidades visuales personalizadas.
-- Selector global de contexto deportivo.
+
+La identidad visual y el selector global fueron incorporados
+por HU-007 y HU-008, respectivamente.
 
 Las reglas previamente documentadas para
 estas funcionalidades se conservan.
@@ -1397,7 +1398,7 @@ El contrato técnico completo se detalla en:
 HU-006 incorpora la gestión administrativa
 de categorías y su relación con ediciones.
 
-No establece todavía:
+En el alcance original de HU-006 no se establecían:
 
 - Edades mínimas o máximas.
 - Excepciones reglamentarias de edad.
@@ -1413,8 +1414,9 @@ No establece todavía:
 - Sanciones.
 - Selección global de contexto.
 
-Estas funcionalidades se incorporarán
-en las historias correspondientes.
+La identidad visual y la selección global ya se incorporaron
+mediante HU-007 y HU-008. Las restantes funcionalidades se
+incorporarán en las historias correspondientes.
 
 No deberán introducirse reglas deportivas
 implícitas basadas únicamente en nombres
@@ -1424,7 +1426,7 @@ como LIBRE, SENIOR o FEMENINO.
 
 ## 7. CONTEXTO DEPORTIVO
 
-El contexto deportivo se determinará mediante:
+El contexto deportivo se determina mediante:
 
 - Identificador del torneo.
 - Identificador de la edición.
@@ -1432,8 +1434,8 @@ El contexto deportivo se determinará mediante:
 
 ### 7.1. Selector de contexto
 
-El frontend deberá ofrecer un selector
-que permita cambiar de competición
+El frontend ofrece un selector
+que permite cambiar de competición
 sin cerrar la sesión del administrador.
 
 El contexto seleccionado deberá permanecer
@@ -1456,19 +1458,12 @@ en operaciones de otra competición.
 | Propiedad | Valor |
 |---|---|
 | Historia de usuario | HU-008 |
-| Estado | Pendiente |
+| Versión | 0.6.0 |
+| Estado | Aprobada funcionalmente; consolidación Git pendiente |
 
-La navegación administrativa existente
-permite recorrer TORNEOS, EDICIONES
-y CATEGORÍAS.
-
-Sin embargo, no constituye todavía
-el selector integral de contexto deportivo.
-
-HU-005 verifica la relación torneo-edición.
-
-HU-006 verifica la relación
-torneo-edición-categoría.
+El selector global está implementado en la interfaz autenticada.
+La navegación administrativa sigue utilizando las rutas de cada entidad.
+HU-005 y HU-006 conservan la validación de pertenencia de sus recursos.
 
 ### 7.4. Navegación jerárquica actual
 
@@ -1491,21 +1486,31 @@ El backend rechaza combinaciones
 de identificadores que no pertenezcan
 a relaciones válidas.
 
-### 7.5. Evolución prevista
+### 7.5. Selección global y persistencia (HU-008)
 
-HU-008 deberá definir la selección
-global de una combinación válida
-de torneo, edición y categoría.
+El contexto global admite una selección vacía, parcial o completa:
 
-Los futuros módulos deportivos
-utilizarán el contexto correspondiente.
+| Selección | Interpretación |
+|---|---|
+| Sin torneo | Sin contexto seleccionado |
+| Torneo | Contexto de torneo |
+| Torneo y edición | Contexto de edición |
+| Torneo, edición y categoría | Contexto completo |
 
-Las decisiones sobre su persistencia,
-presentación y comportamiento deberán
-establecerse durante HU-008.
+Cada nivel inferior depende del superior. El backend comprueba la
+existencia y pertenencia de los identificadores y sincroniza o invalida
+selecciones que dejan de ser válidas. Se admiten contextos históricos.
+Seleccionar un contexto no modifica sus estados ni habilita operaciones
+que estén restringidas por reglas administrativas o deportivas.
 
-No se considera implementado este selector
-por la existencia de la navegación jerárquica.
+La selección se aplica inmediatamente y se conserva en la sesión
+persistida en MySQL. Una sesión nueva comienza vacía, la recarga
+recupera la selección vigente y el cierre de sesión la elimina.
+Los contextos son independientes entre sesiones.
+
+Los futuros módulos deportivos deberán determinar si requieren un
+contexto completo y aplicar sus propias validaciones de pertenencia.
+La selección no crea inscripciones, equipos ni relaciones deportivas.
 
 ---
 
@@ -1979,10 +1984,10 @@ valores heredados. Los BLOB no se incluyen en la consulta JSON.
 | Funcionalidad | Estado |
 |---|---|
 | Sistema de Diseño institucional | Consolidado |
-| Identidad de torneos, ediciones y categorías | Aprobada; consolidación Git pendiente |
+| Identidad de torneos, ediciones y categorías | Aprobada y consolidada |
 | Identidad de copas | Pendiente (ETAPA 08) |
 | Logotipos de equipos | Pendiente (ETAPA 03) |
-| Selector global de contexto | Pendiente (HU-008) |
+| Selector global de contexto | Aprobado en HU-008 (v0.6.0) |
 | Publicaciones deportivas PNG | Pendiente (ETAPA 10) |
 
 La vista previa actual utiliza datos ilustrativos. No contiene
@@ -2149,7 +2154,7 @@ La base de instalación limpia utilizada fue:
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 | Entorno | Migraciones aplicadas |
@@ -2573,7 +2578,7 @@ automatizadas independientes.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 - Instalación limpia de cuatro migraciones.
@@ -2604,6 +2609,7 @@ corresponden a ese momento, no al estado actual de HU-007.
 | 0.3.0 | Gestión de ediciones e integridad TORNEO–EDICIÓN |
 | 0.4.0 | Gestión de categorías e integridad EDICIÓN–CATEGORÍA |
 | 0.5.0 | Identidad visual independiente con herencia dinámica |
+| 0.6.0 | Contexto deportivo global validado y persistente en sesión |
 
 ```mermaid
 flowchart LR
@@ -2623,8 +2629,8 @@ flowchart LR
 | Ediciones | Implementado y consolidado |
 | Categorías | Aprobado y consolidado en v0.4.0 |
 | Reglamentos deportivos | Pendiente |
-| Identidad visual de competiciones | Aprobada en v0.5.0; consolidación Git pendiente |
-| Selector de contexto deportivo | Pendiente |
+| Identidad visual de competiciones | Consolidada en v0.5.0 |
+| Selector de contexto deportivo | Aprobado en v0.6.0 |
 | Equipos e inscripciones | Pendiente |
 | Listas de buena fe | Pendiente |
 | Fases y zonas | Pendiente |
@@ -2679,8 +2685,8 @@ entre ediciones y categorías.
 | HU-004 | Gestión integral de torneos | Aprobada y consolidada |
 | HU-005 | Gestión de ediciones | Aprobada y consolidada |
 | HU-006 | Gestión de categorías | Consolidada en v0.4.0 |
-| HU-007 | Identidad visual | Aprobada en v0.5.0; consolidación Git pendiente |
-| HU-008 | Selección del contexto deportivo | Pendiente |
+| HU-007 | Identidad visual | Consolidada en v0.5.0 |
+| HU-008 | Selección del contexto deportivo | Aprobada en v0.6.0; consolidación Git pendiente |
 
 La ETAPA 02 permanecerá abierta
 hasta completar todas sus historias.
@@ -2772,7 +2778,7 @@ ejecutadas y aprobadas por separado.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 | Control | Resultado |
@@ -2825,13 +2831,14 @@ prioriza las novedades de cada versión.
 | 0.3.0 | 102 | 3 | 105 |
 | 0.4.0 | 213 | 4 | 217 |
 | 0.5.0 | 311 | 5 | 316 |
+| 0.6.0 | 424 | 6 | 430 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0"]
-    y-axis "Pruebas aprobadas" 0 --> 350
-    bar [45, 105, 217, 316]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0"]
+    y-axis "Pruebas aprobadas" 0 --> 450
+    bar [45, 105, 217, 316, 430]
 ```
 
 La cantidad de pruebas constituye
@@ -2844,7 +2851,7 @@ completa de cobertura o calidad.
 
 - Identidad visual de copas y logotipos de equipos pendientes.
 - Validación visual específica de WEBP pendiente.
-- Selector global de contexto pendiente.
+- Compactación del selector global y corrección responsive transversal pendientes para HU-009.
 - Equipos e inscripciones pendientes.
 - Reglamentos de edad pendientes.
 - Entidades deportivas restantes pendientes.
@@ -2859,11 +2866,12 @@ completa de cobertura o calidad.
 
 ### 18.12. Estado actual
 
-Versión local: **v0.5.0**. Última consolidada: **v0.4.0** (`7ef577e`).
-HU-007 aprobada el 30/11/2026; consolidación Git pendiente.
-La jerarquía TORNEO → EDICIÓN → CATEGORÍA se conserva, con identidad
-visual opcional por cada nivel. Próxima historia: HU-008 — Selección
-del contexto deportivo, una vez consolidada HU-007.
+Versión local: **v0.6.0**. Última consolidada: **v0.5.0** (`2752a76`).
+HU-008 aprobada funcionalmente; consolidación documental y Git pendiente.
+ETAPA 02 finalizada funcionalmente. Próxima historia: HU-009, dentro de
+ETAPA 03 — Equipos y zonas, después del cierre formal de v0.6.0.
+La jerarquía TORNEO → EDICIÓN → CATEGORÍA conserva sus relaciones
+restrictivas e identidad visual opcional por nivel.
 
 ### 18.13. Verificación de HU-007
 
@@ -2881,7 +2889,7 @@ del contexto deportivo, una vez consolidada HU-007.
 | Emulación móvil | 390 × 844 px, satisfactoria |
 | Versionado local | Seis archivos actualizados a 0.5.0 |
 | CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
-| Publicación de v0.5.0 | Pendiente de commit y push |
+| Publicación de v0.5.0 | Consolidada (`2752a76`) |
 
 La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
 se aprobaron por separado durante HU-007; el total no cuenta sus
@@ -2890,12 +2898,43 @@ Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
 El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
 la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
-y la aprobación integral de HU-007. Quedan la revisión final de Git,
-el commit y el push. El build de 2,44 s precedió al cambio de versión;
+y la aprobación integral de HU-007. El cierre Git se completó
+mediante el commit `2752a76` y su publicación remota. El build de 2,44 s precedió al cambio de versión;
 no se documenta una nueva compilación posterior. La validación
 móvil física, la confirmación visual específica de WEBP (validado en
 backend), la restauración efectiva del respaldo, las pruebas de carga
 y la auditoría formal de accesibilidad no se han acreditado.
+
+### 18.14. Verificación de HU-008
+
+| Control | Resultado |
+|---|---|
+| Pruebas estándar aprobadas | 424/424 |
+| Integraciones aisladas aprobadas | 6/6 |
+| Total acumulado | 430/430 |
+| Incremento respecto de v0.5.0 | 114 pruebas |
+| Regresión estándar | 430 detectadas, 424 aprobadas, 6 omitidas, 0 fallidas |
+| Auditoría backend / frontend | 0 vulnerabilidades detectadas en cada uno |
+| Migraciones estructurales | 5 existentes; ninguna nueva |
+| Dependencias directas nuevas | Ninguna |
+| CHECK integral HU-008 | Aprobado |
+| Consolidación documental y Git | Pendiente |
+
+Las seis integraciones se aprobaron por separado; sus controles internos
+no se suman al total. Las auditorías reflejan el momento de ejecución.
+La concurrencia se verificó en una instancia del backend; no acredita
+concurrencia distribuida ni capacidad de carga.
+
+Durante la emulación se detectó desbordamiento horizontal en EDICIONES
+(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
+administrador, la compactación del selector y la corrección transversal
+se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
+HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
+comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
+desplazamiento horizontal de la página. No equivale a una prueba física.
+
+No se modifican las reglas deportivas, los criterios estadísticos ni
+las reglas disciplinarias aprobadas para etapas posteriores.
 
 ---
 

@@ -2,6 +2,7 @@ import {
     createContext,
     useContext,
     useEffect,
+    useRef,
     useState
 } from 'react';
 
@@ -19,7 +20,11 @@ import {
     MODULOS_SECUNDARIOS
 } from './config/modulos.config';
 
-import { api } from './services/api';
+import {
+    api,
+    EVENTO_SESION_EXPIRADA,
+    renovarGeneracionSesion
+} from './services/api';
 
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -30,6 +35,12 @@ import IdentidadVisual from './pages/IdentidadVisual';
 import ModuloPendiente from './pages/ModuloPendiente';
 
 import AppLayout from './layouts/AppLayout';
+
+import ProveedorContextoDeportivo from './contexts/ProveedorContextoDeportivo';
+
+import DialogoCambioContexto from './components/DialogoCambioContexto';
+
+import RequiereContextoDeportivo from './components/RequiereContextoDeportivo';
 
 import './App.css';
 
@@ -50,22 +61,30 @@ const COMPONENTES_MODULOS = Object.freeze({
 const ContextoSesion = createContext(null);
 
 
+
 function LayoutAutenticado() {
 
     const sesion = useContext(ContextoSesion);
 
     return (
 
-        <AppLayout
-            usuario={sesion.usuario}
-            onLogout={sesion.cerrarSesion}
-            cerrandoSesion={sesion.cerrandoSesion}
-            error={sesion.error}
-        />
+        <ProveedorContextoDeportivo>
+
+            <AppLayout
+                usuario={sesion.usuario}
+                onLogout={sesion.cerrarSesion}
+                cerrandoSesion={sesion.cerrandoSesion}
+                error={sesion.error}
+            />
+
+            <DialogoCambioContexto />
+
+        </ProveedorContextoDeportivo>
 
     );
 
 }
+
 
 
 /* ==================================================
@@ -91,10 +110,21 @@ const router = createBrowserRouter(
 
             {/* MÓDULOS DEL SISTEMA */}
 
+
             {MODULOS_SECUNDARIOS.map((modulo) => {
 
                 const Componente =
                     COMPONENTES_MODULOS[modulo.id];
+
+                const contenido = Componente
+
+                    ? <Componente />
+
+                    : <ModuloPendiente
+                        id={modulo.id}
+                        titulo={modulo.titulo}
+                        descripcion={modulo.descripcion}
+                    />;
 
                 return (
 
@@ -102,21 +132,26 @@ const router = createBrowserRouter(
                         key={modulo.id}
                         path={modulo.ruta}
                         element={
-                            Componente
 
-                                ? <Componente />
+                            modulo.requiereContexto
 
-                                : <ModuloPendiente
-                                    id={modulo.id}
+                                ? <RequiereContextoDeportivo
                                     titulo={modulo.titulo}
-                                    descripcion={modulo.descripcion}
-                                />
+                                >
+
+                                    {contenido}
+
+                                </RequiereContextoDeportivo>
+
+                                : contenido
+
                         }
                     />
 
                 );
 
             })}
+
 
 
             {/* EDICIONES DE UN TORNEO */}
@@ -194,6 +229,40 @@ function App() {
 
     const [error, setError] = useState('');
 
+    const cicloSesionRef = useRef(0);
+
+
+    /* DETECCION GLOBAL DE SESION EXPIRADA */
+
+    useEffect(() => {
+
+        function gestionarSesionExpirada() {
+
+            cicloSesionRef.current++;
+
+            setUsuario(null);
+
+            setCerrandoSesion(false);
+
+            setError('');
+
+        }
+
+        window.addEventListener(
+            EVENTO_SESION_EXPIRADA,
+            gestionarSesionExpirada
+        );
+
+        return () => {
+
+            window.removeEventListener(
+                EVENTO_SESION_EXPIRADA,
+                gestionarSesionExpirada
+            );
+
+        };
+
+    }, []);
 
     /* VERIFICACIÓN DE SESIÓN */
 
@@ -249,12 +318,17 @@ function App() {
 
     function iniciarSesion(usuarioAutenticado) {
 
+        cicloSesionRef.current++;
+
+        renovarGeneracionSesion();
+
         setError('');
+
+        setCerrandoSesion(false);
 
         setUsuario(usuarioAutenticado);
 
     }
-
 
     /* CIERRE DE SESIÓN */
 
@@ -275,6 +349,8 @@ function App() {
             return;
         }
 
+        const cicloActual = cicloSesionRef.current;
+
         setCerrandoSesion(true);
 
         setError('');
@@ -283,22 +359,41 @@ function App() {
 
             await api.post('/auth/logout');
 
+            if (
+                cicloActual !== cicloSesionRef.current
+            ) {
+                return;
+            }
+
+            renovarGeneracionSesion();
+
             setUsuario(null);
 
         } catch {
 
-            setError(
-                'No se pudo cerrar la sesión. Intentá nuevamente.'
-            );
+            if (
+                cicloActual === cicloSesionRef.current
+            ) {
+
+                setError(
+                    'No se pudo cerrar la sesión. Intentá nuevamente.'
+                );
+
+            }
 
         } finally {
 
-            setCerrandoSesion(false);
+            if (
+                cicloActual === cicloSesionRef.current
+            ) {
+
+                setCerrandoSesion(false);
+
+            }
 
         }
 
     }
-
 
     /* PANTALLA DE CARGA */
 

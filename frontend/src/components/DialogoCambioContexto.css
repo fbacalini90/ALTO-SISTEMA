@@ -1,0 +1,338 @@
+
+/* ==================================================
+   ALTO-SISTEMA
+   HU-008 — CONTEXTO DEPORTIVO GLOBAL
+   DIALOGO DE CONFIRMACION
+   ================================================== */
+
+
+/* CONTENEDOR PRINCIPAL */
+
+.contexto-dialogo {
+
+    position: fixed;
+
+    inset: 0;
+
+    width: calc(100% - 32px);
+
+    max-width: 520px;
+
+    max-height: calc(100dvh - 32px);
+
+    margin: auto;
+
+    padding: 0;
+
+    overflow-y: auto;
+
+    box-sizing: border-box;
+
+    background-color: var(--color-surface);
+
+    color: var(--color-text);
+
+    border: 1px solid var(--color-border);
+
+    border-top: 4px solid var(--color-warning);
+
+    border-radius: var(--radius-xl);
+
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+
+}
+
+
+/* FONDO MODAL */
+
+.contexto-dialogo::backdrop {
+
+    background-color: rgba(0, 0, 0, 0.8);
+
+    backdrop-filter: blur(3px);
+
+}
+
+
+/* CONTENIDO */
+
+.contexto-dialogo-contenido {
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+    gap: var(--space-4);
+
+    padding: var(--space-6);
+
+}
+
+
+/* ICONO DE ADVERTENCIA */
+
+.contexto-dialogo-icono {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 56px;
+
+    height: 56px;
+
+    background-color: rgba(245, 158, 11, 0.12);
+
+    color: var(--color-warning);
+
+    border: 1px solid rgba(245, 158, 11, 0.25);
+
+    border-radius: var(--radius-lg);
+
+}
+
+
+.contexto-dialogo-icono svg {
+
+    width: 30px;
+
+    height: 30px;
+
+}
+
+
+/* TITULO */
+
+.contexto-dialogo-contenido h2 {
+
+    margin: 0;
+
+    font-family: var(--font-heading);
+
+    font-size: var(--font-size-2xl);
+
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1.1;
+
+    color: var(--color-text);
+
+}
+
+
+/* DESCRIPCION */
+
+.contexto-dialogo-contenido p {
+
+    margin: 0;
+
+    font-size: var(--font-size-base);
+
+    line-height: 1.6;
+
+    color: var(--color-text-secondary);
+
+}
+
+
+/* COMPARACION DE CONTEXTOS */
+
+.contexto-dialogo-comparacion {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: var(--space-3);
+
+    padding: var(--space-4);
+
+    background-color: var(--color-background);
+
+    border: 1px solid var(--color-border);
+
+    border-radius: var(--radius-lg);
+
+}
+
+
+/* CONTEXTO INDIVIDUAL */
+
+.contexto-dialogo-seleccion {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: var(--space-2);
+
+    min-width: 0;
+
+}
+
+
+.contexto-dialogo-seleccion span {
+
+    font-size: var(--font-size-xs);
+
+    font-weight: var(--font-weight-semibold);
+
+    letter-spacing: var(--letter-spacing-label);
+
+    color: var(--color-text-secondary);
+
+}
+
+
+.contexto-dialogo-seleccion strong {
+
+    font-size: var(--font-size-base);
+
+    font-weight: var(--font-weight-bold);
+
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+.contexto-dialogo-seleccion:last-child strong {
+
+    color: var(--color-primary-light);
+
+}
+
+
+/* FLECHA DE TRANSICION */
+
+.contexto-dialogo-flecha {
+
+    width: 20px;
+
+    height: 20px;
+
+    align-self: center;
+
+    flex-shrink: 0;
+
+    color: var(--color-text-secondary);
+
+}
+
+
+/* BOTONES */
+
+.contexto-dialogo-acciones {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: var(--space-3);
+
+}
+
+
+.contexto-dialogo-acciones .as-button {
+
+    width: 100%;
+
+    min-width: 0;
+
+    min-height: 44px;
+
+    white-space: normal;
+
+    text-align: center;
+
+    line-height: 1.4;
+
+}
+
+
+/* ==================================================
+   ADAPTACION MOVIL
+   ================================================== */
+
+@media (max-width: 480px) {
+
+    .contexto-dialogo {
+
+        width: calc(100% - 24px);
+
+        max-height: calc(100dvh - 24px);
+
+        border-radius: var(--radius-lg);
+
+    }
+
+
+    .contexto-dialogo-contenido {
+
+        gap: var(--space-3);
+
+        padding: var(--space-4);
+
+    }
+
+
+    .contexto-dialogo-contenido h2 {
+
+        font-size: var(--font-size-xl);
+
+    }
+
+
+    .contexto-dialogo-icono {
+
+        width: 48px;
+
+        height: 48px;
+
+    }
+
+
+    .contexto-dialogo-icono svg {
+
+        width: 26px;
+
+        height: 26px;
+
+    }
+
+
+    .contexto-dialogo-comparacion {
+
+        padding: var(--space-3);
+
+    }
+
+
+    .contexto-dialogo-acciones {
+
+        grid-template-columns: 1fr;
+
+    }
+
+}
+
+
+/* MOVIMIENTO REDUCIDO */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .contexto-dialogo,
+    .contexto-dialogo * {
+
+        animation: none;
+
+        transition: none;
+
+    }
+
+}

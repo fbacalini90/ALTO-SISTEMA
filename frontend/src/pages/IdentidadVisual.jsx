@@ -25,6 +25,10 @@ import {
 import { ApiError } from '../services/api';
 
 import {
+  useProteccionContexto
+} from '../hooks/useProteccionContexto';
+
+import {
   identidadVisualService,
   CAMPOS_CROMATICOS,
   ORIGENES_IDENTIDAD,
@@ -374,8 +378,6 @@ function GestionIdentidadVisual({
 
   const cargando = !identidad && !errorCarga;
 
-  const ocupado = cargando || Boolean(guardando);
-
   const coloresResueltos = resolverColores(
     identidad,
     borrador
@@ -449,6 +451,42 @@ function GestionIdentidadVisual({
 
 
   /* PROTECCION DE CAMBIOS PENDIENTES */
+
+
+  const { cambioEnCurso } = useProteccionContexto({
+
+    pendiente: cambiosPendientes,
+
+    ocupado: Boolean(guardando),
+
+    consultarOcupado: () => operacionRef.current,
+
+    descartar: () => {
+
+      if (identidad) {
+
+        setBorrador({
+          ...identidad.propia.colores
+        });
+
+      }
+
+      setArchivo(null);
+      setPreviaArchivo(null);
+
+      setMensaje('');
+      setErrorOperacion('');
+
+    }
+
+  });
+
+
+  const ocupado =
+    cargando ||
+    Boolean(guardando) ||
+    cambioEnCurso;
+
 
   const dialogoSalidaRef = useRef(null);
 

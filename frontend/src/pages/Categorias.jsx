@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import {
@@ -19,6 +19,10 @@ import {
 } from 'lucide-react';
 
 import { api, ApiError } from '../services/api';
+
+import {
+    useProteccionContexto
+} from '../hooks/useProteccionContexto';
 
 import './Categorias.css';
 
@@ -192,7 +196,34 @@ function GestionCategorias({ torneoId, edicionId }) {
             contexto.edicion.estado
         );
 
-    const ocupado = cargando || guardando;
+    /* PROTECCION DEL CONTEXTO DEPORTIVO */
+
+    const operacionRef = useRef(false);
+
+    const categoriaOriginal = formulario?.id != null
+        ? categorias.find(
+            categoria => categoria.id === formulario.id
+        )
+        : null;
+
+    const cambiosPendientes = Boolean(
+        formulario && (
+            formulario.nombre !== (categoriaOriginal?.nombre ?? '') ||
+            formulario.descripcion !== (categoriaOriginal?.descripcion ?? '')
+        )
+    );
+
+    const { cambioEnCurso } = useProteccionContexto({
+        pendiente: cambiosPendientes,
+        ocupado: guardando,
+        consultarOcupado: () => operacionRef.current,
+        descartar: () => {
+            setFormulario(null);
+            limpiarMensajes();
+        }
+    });
+
+    const ocupado = cargando || guardando || cambioEnCurso;
 
     let advertenciaContexto = '';
 
@@ -262,7 +293,7 @@ function GestionCategorias({ torneoId, edicionId }) {
     /* NAVEGACION */
 
     function volverEdiciones() {
-        if (guardando) {
+        if (guardando || cambioEnCurso || operacionRef.current) {
             return;
         }
 
@@ -377,7 +408,7 @@ function GestionCategorias({ torneoId, edicionId }) {
 
     function cancelarFormulario() {
 
-        if (guardando) {
+        if (guardando || cambioEnCurso || operacionRef.current) {
             return;
         }
 
@@ -386,6 +417,10 @@ function GestionCategorias({ torneoId, edicionId }) {
     }
 
     function modificarCampo(campo, valor) {
+
+        if (guardando || cambioEnCurso || operacionRef.current) {
+            return;
+        }
 
         setFormulario(anterior => ({
             ...anterior,
@@ -402,7 +437,7 @@ function GestionCategorias({ torneoId, edicionId }) {
 
         evento.preventDefault();
 
-        if (guardando || !formulario) {
+        if (ocupado || !formulario || operacionRef.current) {
             return;
         }
 
@@ -456,6 +491,7 @@ function GestionCategorias({ torneoId, edicionId }) {
             descripcion: descripcion || null
         };
 
+        operacionRef.current = true;
         setGuardando(true);
 
         try {
@@ -486,6 +522,7 @@ function GestionCategorias({ torneoId, edicionId }) {
 
         } finally {
 
+            operacionRef.current = false;
             setGuardando(false);
 
         }
@@ -496,7 +533,7 @@ function GestionCategorias({ torneoId, edicionId }) {
 
     async function cambiarEstado(categoria) {
 
-        if (ocupado || formulario || errorCarga) {
+        if (ocupado || formulario || errorCarga || operacionRef.current) {
             return;
         }
 
@@ -528,6 +565,7 @@ function GestionCategorias({ torneoId, edicionId }) {
         }
 
         limpiarMensajes();
+        operacionRef.current = true;
         setGuardando(true);
 
         try {
@@ -556,6 +594,7 @@ function GestionCategorias({ torneoId, edicionId }) {
 
         } finally {
 
+            operacionRef.current = false;
             setGuardando(false);
 
         }
@@ -566,7 +605,7 @@ function GestionCategorias({ torneoId, edicionId }) {
 
     async function eliminarCategoria(categoria) {
 
-        if (ocupado || formulario || errorCarga) {
+        if (ocupado || formulario || errorCarga || operacionRef.current) {
             return;
         }
 
@@ -579,6 +618,7 @@ function GestionCategorias({ torneoId, edicionId }) {
         }
 
         limpiarMensajes();
+        operacionRef.current = true;
         setGuardando(true);
 
         try {
@@ -608,6 +648,7 @@ function GestionCategorias({ torneoId, edicionId }) {
 
         } finally {
 
+            operacionRef.current = false;
             setGuardando(false);
 
         }

@@ -1,5 +1,52 @@
 import { APP_CONFIG } from '../config/app.config';
 
+/* CONTROL GLOBAL DE AUTENTICACION */
+
+export const EVENTO_SESION_EXPIRADA =
+  'alto:sesion-expirada';
+
+let generacionSesion = 0;
+
+export function renovarGeneracionSesion() {
+  generacionSesion++;
+}
+
+/* SINCRONIZACION INSTITUCIONAL */
+
+function esModificacionInstitucional(ruta, metodo) {
+
+  const rutaLimpia = ruta
+    .split('?')[0]
+    .replace(/\/+$/, '');
+
+  const coleccion =
+    /^\/torneos(?:\/\d+\/ediciones(?:\/\d+\/categorias)?)?$/;
+
+  const entidad =
+    /^\/torneos\/\d+(?:\/ediciones\/\d+(?:\/categorias\/\d+)?)?$/;
+
+  const estado =
+    /^\/torneos\/\d+(?:\/ediciones\/\d+(?:\/categorias\/\d+)?)?\/estado$/;
+
+  switch (metodo) {
+
+    case 'POST':
+      return coleccion.test(rutaLimpia);
+
+    case 'PUT':
+    case 'DELETE':
+      return entidad.test(rutaLimpia);
+
+    case 'PATCH':
+      return estado.test(rutaLimpia);
+
+    default:
+      return false;
+
+  }
+
+}
+
 export class ApiError extends Error {
   constructor(mensaje, status, datos = null) {
     super(mensaje);
@@ -11,6 +58,7 @@ export class ApiError extends Error {
 }
 
 async function solicitud(ruta, opciones = {}) {
+  const generacionSolicitud = generacionSesion;
   const {
     method = 'GET',
     body,
@@ -63,6 +111,32 @@ async function solicitud(ruta, opciones = {}) {
     );
   }
 
+  /* DETECCION DE SESION EXPIRADA */
+
+  const rutaAutenticacion = rutaNormalizada
+    .split('?')[0]
+    .replace(/\/+$/, '');
+
+  const rutasExcluidas = [
+    '/auth/login',
+    '/auth/me',
+    '/health'
+  ];
+
+  if (
+    respuesta.status === 401 &&
+    !signal?.aborted &&
+    generacionSolicitud === generacionSesion &&
+    !rutasExcluidas.includes(rutaAutenticacion) &&
+    typeof window !== 'undefined'
+  ) {
+    renovarGeneracionSesion();
+
+    window.dispatchEvent(
+      new Event(EVENTO_SESION_EXPIRADA)
+    );
+  }
+
   let datos = null;
 
   if (respuesta.status !== 204) {
@@ -100,6 +174,23 @@ async function solicitud(ruta, opciones = {}) {
       respuesta.status,
       datos
     );
+  }
+
+  /* NOTIFICAR MODIFICACIONES INSTITUCIONALES */
+
+  if (
+    generacionSolicitud === generacionSesion &&
+    typeof window !== 'undefined' &&
+    esModificacionInstitucional(
+      rutaNormalizada,
+      method
+    )
+  ) {
+
+    window.dispatchEvent(
+      new Event('alto:competicion-modificada')
+    );
+
   }
 
   return datos;

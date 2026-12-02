@@ -101,11 +101,29 @@ const modulos = [
     }
 ];
 
+/* MODULOS QUE REQUIEREN CONTEXTO DEPORTIVO */
+
+const modulosDeportivos = new Set([
+    'equipos',
+    'listas',
+    'partidos',
+    'posiciones',
+    'goleadores',
+    'valla',
+    'playoffs',
+    'disciplina',
+    'publicaciones'
+]);
+
 /* CATÁLOGO GENERAL */
 
 export const MODULOS = Object.freeze(
     modulos.map(
-        (modulo) => Object.freeze(modulo)
+        (modulo) => Object.freeze({
+            ...modulo,
+            requiereContexto:
+                modulosDeportivos.has(modulo.id)
+        })
     )
 );
 

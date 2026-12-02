@@ -1,11 +1,11 @@
 # ALTO-SISTEMA — Arquitectura
 
-Versión de referencia: 0.5.0
+Versión de referencia: 0.6.0
 
-Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
-HU-007 — Identidad visual de competiciones aprobada por el administrador
-el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
-Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
+Estado: HU-004 a HU-007 aprobadas y consolidadas.
+HU-008 — Selección del contexto deportivo aprobada funcionalmente;
+ETAPA 02 finalizada funcionalmente. Consolidación documental y Git pendiente.
+Versión consolidada anterior: 0.5.0 (commit `2752a76`).
 
 ---
 
@@ -290,9 +290,8 @@ de navegación.
 El backend comprueba la existencia y
 pertenencia de los registros solicitados.
 
-La selección jerárquica de estas pantallas
-no equivale todavía a la selección global
-del contexto deportivo prevista en HU-008.
+La navegación jerárquica de estas pantallas es independiente de
+la selección global del contexto deportivo incorporada en HU-008.
 
 ---
 
@@ -326,6 +325,21 @@ módulos que no lo implementen.
 El servicio `api.js` mantiene la sesión y el tratamiento de errores,
 y añade soporte para Blob y cancelación de solicitudes. Las URL
 locales de previsualización se liberan cuando dejan de utilizarse.
+
+---
+
+### 3.9. Contexto deportivo global (HU-008)
+
+`ContextoDeportivo.js` y `ProveedorContextoDeportivo.jsx` centralizan
+el estado contextual del frontend; `contexto.service.js` comunica
+las operaciones con la API privada. El selector forma parte de la
+interfaz autenticada y no es un módulo lateral independiente.
+
+La selección es jerárquica, admite niveles parciales y se aplica de
+inmediato. El proveedor recupera la selección persistida al recargar.
+La interfaz sincroniza los cambios e invalidaciones, sin reemplazar
+las validaciones del backend. La navegación institucional conserva
+sus identificadores de ruta y su independencia respecto del selector.
 
 ---
 
@@ -944,12 +958,10 @@ Continúan pendientes:
 - Partidos.
 - Copas.
 - Estadísticas deportivas.
-- Identidad visual de competiciones.
-- Selección global del contexto deportivo.
 
-Estas responsabilidades serán
-incorporadas mediante las historias
-de usuario correspondientes.
+Estas responsabilidades se incorporarán en historias posteriores.
+La identidad visual (HU-007) y la selección global (HU-008)
+ya están implementadas como funcionalidades transversales.
 
 ### 8.12. Arquitectura de eliminación
 
@@ -2636,7 +2648,7 @@ las pruebas aisladas de instalación.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 La migración 004 fue aplicada
@@ -2744,8 +2756,8 @@ se encuentren implementadas actualmente.
 | Torneo | Implementado y consolidado |
 | Edición | Implementada y consolidada |
 | Categoría | Implementada y verificada en HU-006 |
-| Identidad visual | Aprobada en v0.5.0; consolidación Git pendiente |
-| Selección global del contexto deportivo | Pendiente |
+| Identidad visual | Consolidada en v0.5.0 |
+| Selección global del contexto deportivo | Aprobada en v0.6.0 |
 | Restantes entidades deportivas | Pendiente |
 
 Modelo relacional implementado:
@@ -2816,8 +2828,8 @@ La ETAPA 02 contempla:
 | HU-004 | Gestión de torneos | Consolidada en v0.2.0 |
 | HU-005 | Gestión de ediciones | Consolidada en v0.3.0 |
 | HU-006 | Gestión de categorías | Consolidada en v0.4.0 |
-| HU-007 | Identidad visual de competiciones | Aprobada en v0.5.0; consolidación Git pendiente |
-| HU-008 | Selección del contexto deportivo | Pendiente |
+| HU-007 | Identidad visual de competiciones | Consolidada en v0.5.0 |
+| HU-008 | Selección del contexto deportivo | Aprobada en v0.6.0; consolidación Git pendiente |
 
 Las etapas posteriores deberán
 utilizar el contexto deportivo
@@ -2825,29 +2837,41 @@ correspondiente.
 
 ### 11.6. Contexto deportivo implementado
 
-La jerarquía actualmente permite
-administrar los tres niveles
-mediante navegación dependiente.
+La navegación institucional mantiene los identificadores de ruta.
+La selección global establece un estado de trabajo distinto de los
+registros deportivos y no altera sus estados administrativos.
 
-```text
-TORNEOS
-    ↓
-EDICIONES DEL TORNEO
-    ↓
-CATEGORÍAS DE LA EDICIÓN
+```mermaid
+flowchart TD
+    F[Selector y proveedor React] --> A[API privada de contexto]
+    A --> S[Servicio de contexto]
+    S --> R[Repositorio de contexto]
+    R --> D[(Torneos, ediciones y categorías)]
+    S --> P[(Sesión MySQL)]
 ```
 
-La identidad del contexto se conserva
-mediante identificadores de ruta.
+| Método | Endpoint | Responsabilidad |
+|---|---|---|
+| GET | `/api/contexto` | Consultar selección |
+| PUT | `/api/contexto` | Establecer o actualizar selección |
+| DELETE | `/api/contexto` | Limpiar selección |
 
-La selección global de una combinación
-torneo-edición-categoría para operar
-sobre otros módulos será responsabilidad
-de HU-008.
+La implementación conserva la separación en `contexto.routes.js`,
+`contexto.controller.js`, `contexto.service.js` y `contexto.repository.js`.
+El backend valida existencia y pertenencia jerárquica; no confía en los
+filtros del cliente. El contexto admite selecciones parciales y completas,
+incluidos contextos históricos, sin habilitar por sí mismo operaciones
+restringidas por el estado de las entidades.
 
-No deberá introducirse anticipadamente
-un mecanismo global que contradiga
-las reglas de esa historia.
+La selección se conserva en `req.session.contextoDeportivo`, usando
+la infraestructura de sesiones persistentes en MySQL. Una nueva sesión
+comienza sin selección; recargar conserva el contexto vigente; cerrar
+sesión lo elimina. No se incorporan tablas ni migraciones nuevas.
+La sincronización e invalidación y el control de concurrencia se
+verificaron en una única instancia del backend.
+
+Los futuros módulos deberán validar su propio contexto y permisos en
+el servidor, aunque el selector contenga una combinación válida.
 
 ---
 
@@ -3188,7 +3212,7 @@ en la versión 0.3.0.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 #### 14.8.1. Pruebas automatizadas
@@ -3473,7 +3497,7 @@ que no hayan sufrido cambios relevantes.
 | Emulación móvil | 390 × 844 px, satisfactoria |
 | Versionado local | Seis archivos actualizados a 0.5.0 |
 | CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
-| Publicación de v0.5.0 | Pendiente de commit y push |
+| Publicación de v0.5.0 | Consolidada (`2752a76`) |
 
 La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
 se aprobaron por separado durante HU-007; el total no cuenta sus
@@ -3482,12 +3506,42 @@ Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
 El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
 la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
-y la aprobación integral de HU-007. Quedan la revisión final de Git,
-el commit y el push. El build de 2,44 s precedió al cambio de versión;
+y la aprobación integral de HU-007. El cierre Git se completó
+mediante el commit `2752a76` y su publicación remota. El build de 2,44 s precedió al cambio de versión;
 no se documenta una nueva compilación posterior. La validación
 móvil física, la confirmación visual específica de WEBP (validado en
 backend), la restauración efectiva del respaldo, las pruebas de carga
 y la auditoría formal de accesibilidad no se han acreditado.
+
+---
+
+### 14.10. Resultados de HU-008 — v0.6.0
+
+| Control | Resultado |
+|---|---|
+| Pruebas estándar aprobadas | 424/424 |
+| Integraciones aisladas aprobadas | 6/6 |
+| Total acumulado | 430/430 |
+| Incremento respecto de v0.5.0 | 114 pruebas |
+| Regresión estándar | 430 detectadas, 424 aprobadas, 6 omitidas, 0 fallidas |
+| Auditoría backend / frontend | 0 vulnerabilidades detectadas en cada uno |
+| Migraciones estructurales | 5 existentes; ninguna nueva |
+| Dependencias directas nuevas | Ninguna |
+| CHECK integral HU-008 | Aprobado |
+| Consolidación documental y Git | Pendiente |
+
+Las seis integraciones se aprobaron por separado; sus controles internos
+no se suman al total. Las auditorías reflejan el momento de ejecución.
+La concurrencia se verificó en una instancia del backend; no acredita
+concurrencia distribuida ni capacidad de carga.
+
+Durante la emulación se detectó desbordamiento horizontal en EDICIONES
+(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
+administrador, la compactación del selector y la corrección transversal
+se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
+HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
+comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
+desplazamiento horizontal de la página. No equivale a una prueba física.
 
 ---
 
@@ -3571,6 +3625,7 @@ ejecutados o confirmados.
 | 0.3.0 | Gestión de ediciones, integridad referencial y navegación dependiente del torneo |
 | 0.4.0 | Gestión de categorías, navegación jerárquica y consolidación del tercer nivel deportivo |
 | 0.5.0 | Identidad visual, persistencia binaria y Data Router |
+| 0.6.0 | Selección global, validación jerárquica y contexto persistente en sesión |
 
 La versión 0.2.0 incorpora el primer
 módulo deportivo con un ciclo de vida
@@ -3617,9 +3672,18 @@ flowchart LR
 - Data Router para protección de navegación interna sin duplicar alertas.
 - Sistema de Diseño v1.0 independiente de la identidad de competiciones.
 
-HU-008 incorporará la selección global del contexto deportivo una vez
-aprobada y consolidada HU-007. No se anticipan logotipos de equipos,
-identidad de copas ni exportación PNG. HU-006 ya está consolidada.
+HU-007 quedó consolidada en `2752a76`. HU-008 incorpora la selección
+global del contexto deportivo. Logotipos de equipos, identidad de
+copas y exportación PNG permanecen fuera del alcance.
+
+### 16.3. Decisiones arquitectónicas de HU-008
+
+- Reutilizar las sesiones MySQL sin crear una entidad deportiva nueva.
+- Validar el contexto en backend y mantener la administración por rutas.
+- Centralizar el estado contextual en el proveedor de frontend.
+- Mantener la identidad institucional y las reglas deportivas independientes.
+- Verificar concurrencia en una instancia sin extrapolar a despliegues distribuidos.
+- Diferir la corrección responsive transversal a HU-009.
 
 ---
 

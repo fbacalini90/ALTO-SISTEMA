@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import {
     useNavigate,
@@ -28,6 +28,10 @@ import {
 
 import { APP_CONFIG } from '../config/app.config';
 import { api, ApiError } from '../services/api';
+
+import {
+    useProteccionContexto
+} from '../hooks/useProteccionContexto';
 
 import './Ediciones.css';
 
@@ -325,7 +329,37 @@ function GestionEdiciones({ torneoId }) {
     const [mensaje, setMensaje] = useState('');
     const [recarga, setRecarga] = useState(0);
 
-    const ocupado = cargando || guardando;
+    /* PROTECCION DEL CONTEXTO DEPORTIVO */
+
+    const operacionRef = useRef(false);
+
+    const edicionOriginal = formulario?.id != null
+        ? ediciones.find(
+            edicion => edicion.id === formulario.id
+        )
+        : null;
+
+    const cambiosPendientes = Boolean(
+        formulario && (
+            formulario.nombre !== (edicionOriginal?.nombre ?? '') ||
+            formulario.descripcion !== (edicionOriginal?.descripcion ?? '') ||
+            formulario.fecha_inicio !== (edicionOriginal?.fecha_inicio ?? '') ||
+            formulario.fecha_finalizacion !== (edicionOriginal?.fecha_finalizacion ?? '')
+        )
+    );
+
+    const { cambioEnCurso } = useProteccionContexto({
+        pendiente: cambiosPendientes,
+        ocupado: guardando,
+        consultarOcupado: () => operacionRef.current,
+        descartar: () => {
+            setFormulario(null);
+            setErrorOperacion('');
+            setMensaje('');
+        }
+    });
+
+    const ocupado = cargando || guardando || cambioEnCurso;
 
     const torneoActivo =
         torneo?.estado === 'ACTIVO';
@@ -569,7 +603,7 @@ function GestionEdiciones({ torneoId }) {
     async function guardarEdicion(evento) {
         evento.preventDefault();
 
-        if (!formulario || ocupado || errorCarga) {
+        if (!formulario || ocupado || errorCarga || operacionRef.current) {
             return;
         }
 
@@ -638,6 +672,7 @@ function GestionEdiciones({ torneoId }) {
             fecha_finalizacion: fechaFinalizacion
         };
 
+        operacionRef.current = true;
         setGuardando(true);
 
         try {
@@ -670,6 +705,7 @@ function GestionEdiciones({ torneoId }) {
             );
 
         } finally {
+            operacionRef.current = false;
             setGuardando(false);
         }
     }
@@ -678,7 +714,7 @@ function GestionEdiciones({ torneoId }) {
     /* CAMBIO DE ESTADO */
 
     async function cambiarEstado(edicion) {
-        if (accionesBloqueadas) {
+        if (accionesBloqueadas || operacionRef.current) {
             return;
         }
 
@@ -705,6 +741,7 @@ function GestionEdiciones({ torneoId }) {
             return;
         }
 
+        operacionRef.current = true;
         setGuardando(true);
         setErrorOperacion('');
         setMensaje('');
@@ -734,6 +771,7 @@ function GestionEdiciones({ torneoId }) {
             );
 
         } finally {
+            operacionRef.current = false;
             setGuardando(false);
         }
     }
@@ -742,7 +780,7 @@ function GestionEdiciones({ torneoId }) {
     /* ELIMINAR EDICION */
 
     async function eliminarEdicion(edicion) {
-        if (accionesBloqueadas) {
+        if (accionesBloqueadas || operacionRef.current) {
             return;
         }
 
@@ -754,6 +792,7 @@ function GestionEdiciones({ torneoId }) {
             return;
         }
 
+        operacionRef.current = true;
         setGuardando(true);
         setErrorOperacion('');
         setMensaje('');
@@ -785,6 +824,7 @@ function GestionEdiciones({ torneoId }) {
             );
 
         } finally {
+            operacionRef.current = false;
             setGuardando(false);
         }
     }

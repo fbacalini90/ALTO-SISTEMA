@@ -2,9 +2,9 @@
 
 ### Sistema integral de gestión deportiva
 
-![Version](https://img.shields.io/badge/Versión-0.5.0-3333FF)
+![Version](https://img.shields.io/badge/Versión-0.6.0-3333FF)
 ![Estado](https://img.shields.io/badge/Estado-En%20desarrollo-orange)
-![Tests](https://img.shields.io/badge/Tests-316%2F316-success)
+![Tests](https://img.shields.io/badge/Tests-430%2F430-success)
 ![React](https://img.shields.io/badge/Frontend-React-61DAFB)
 ![Node.js](https://img.shields.io/badge/Backend-Node.js-339933)
 ![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1)
@@ -33,8 +33,83 @@ de ingeniería de software, seguridad,
 mantenibilidad y escalabilidad.
 
 ---
+## 🆕 Novedades de la v0.6.0
 
-## 🆕 Novedades de la v0.5.0
+### HU-008 — Selección del contexto deportivo
+
+Se incorpora un selector global que permite establecer
+el contexto deportivo de trabajo dentro de ALTO-SISTEMA.
+
+El administrador puede seleccionar una competición
+sin necesidad de cerrar su sesión ni modificar
+los registros institucionales existentes.
+
+```mermaid
+flowchart TD
+    T[TORNEO] --> E[EDICIÓN]
+    E --> C[CATEGORÍA]
+```
+
+### Funcionalidades incorporadas
+
+- Selección global de torneo, edición y categoría.
+- Selección jerárquica y dependiente entre niveles.
+- Contextos deportivos parciales y completos.
+- Aplicación inmediata de las selecciones.
+- Identificación permanente del contexto en escritorio.
+- Presentación desplegable en dispositivos móviles.
+- Consulta de contextos históricos.
+- Persistencia del contexto en la sesión autenticada.
+- Recuperación de la selección al recargar el navegador.
+- Validación jerárquica en el backend.
+- Invalidación y sincronización de selecciones.
+- Protección frente a solicitudes concurrentes.
+- Independencia de la gestión institucional.
+
+### Persistencia y ciclo de vida
+
+El contexto deportivo se conserva en la sesión
+administrada por el backend y persistida en MySQL.
+
+El inicio de una nueva sesión establece un contexto
+vacío. La recarga del navegador conserva la selección
+mientras la sesión continúe vigente.
+
+El cierre de sesión elimina el contexto asociado.
+
+La selección no modifica los estados administrativos
+ni deportivos de los torneos, ediciones o categorías.
+
+### Integridad del contexto
+
+El backend verifica la existencia y las relaciones
+jerárquicas entre los identificadores seleccionados.
+
+La interfaz no constituye la única barrera de validación.
+
+La gestión institucional de torneos, ediciones,
+categorías e identidad visual continúa siendo
+independiente del contexto deportivo seleccionado.
+
+### Alcance del incremento
+
+HU-008 establece la infraestructura contextual
+necesaria para los futuros módulos deportivos.
+
+No incorpora todavía equipos, zonas, inscripciones,
+partidos, estadísticas reales ni publicaciones.
+
+No requiere nuevas migraciones estructurales
+ni nuevas dependencias directas.
+
+La optimización del espacio ocupado por el selector
+y la corrección transversal del desbordamiento
+horizontal en resoluciones móviles y tablet
+se trasladan expresamente a HU-009.
+
+---
+
+## 🆕 Novedades de la v0.5.0 - Registro histórico
 
 ### HU-007 — Identidad visual de competiciones
 
@@ -115,10 +190,17 @@ archivadas permiten editar su identidad visual.
 
 ### Alcance del incremento
 
-No se incluyen logotipos de equipos, identidades de copas,
-selección global del contexto deportivo, estadísticas reales
-ni exportación de publicaciones. Estas funcionalidades
-corresponden a historias de usuario posteriores.
+En v0.5.0 no se incluían logotipos de equipos,
+identidades de copas, selección global del contexto
+deportivo, estadísticas reales ni exportación
+de publicaciones.
+
+La selección global del contexto deportivo fue
+incorporada posteriormente mediante HU-008,
+en la versión 0.6.0.
+
+Las restantes funcionalidades corresponden
+a historias de usuario posteriores.
 
 ---
 
@@ -796,6 +878,7 @@ Resultado acumulado: 45/45.
 - Administrar múltiples competiciones.
 - Organizar ediciones y categorías.
 - Personalizar la identidad visual de las competiciones.
+- Establecer un contexto deportivo global, persistente y validado.
 - Gestionar equipos e inscripciones.
 - Digitalizar listas de buena fe.
 - Registrar acontecimientos deportivos.
@@ -937,6 +1020,46 @@ mediante `ON DELETE CASCADE`. Las restricciones deportivas
 entre torneos, ediciones y categorías siguen siendo restrictivas.
 La resolución se realiza en el backend mediante transacciones
 y bloqueos de contexto, sin duplicar valores heredados.
+
+### Arquitectura del contexto deportivo
+
+```mermaid
+flowchart TD
+    U[Administrador]
+    F[Selector global]
+    A[API de contexto]
+    S[Servicio de contexto]
+    R[Repositorio de contexto]
+    D[(Entidades deportivas)]
+    P[(Sesión persistente en MySQL)]
+
+    U --> F
+    F --> A
+    A --> S
+    S --> R
+    R --> D
+    S --> P
+```
+
+El contexto deportivo constituye un estado de trabajo
+asociado a la sesión autenticada.
+
+Su resolución utiliza las entidades deportivas
+existentes y verifica la coherencia de las relaciones
+entre torneos, ediciones y categorías.
+
+No constituye una nueva entidad deportiva ni requiere
+una tabla adicional en la base de datos.
+
+La persistencia utiliza la infraestructura
+de sesiones implementada previamente.
+
+La validación del contexto permanece centralizada
+en el backend, independientemente de las restricciones
+aplicadas por la interfaz.
+
+El control de concurrencia fue verificado
+en una única instancia del backend.
 
 ### Principios arquitectónicos
 
@@ -1096,6 +1219,22 @@ componentes del proyecto.
 - Protección de modificaciones no guardadas.
 - Adaptación responsive del editor.
 
+### Selección del contexto deportivo
+
+- Selector global integrado en la interfaz administrativa.
+- Selección jerárquica de torneo, edición y categoría.
+- Contextos parciales y completos.
+- Aplicación inmediata de cambios.
+- Consulta de contextos históricos.
+- Persistencia mediante sesión autenticada.
+- Recuperación del contexto al recargar el navegador.
+- Limpieza del contexto al cerrar sesión.
+- Validación de identificadores y relaciones jerárquicas.
+- Sincronización e invalidación de selecciones.
+- Control de concurrencia.
+- Independencia de la administración institucional.
+- Presentación diferenciada para escritorio y dispositivos móviles.
+
 ### Persistencia
 
 - Pool de conexiones.
@@ -1124,7 +1263,7 @@ componentes del proyecto.
 
 | Módulo | Estado |
 |---|---|
-| Inicio | Implementado |
+| Inicio | Implementado; incluye acceso al contexto deportivo global |
 | Torneos | Implementado y verificado; incluye ediciones, categorías e identidad visual |
 | Equipos | Pendiente |
 | Listas de buena fe | Pendiente |
@@ -1151,6 +1290,15 @@ funcionalidad contextual de los tres niveles.
 No constituyen módulos independientes
 del menú lateral.
 
+El selector global del contexto deportivo se encuentra
+disponible transversalmente en la interfaz autenticada.
+
+No constituye un módulo independiente del menú lateral.
+
+Los futuros módulos deportivos utilizarán esta
+infraestructura contextual según sus propias
+reglas y requisitos de funcionamiento.
+
 ---
 
 ## 🗄️ Migraciones de base de datos
@@ -1163,7 +1311,7 @@ del menú lateral.
 | 004 | `004_categorias.sql` | Categorías, estados administrativos y relación restrictiva con ediciones |
 | 005 | `005_identidad_visual.sql` | Personalización cromática y logotipos por nivel |
 
-### Estado de la migración 005
+### Estado de las migraciones — v0.6.0
 
 | Base de datos | Migraciones aplicadas |
 |---|---:|
@@ -1179,6 +1327,13 @@ informó cinco migraciones registradas y ninguna pendiente.
 
 Las migraciones aplicadas deberán conservarse
 sin modificaciones posteriores.
+
+HU-008 no introduce nuevas migraciones.
+
+La versión 0.6.0 conserva las cinco migraciones
+estructurales existentes y utiliza la infraestructura
+de sesiones persistentes para almacenar el contexto
+deportivo seleccionado.
 
 ### Tabla de categorías
 
@@ -1539,6 +1694,51 @@ sus hojas de estilo y `identidadVisual.service.js`.
 
 ---
 
+## 🔌 API REST — Contexto deportivo
+
+Ruta base privada:
+
+`/api/contexto`
+
+| Método | Endpoint | Operación |
+|---|---|---|
+| GET | `/api/contexto` | Consultar el contexto deportivo |
+| PUT | `/api/contexto` | Establecer o actualizar el contexto |
+| DELETE | `/api/contexto` | Limpiar el contexto seleccionado |
+
+### Principios de funcionamiento
+
+- Autenticación obligatoria.
+- Identificadores correspondientes a entidades existentes.
+- Validación de la jerarquía torneo-edición-categoría.
+- Admisión de contextos parciales y completos.
+- Persistencia asociada a la sesión autenticada.
+- Independencia entre sesiones.
+- Sincronización e invalidación del contexto.
+- Protección frente a operaciones concurrentes.
+
+El backend determina la validez de la selección.
+
+La modificación del contexto no altera los registros
+de torneos, ediciones o categorías.
+
+El contexto se elimina al finalizar la sesión
+y puede limpiarse mediante la operación correspondiente.
+
+### Organización del backend
+
+La funcionalidad conserva la separación
+de responsabilidades del proyecto:
+
+- Rutas.
+- Controlador.
+- Servicio.
+- Repositorio.
+
+No requiere nuevas tablas ni migraciones.
+
+---
+
 ## 🎨 Sistema de Diseño v1.0
 
 | Elemento | Definición |
@@ -1576,8 +1776,81 @@ La definición completa se encuentra en:
 [Sistema de Diseño v1.0](docs/SISTEMA_DE_DISENO.md)
 
 ---
+## 🧪 Resultados de pruebas — v0.6.0
 
-## 🧪 Resultados de pruebas — v0.5.0
+### Pruebas automatizadas
+
+| Indicador | Resultado |
+|---|---:|
+| Pruebas acumuladas de v0.5.0 | 316 |
+| Nuevas pruebas de HU-008 | 114 |
+| Pruebas de ejecución estándar aprobadas | 424 |
+| Integraciones aprobadas por separado | 6 |
+| Pruebas fallidas | 0 |
+| **Total acumulado aprobado** | **430/430** |
+
+Las integraciones se contabilizan una única vez
+dentro del resultado acumulado.
+
+Las repeticiones de regresión y los controles
+internos no constituyen pruebas adicionales.
+
+### Validaciones funcionales de HU-008
+
+| Bloque | Resultado |
+|---|---|
+| Selección jerárquica del contexto | Aprobado |
+| Contextos parciales y completos | Aprobado |
+| Aplicación inmediata de selecciones | Aprobado |
+| Persistencia y recuperación | Aprobado |
+| Validación de relaciones jerárquicas | Aprobado |
+| Protección y aislamiento de sesiones | Aprobado |
+| Sincronización e invalidación | Aprobado |
+| Control de concurrencia | Aprobado |
+| Gestión institucional independiente | Aprobado |
+
+### Verificaciones técnicas
+
+| Control | Resultado |
+|---|---|
+| Regresión automatizada acumulada | 430/430 |
+| ESLint | Aprobado |
+| Compilación de producción | Aprobada |
+| Auditoría backend | 0 vulnerabilidades detectadas |
+| Auditoría frontend | 0 vulnerabilidades detectadas |
+| Migraciones estructurales | 5 existentes, sin nuevas migraciones |
+| Nuevas dependencias directas | Ninguna |
+| Concurrencia en una instancia del backend | Validada |
+| CHECK integral de HU-008 | Aprobado |
+| Consolidación documental y Git | Pendiente |
+
+Las auditorías corresponden al momento de su ejecución.
+
+La validación de concurrencia no constituye una
+prueba de carga ni una certificación de funcionamiento
+en un entorno distribuido con múltiples instancias.
+
+### Mejoras trasladadas a HU-009
+
+Durante las pruebas funcionales se identificaron
+oportunidades de optimización visual relacionadas
+con el espacio ocupado por el selector global
+y el desbordamiento horizontal de la interfaz.
+
+Por decisión del administrador, estas mejoras
+se incorporarán a HU-009 como criterio transversal
+de aceptación responsive.
+
+La corrección deberá contemplar la cabecera,
+el selector global y las pantallas institucionales,
+evitando desplazamientos horizontales y recortes
+de controles en resoluciones móviles y tablet.
+
+HU-008 se encuentra aprobada funcionalmente.
+
+---
+
+## 🧪 Resultados de pruebas — v0.5.0 (Registro histórico)
 
 ### Pruebas automatizadas
 
@@ -1847,13 +2120,14 @@ responsive en el navegador.
 | v0.3.0 | 105/105 |
 | v0.4.0 | 217/217 |
 | v0.5.0 | 316/316 |
+| v0.6.0 | 430/430 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0"]
-    y-axis "Pruebas aprobadas" 0 --> 350
-    bar [45, 105, 217, 316]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0"]
+    y-axis "Pruebas aprobadas" 0 --> 450
+    bar [45, 105, 217, 316, 430]
 ```
 
 <details>
@@ -2117,13 +2391,17 @@ de forma predeterminada.
 
 Resultado esperado sin integraciones habilitadas:
 
-- 316 pruebas totales.
-- 311 aprobadas.
-- 5 omitidas.
+- 430 pruebas totales.
+- 424 aprobadas.
+- 6 omitidas intencionalmente.
 - 0 fallidas.
 
-Las 316 aprobaciones acumuladas se obtuvieron
+Las 430 aprobaciones acumuladas se obtuvieron
 mediante ejecuciones separadas.
+
+Las integraciones requieren habilitación explícita
+y deben ejecutarse contra el entorno aislado
+de pruebas, nunca contra la base principal.
 
 ### Pruebas unitarias de categorías
 
@@ -2295,7 +2573,7 @@ técnica complementan las evidencias visuales.
   - [x] HU-005 — Gestión de ediciones.
   - [x] HU-006 — Gestión de categorías.
   - [x] HU-007 — Identidad visual de competiciones: aprobada el 30/11/2026.
-  - [ ] HU-008 — Selección del contexto deportivo.
+  - [x] HU-008 — Selección del contexto deportivo.
 - [ ] ETAPA 03 — Equipos y zonas.
 - [ ] ETAPA 04 — Listas de buena fe.
 - [ ] ETAPA 05 — Jornadas y partidos.
@@ -2321,15 +2599,16 @@ técnica complementan las evidencias visuales.
 | v0.2.0 | HU-004 — Gestión integral de torneos y Sistema de Diseño | Aprobada y consolidada |
 | v0.3.0 | HU-005 — Gestión de ediciones | Aprobada y consolidada |
 | v0.4.0 | HU-006 — Gestión de categorías | Aprobada y consolidada |
-| v0.5.0 | HU-007 — Identidad visual de competiciones | Aprobada; consolidación Git pendiente |
+| v0.5.0 | HU-007 — Identidad visual de competiciones | Aprobada y consolidada |
+| v0.6.0 | HU-008 — Selección del contexto deportivo | Aprobada; consolidación Git pendiente |
 
 ---
 
 ## 📌 Estado actual
 
-**Versión local: v0.5.0**
+**Versión local: v0.6.0**
 
-**Versión consolidada anterior: v0.4.0**
+**Versión consolidada anterior: v0.5.0**
 
 ALTO-SISTEMA se encuentra en desarrollo activo.
 
@@ -2343,22 +2622,33 @@ TORNEO
 ```
 
 HU-006 completó el tercer nivel jerárquico.
-HU-007 incorpora la identidad visual opcional
+
+HU-007 incorporó la identidad visual opcional
 e independiente de los tres niveles deportivos.
+
+HU-008 incorpora la selección global del contexto
+deportivo, su validación y persistencia en sesión.
+
+La infraestructura institucional y contextual
+establecida durante la ETAPA 02 constituye la base
+de los futuros módulos operativos del sistema.
 
 ### Balance de validación
 
 | Indicador | Resultado |
 |---|---:|
-| Pruebas unitarias aprobadas | 311 |
-| Pruebas de integración aprobadas | 5 |
-| Total acumulado | 316/316 |
+| Pruebas de ejecución estándar aprobadas | 424 |
+| Pruebas de integración aprobadas | 6 |
+| Total acumulado | 430/430 |
+| Nuevas pruebas de HU-008 | 114 |
 | Migraciones implementadas | 5 |
-| Instalación limpia e idempotencia | Aprobadas |
-| Adaptación móvil emulada | Aprobada |
-| Capturas oficiales de v0.5.0 | 8/8 revisadas |
-| Capturas acumuladas | 42 |
-| Bloqueantes funcionales detectados en pruebas completadas | Ninguno pendiente |
+| Nuevas migraciones de HU-008 | 0 |
+| Vulnerabilidades detectadas en backend | 0 |
+| Vulnerabilidades detectadas en frontend | 0 |
+| Compilación de producción | Aprobada |
+| Concurrencia en una instancia | Validada |
+| Capturas históricas hasta v0.5.0 | 42 |
+| Bloqueantes funcionales pendientes de HU-008 | Ninguno |
 
 ### Limitaciones actuales
 
@@ -2368,6 +2658,9 @@ e independiente de los tres niveles deportivos.
 - Sin pruebas visuales automatizadas.
 - Validación móvil física pendiente.
 - Optimización tipográfica pendiente.
+- Compactación del selector global pendiente para HU-009.
+- Corrección transversal del desbordamiento horizontal pendiente para HU-009.
+- Concurrencia distribuida entre múltiples instancias no verificada.
 - Restauración de respaldos deportivos pendiente de verificación.
 - Verificación referencial de entidades deportivas futuras pendiente.
 - Indicadores de ediciones mediante consultas adicionales por torneo.
@@ -2377,22 +2670,49 @@ e independiente de los tres niveles deportivos.
 - EyeDropper depende de la compatibilidad del navegador.
 - Los indicadores de contraste son orientativos, no una auditoría de accesibilidad.
 - Identidad visual de copas y logotipos de equipos pendientes.
-- Selección global del contexto deportivo pendiente.
 - Módulos deportivos restantes pendientes.
 - Generación de publicaciones PNG pendiente.
 
 ### Cierre de HU-007
 
-HU-007 fue aprobada explícitamente por el administrador el 30/11/2026
-tras el CHECK integral. Se confirmaron la limpieza de datos demostrativos,
-el arranque del backend, el Dashboard v0.5.0 y las ocho evidencias.
-Quedan la revisión final del repositorio, el commit y el push.
-El build aprobado precedió al cambio de versión.
+HU-007 fue aprobada explícitamente por el administrador
+el 30/11/2026 tras el CHECK integral.
 
-HU-006 quedó consolidada mediante el commit `7ef577e`.
-HU-008 no se inicia hasta completar formalmente el cierre
-de HU-007.
+Se confirmaron 316 pruebas acumuladas aprobadas,
+cinco migraciones estructurales, ocho nuevas
+evidencias visuales y la limpieza de los registros
+demostrativos.
 
+HU-007 quedó consolidada mediante el commit
+`2752a76`, con publicación satisfactoria
+en el repositorio remoto.
+
+### Cierre de HU-008
+
+HU-008 fue aprobada tras completar
+el CHECK integral de aceptación.
+
+Se confirmaron la selección jerárquica,
+la persistencia del contexto, su validación,
+la sincronización y el control de concurrencia.
+
+La regresión acumulada alcanza 430/430 pruebas
+aprobadas, sin fallos.
+
+La versión 0.6.0 no incorpora nuevas migraciones
+ni nuevas dependencias directas.
+
+Las auditorías de dependencias del backend
+y frontend informaron cero vulnerabilidades.
+
+La ETAPA 02 queda funcionalmente finalizada.
+
+Permanecen pendientes la consolidación documental,
+la revisión final del repositorio, el commit
+y el push correspondientes a v0.6.0.
+
+La ETAPA 03 no comenzará hasta completar
+formalmente este cierre.
 
 ---
 

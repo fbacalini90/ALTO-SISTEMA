@@ -20,6 +20,7 @@ const torneoRoutes = require('./routes/torneo.routes');
 const edicionRoutes = require('./routes/edicion.routes');
 const categoriaRoutes = require('./routes/categoria.routes');
 const identidadVisualRoutes = require('./routes/identidadVisual.routes');
+const contextoRoutes = require('./routes/contexto.routes');
 
 const app = express();
 
@@ -119,6 +120,10 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 
+/* MODULO DE CONTEXTO DEPORTIVO */
+
+app.use('/api/contexto', contextoRoutes);
+
 /* MODULO DE IDENTIDAD VISUAL */
 
 app.use(
@@ -217,6 +222,7 @@ async function startServer() {
                 console.log('Modulo de ediciones: HABILITADO');
                 console.log('Modulo de categorias: HABILITADO');
                 console.log('Modulo de identidad visual: HABILITADO');
+                console.log('Modulo de contexto deportivo: HABILITADO');
                 console.log('================================');
             }
         );

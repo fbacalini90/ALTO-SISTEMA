@@ -2,17 +2,17 @@
 
 Versión del Sistema de Diseño: 1.0
 
-Versión de ALTO-SISTEMA: 0.5.0
+Versión de ALTO-SISTEMA: 0.6.0
 
 Historia de usuario de origen: HU-004.
 
-Incremento actual: HU-007 — Identidad visual de competiciones.
+Incremento actual: HU-008 — Selección del contexto deportivo.
 
 Estado: Sistema de Diseño v1.0 vigente.
-HU-004, HU-005 y HU-006 aprobadas y consolidadas.
-HU-007 — Identidad visual de competiciones aprobada por el administrador
-el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
-Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
+HU-004 a HU-007 aprobadas y consolidadas.
+HU-008 — Selección del contexto deportivo aprobada funcionalmente;
+ETAPA 02 finalizada funcionalmente. Consolidación documental y Git pendiente.
+Versión consolidada anterior: 0.5.0 (commit `2752a76`).
 
 ---
 
@@ -149,6 +149,7 @@ general de la aplicación.
 | 0.3.0 | Aplicación a EDICIONES |
 | 0.4.0 | Aplicación a CATEGORÍAS |
 | 0.5.0 | Editor de identidad visual; Sistema de Diseño 1.0 vigente |
+| 0.6.0 | Selector global de contexto; Sistema de Diseño 1.0 vigente |
 
 Los incrementos posteriores a HU-004 amplían
 la aplicación del Sistema de Diseño sin redefinir
@@ -948,8 +949,9 @@ Deberá identificar:
 El encabezado deberá proporcionar información
 relevante para la operación del sistema.
 
-La incorporación futura del selector de contexto
-deportivo deberá respetar esta estructura.
+El selector de contexto deportivo incorporado en HU-008
+respeta la estructura institucional; su compactación y el
+ajuste responsive se revisarán en HU-009.
 
 ### 11.3. Área de contenido
 
@@ -996,7 +998,7 @@ proporciona una referencia de navegación contextual
 y permite volver al listado de TORNEOS.
 
 La identificación contextual de HU-005 no sustituye
-el futuro selector global de HU-008.
+el selector global incorporado en HU-008.
 
 ### 11.7. Navegación contextual de CATEGORÍAS
 
@@ -1138,7 +1140,7 @@ La confirmación deberá identificar el registro afectado.
 El administrador deberá poder cancelar
 sin modificar información.
 
-Las versiones 0.2.0, 0.3.0, 0.4.0 y 0.5.0 utilizan
+Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0 y 0.6.0 utilizan
 el mecanismo nativo de confirmación del navegador.
 
 Su apariencia depende del navegador
@@ -1761,6 +1763,24 @@ ni una evaluación exhaustiva de todas las resoluciones.
 
 ---
 
+### 14.15. Selector global de HU-008
+
+El contexto deportivo se identifica en la cabecera autenticada, con
+presentación diferenciada para escritorio y móviles. La selección
+jerárquica permite reconocer el nivel vigente y cambiar de competición
+sin cerrar sesión. El selector no modifica la paleta institucional
+ni sustituye la navegación contextual de las pantallas administrativas.
+
+Durante la emulación se detectó desbordamiento horizontal en EDICIONES
+(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
+administrador, la compactación del selector y la corrección transversal
+se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
+HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
+comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
+desplazamiento horizontal de la página. No equivale a una prueba física.
+
+---
+
 ## 15. ACCESIBILIDAD
 
 ### 15.1. Principios
@@ -1961,7 +1981,7 @@ del navegador. La prueba móvil de 390 × 844 px se realizó por emulación.
 ### 16.6. Alcance y evolución
 
 Implementadas y verificadas las identidades de torneo, edición y
-categoría; HU-007 aprobada, consolidación Git pendiente. Identidades de copas, logotipos de
+categoría; HU-007 aprobada y consolidada. Identidades de copas, logotipos de
 equipos y exportación PNG pendientes. La tabla de muestra no establece
 el diseño definitivo de las placas ni usa datos reales. La tipografía
 administrativa tampoco fija automáticamente la de las publicaciones.
@@ -2791,7 +2811,7 @@ de la aplicación.
 
 ### 19.8. Evolución de confirmaciones
 
-Las versiones 0.2.0, 0.3.0, 0.4.0 y 0.5.0 utilizan
+Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0 y 0.6.0 utilizan
 confirmaciones nativas del navegador.
 
 La eventual incorporación de un diálogo personalizado deberá:
@@ -2890,6 +2910,7 @@ representadas en las capturas.
 | Estados administrativos de CATEGORÍAS | Implementados |
 | Indicadores jerárquicos | Implementados |
 | Navegación contextual | Implementada |
+| Selector global de contexto | Implementado; compactación pendiente para HU-009 |
 | Estados vacíos | Implementados |
 | Indicadores de carga | Implementados |
 | Estilos de tablas | Implementados |
@@ -2908,7 +2929,8 @@ representadas en las capturas.
 | Torneos | Aplicado, verificado y consolidado |
 | Ediciones | Aplicado, verificado y consolidado |
 | Categorías | Aplicado y consolidado |
-| Identidad visual | Aplicado, verificado y aprobado; consolidación Git pendiente |
+| Identidad visual | Aplicado, verificado y consolidado |
+| Contexto deportivo global | Aplicado y aprobado funcionalmente; mejoras responsive diferidas |
 | Equipos | Pendiente |
 | Listas de buena fe | Pendiente |
 | Partidos | Pendiente |
@@ -2960,13 +2982,13 @@ la primera implementación institucional.
 
 No contempla todavía:
 
-- Identidades visuales configurables de competiciones.
 - Diseño definitivo de placas deportivas.
 - Exportación de publicaciones PNG.
-- Diálogos personalizados de confirmación.
+- Generalización de diálogos personalizados de confirmación a otros módulos.
 - Auditoría formal de accesibilidad.
 - Automatización de pruebas visuales.
 - Optimización tipográfica definitiva.
+- Compactación del selector global y corrección responsive transversal (HU-009).
 
 También permanecen pendientes las pruebas
 en dispositivos móviles físicos y la
@@ -2977,20 +2999,21 @@ evaluación visual sistemática entre navegadores.
 | Propiedad | Valor |
 |---|---|
 | Sistema de Diseño | 1.0 |
-| ALTO-SISTEMA | 0.5.0 |
+| ALTO-SISTEMA | 0.6.0 |
 | Historia de usuario de origen | HU-004 |
-| Incremento actual | HU-007 |
+| Incremento actual | HU-008 |
 | Color institucional | #3333FF |
 | Tipografía de encabezados | Barlow Condensed |
 | Tipografía administrativa | Inter |
 | Iconografía | Lucide React |
 | Estado funcional de HU-006 | Verificado |
 | Estado técnico de HU-006 | Consolidado |
-| Estado técnico de HU-007 | Implementado, verificado y aprobado; consolidación Git pendiente |
+| Estado técnico de HU-007 | Implementado, verificado y consolidado |
 | Aprobación formal de HU-004 | Consolidada |
 | Aprobación formal de HU-005 | Consolidada |
 | Aprobación formal de HU-006 | Consolidada (`7ef577e`) |
-| Aprobación formal de HU-007 | Aprobada el 30/11/2026 |
+| Aprobación formal de HU-007 | Consolidada (`2752a76`) |
+| Estado de HU-008 | Aprobada funcionalmente; consolidación Git pendiente |
 
 El Sistema de Diseño v1.0 constituye
 la referencia visual institucional
@@ -3033,7 +3056,7 @@ Commit:
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 - [x] Sistema de Diseño v1.0 aplicado a CATEGORÍAS.
@@ -3092,6 +3115,7 @@ flowchart LR
 | 0.3.0 | 1.0 |
 | 0.4.0 | 1.0 |
 | 0.5.0 | 1.0 |
+| 0.6.0 | 1.0 |
 
 La numeración interna del Sistema de Diseño
 permanece en 1.0.
@@ -3108,6 +3132,7 @@ previamente aprobados.
 | 0.3.0 | 102 | 3 | 105 |
 | 0.4.0 | 213 | 4 | 217 |
 | 0.5.0 | 311 | 5 | 316 |
+| 0.6.0 | 424 | 6 | 430 |
 
 Estos resultados corresponden a pruebas
 automatizadas del backend.
@@ -3117,9 +3142,11 @@ visual del Sistema de Diseño.
 
 ### 20.10. Estado actual
 
-ALTO-SISTEMA **0.5.0** (última consolidada 0.4.0).
+Versión local: **v0.6.0**. Última consolidada: **v0.5.0** (`2752a76`).
+HU-008 aprobada funcionalmente; consolidación documental y Git pendiente.
+ETAPA 02 finalizada funcionalmente. Próxima historia: HU-009, dentro de
+ETAPA 03 — Equipos y zonas, después del cierre formal de v0.6.0.
 Sistema de Diseño **1.0**, sin cambios de versión institucional.
-HU-007 aprobada; pendiente de consolidación Git. Próxima HU-008.
 
 ### 20.11. Validación de identidad visual
 
@@ -3142,7 +3169,7 @@ y la ausencia de confirmación al navegar por el menú lateral.
 | Emulación móvil | 390 × 844 px, satisfactoria |
 | Versionado local | Seis archivos actualizados a 0.5.0 |
 | CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
-| Publicación de v0.5.0 | Pendiente de commit y push |
+| Publicación de v0.5.0 | Consolidada (`2752a76`) |
 
 La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
 se aprobaron por separado durante HU-007; el total no cuenta sus
@@ -3151,8 +3178,8 @@ Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
 El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
 la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
-y la aprobación integral de HU-007. Quedan la revisión final de Git,
-el commit y el push. El build de 2,44 s precedió al cambio de versión;
+y la aprobación integral de HU-007. El cierre Git se completó
+mediante el commit `2752a76` y su publicación remota. El build de 2,44 s precedió al cambio de versión;
 no se documenta una nueva compilación posterior. La validación
 móvil física, la confirmación visual específica de WEBP (validado en
 backend), la restauración efectiva del respaldo, las pruebas de carga
@@ -3160,7 +3187,43 @@ y la auditoría formal de accesibilidad no se han acreditado.
 
 Los resultados del backend no representan pruebas visuales automatizadas.
 Las capturas nuevas se incorporarán únicamente cuando existan y se
-revisen, conservando las 34 referencias históricas del README principal.
+revisen, conservando las 42 evidencias históricas hasta v0.5.0.
+
+### 20.12. Validación de contexto deportivo — HU-008
+
+| Control | Resultado |
+|---|---|
+| Pruebas estándar aprobadas | 424/424 |
+| Integraciones aisladas aprobadas | 6/6 |
+| Total acumulado | 430/430 |
+| Incremento respecto de v0.5.0 | 114 pruebas |
+| Regresión estándar | 430 detectadas, 424 aprobadas, 6 omitidas, 0 fallidas |
+| Auditoría backend / frontend | 0 vulnerabilidades detectadas en cada uno |
+| Migraciones estructurales | 5 existentes; ninguna nueva |
+| Dependencias directas nuevas | Ninguna |
+| CHECK integral HU-008 | Aprobado |
+| Consolidación documental y Git | Pendiente |
+
+Las seis integraciones se aprobaron por separado; sus controles internos
+no se suman al total. Las auditorías reflejan el momento de ejecución.
+La concurrencia se verificó en una instancia del backend; no acredita
+concurrencia distribuida ni capacidad de carga.
+
+Los resultados automatizados del backend no certifican la adaptación
+visual de todas las resoluciones. La aprobación funcional no implica
+que se haya corregido la limitación responsive documentada.
+
+Durante la emulación se detectó desbordamiento horizontal en EDICIONES
+(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
+administrador, la compactación del selector y la corrección transversal
+se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
+HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
+comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
+desplazamiento horizontal de la página. No equivale a una prueba física.
+
+La revisión de HU-009 mantendrá los tokens, paleta institucional,
+tipografías y semántica de controles vigentes. No se cambia la versión
+1.0 del Sistema de Diseño por incorporar el selector global.
 
 ---
 

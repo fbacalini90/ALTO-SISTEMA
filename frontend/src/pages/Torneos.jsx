@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import {
@@ -21,6 +21,10 @@ import {
 
 import { APP_CONFIG } from '../config/app.config';
 import { api, ApiError } from '../services/api';
+
+import {
+    useProteccionContexto
+} from '../hooks/useProteccionContexto';
 
 import './Torneos.css';
 
@@ -147,7 +151,58 @@ export default function Torneos() {
 
     const [recarga, setRecarga] = useState(0);
 
-    const ocupado = cargando || guardando;
+
+    /* PROTECCION DEL CONTEXTO DEPORTIVO */
+
+    const operacionRef = useRef(false);
+
+    const torneoOriginal = formulario?.id != null
+
+        ? torneos.find(
+            torneo => torneo.id === formulario.id
+        )
+
+        : null;
+
+    const cambiosPendientes = Boolean(
+
+        formulario && (
+
+            formulario.nombre !==
+                (torneoOriginal?.nombre ?? '') ||
+
+            formulario.descripcion !==
+                (torneoOriginal?.descripcion ?? '')
+
+        )
+
+    );
+
+    const { cambioEnCurso } = useProteccionContexto({
+
+        pendiente: cambiosPendientes,
+
+        ocupado: guardando,
+
+        consultarOcupado: () => operacionRef.current,
+
+        descartar: () => {
+
+            setFormulario(null);
+
+            setErrorOperacion('');
+
+            setMensaje('');
+
+        }
+
+    });
+
+    const ocupado =
+        cargando ||
+        guardando ||
+        cambioEnCurso;
+
 
     /* CARGA INICIAL */
 
@@ -524,6 +579,7 @@ export default function Torneos() {
 
         const esNuevo = formulario.id === null;
 
+        operacionRef.current = true;
         setGuardando(true);
 
         try {
@@ -566,6 +622,7 @@ export default function Torneos() {
 
         } finally {
 
+            operacionRef.current = false;
             setGuardando(false);
 
         }
@@ -598,6 +655,7 @@ export default function Torneos() {
             return;
         }
 
+        operacionRef.current = true;
         setGuardando(true);
         setErrorOperacion('');
         setMensaje('');
@@ -635,6 +693,7 @@ export default function Torneos() {
 
         } finally {
 
+            operacionRef.current = false;
             setGuardando(false);
 
         }
@@ -657,6 +716,7 @@ export default function Torneos() {
             return;
         }
 
+        operacionRef.current = true;
         setGuardando(true);
         setErrorOperacion('');
         setMensaje('');
@@ -688,6 +748,7 @@ export default function Torneos() {
 
         } finally {
 
+            operacionRef.current = false;
             setGuardando(false);
 
         }

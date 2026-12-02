@@ -1,13 +1,13 @@
 # ALTO-SISTEMA — Manual de mantenimiento
 
-Versión de referencia: 0.5.0
+Versión de referencia: 0.6.0
 
 Entorno principal: Windows 11.
 
-Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
-HU-007 — Identidad visual de competiciones aprobada por el administrador
-el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
-Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
+Estado: HU-004 a HU-007 aprobadas y consolidadas.
+HU-008 — Selección del contexto deportivo aprobada funcionalmente;
+ETAPA 02 finalizada funcionalmente. Consolidación documental y Git pendiente.
+Versión consolidada anterior: 0.5.0 (commit `2752a76`).
 
 ---
 
@@ -68,7 +68,7 @@ conforme evolucione el sistema.
 | MySQL | 8.0.45 |
 | Git | 2.55.0 para Windows |
 | Vite | 8.4.0 |
-| ALTO-SISTEMA | 0.5.0 |
+| ALTO-SISTEMA | 0.6.0 |
 | Sistema de Diseño | 1.0 |
 
 Las versiones corresponden al entorno
@@ -446,13 +446,14 @@ previamente aplicadas.
 | 0.3.0 | 3 |
 | 0.4.0 | 4 |
 | 0.5.0 | 5 |
+| 0.6.0 | 5 |
 
 La instalación limpia e idempotencia de las cuatro migraciones se aprobaron en HU-006; en HU-007 se comprobaron las cinco.
 
-### 7.6. Resultado esperado en v0.5.0
+### 7.6. Resultado esperado en v0.6.0
 
 ```text
-ALTO-SISTEMA v0.5.0
+ALTO-SISTEMA v0.6.0
 MIGRACIONES DE BASE DE DATOS
 Base de datos: alto_sistema
 Registradas: 5
@@ -463,6 +464,7 @@ BASE DE DATOS ACTUALIZADA
 Ejemplo esperado tras reiniciar con la versión actualizada. La migración
 005 ya se aplicó en principal y pruebas; la instalación limpia e
 idempotencia se confirmaron aún con la numeración 0.4.0, antes de versionar.
+HU-008 reutiliza las cinco migraciones; no requiere una sexta.
 
 ### 7.7. Restricciones
 
@@ -1767,19 +1769,19 @@ El comando utiliza Node.js Test Runner.
 Las pruebas de integración permanecen
 deshabilitadas de forma predeterminada.
 
-### 14.2. Resultado esperado en v0.5.0
+### 14.2. Resultado esperado en v0.6.0
 
 ```text
-tests 316
-pass 311
+tests 430
+pass 424
 fail 0
 cancelled 0
-skipped 5
+skipped 6
 todo 0
 ```
 
-Las cinco integraciones requieren habilitación explícita. El acumulado
-316/316 se obtuvo mediante ejecuciones separadas.
+Las seis integraciones requieren habilitación explícita. El acumulado
+430/430 se obtuvo mediante ejecuciones separadas.
 
 ### 14.3. Distribución
 
@@ -1791,9 +1793,10 @@ Las cinco integraciones requieren habilitación explícita. El acumulado
 | Unitarias de categorías | 111 |
 | Servicio de identidad visual | 76 |
 | Validador de logotipos | 22 |
-| Total unitarias | 311 |
-| Integraciones opcionales | 5 |
-| Total general | 316 |
+| Nuevas pruebas estándar de HU-008 (incremento neto) | 113 |
+| Total estándar | 424 |
+| Integraciones opcionales | 6 |
+| Total general | 430 |
 
 ### 14.4. Pruebas de eliminación
 
@@ -1877,8 +1880,8 @@ npm test
 
 Resultado esperado:
 
-- 213 pruebas unitarias aprobadas.
-- 4 integraciones omitidas.
+- 424 pruebas estándar aprobadas.
+- 6 integraciones omitidas intencionalmente.
 - 0 pruebas fallidas.
 
 Las integraciones deberán ejecutarse
@@ -2024,7 +2027,7 @@ Verificar que el migrador indique:
 Base de datos: altosistemahu004test
 ```
 
-En v0.5.0 deberán encontrarse aplicadas las migraciones 001 a 005.
+En v0.6.0 deberán encontrarse aplicadas las migraciones 001 a 005.
 
 ### 16.5. Administrador de pruebas
 
@@ -2703,7 +2706,7 @@ en el repositorio antes del commit.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 Antes de finalizar HU-006:
@@ -3408,6 +3411,9 @@ Las bases aisladas se conservan.
 
 ### 21.14. Estado de limpieza de HU-006
 
+Registro histórico anterior al cierre formal de HU-006; no representa
+pendientes vigentes de HU-008.
+
 | Entorno | Resultado |
 |---|---|
 | Integración fallida inicial | Limpieza completada |
@@ -3764,7 +3770,7 @@ Desde backend o frontend,
 según corresponda:
 
 ```powershell
-npm version 0.5.0 --no-git-tag-version
+npm version 0.6.0 --no-git-tag-version
 ```
 
 El comando deberá utilizarse
@@ -3906,16 +3912,16 @@ Select-String -Path backend/src/config/app.config.js, frontend/src/config/app.co
 Se verifican ocho valores distribuidos
 en seis archivos.
 
-Resultado esperado de HU-007:
+Resultado esperado de HU-008:
 
 ```text
-0.5.0
+0.6.0
 ```
 
 En todos los valores correspondientes.
 
-La verificación conjunta permanece
-pendiente del cierre técnico.
+Ambos lockfiles fueron sincronizados. Comprobar los ocho valores
+en la revisión final, antes del commit.
 
 ### 23.10. Revisión de capturas
 
@@ -4285,7 +4291,7 @@ el commit `ccfb4d2`.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 | Propiedad | Valor |
@@ -4381,7 +4387,7 @@ con verificación automatizada.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 | Control | Resultado |
@@ -4408,7 +4414,7 @@ corresponden a ese momento, no al estado actual de HU-007.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 - [x] Alcance funcional aprobado.
@@ -4467,7 +4473,7 @@ corresponden a ese momento, no al estado actual de HU-007.
 | Emulación móvil | 390 × 844 px, satisfactoria |
 | Versionado local | Seis archivos actualizados a 0.5.0 |
 | CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
-| Publicación de v0.5.0 | Pendiente de commit y push |
+| Publicación de v0.5.0 | Consolidada (`2752a76`) |
 
 La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
 se aprobaron por separado durante HU-007; el total no cuenta sus
@@ -4476,8 +4482,8 @@ Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
 El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
 la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
-y la aprobación integral de HU-007. Quedan la revisión final de Git,
-el commit y el push. El build de 2,44 s precedió al cambio de versión;
+y la aprobación integral de HU-007. El cierre Git se completó
+mediante el commit `2752a76` y su publicación remota. El build de 2,44 s precedió al cambio de versión;
 no se documenta una nueva compilación posterior. La validación
 móvil física, la confirmación visual específica de WEBP (validado en
 backend), la restauración efectiva del respaldo, las pruebas de carga
@@ -4485,10 +4491,70 @@ y la auditoría formal de accesibilidad no se han acreditado.
 
 ### 25.19. Próximo incremento
 
-HU-008 — Selección del contexto deportivo. No se iniciará hasta la
-aprobación integral y consolidación de HU-007. HU-006 quedó consolidada
-mediante `7ef577e`. El administrador confirmó el reinicio del backend
-y el Dashboard v0.5.0. El CHECK integral fue aprobado el 30/11/2026.
+Versión local: **v0.6.0**. Última consolidada: **v0.5.0** (`2752a76`).
+HU-008 aprobada funcionalmente; consolidación documental y Git pendiente.
+ETAPA 02 finalizada funcionalmente. Próxima historia: HU-009, dentro de
+ETAPA 03 — Equipos y zonas, después del cierre formal de v0.6.0.
+
+Durante la emulación se detectó desbordamiento horizontal en EDICIONES
+(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
+administrador, la compactación del selector y la corrección transversal
+se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
+HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
+comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
+desplazamiento horizontal de la página. No equivale a una prueba física.
+
+---
+
+
+### 25.20. Estado operativo de HU-008 — v0.6.0
+
+| Control | Resultado |
+|---|---|
+| Pruebas estándar aprobadas | 424/424 |
+| Integraciones aisladas aprobadas | 6/6 |
+| Total acumulado | 430/430 |
+| Incremento respecto de v0.5.0 | 114 pruebas |
+| Regresión estándar | 430 detectadas, 424 aprobadas, 6 omitidas, 0 fallidas |
+| Auditoría backend / frontend | 0 vulnerabilidades detectadas en cada uno |
+| Migraciones estructurales | 5 existentes; ninguna nueva |
+| Dependencias directas nuevas | Ninguna |
+| CHECK integral HU-008 | Aprobado |
+| Consolidación documental y Git | Pendiente |
+
+Las seis integraciones se aprobaron por separado; sus controles internos
+no se suman al total. Las auditorías reflejan el momento de ejecución.
+La concurrencia se verificó en una instancia del backend; no acredita
+concurrencia distribuida ni capacidad de carga.
+
+### 25.21. Diagnóstico operativo del contexto deportivo
+
+| Síntoma | Comprobación |
+|---|---|
+| Selector vacío | Verificar si existen torneos y si se inició una sesión nueva |
+| Edición o categoría no disponible | Comprobar pertenencia al nivel superior y existencia del registro |
+| Selección no recuperada al recargar | Revisar sesión autenticada, cookies, disponibilidad del backend y MySQL |
+| Contexto obsoleto | Consultar `GET /api/contexto` con la sesión vigente; comprobar sincronización e invalidación |
+| Error al cambiar de selección | Revisar respuesta de la API y jerarquía; no modificar directamente los registros de sesión |
+| Recorte en móvil o tablet | Limitación responsive conocida, diferida a HU-009 |
+
+El contexto se almacena en `req.session.contextoDeportivo`. No se debe
+manipular directamente la sesión persistida para corregir selecciones.
+La limpieza explícita utiliza `DELETE /api/contexto`; cerrar sesión
+elimina el contexto asociado. Una selección no modifica estados deportivos.
+
+Para la regresión, ejecutar `npm test` desde backend y verificar 424
+aprobadas y seis omitidas intencionalmente. Habilitar las integraciones
+solo en el entorno aislado correspondiente, con las cinco migraciones y
+credenciales de prueba privadas. Consultar el archivo real de integración
+de HU-008 para confirmar su variable de habilitación antes de ejecutarlo;
+no se registra aquí una variable o ruta de pruebas no verificada.
+
+Desde frontend, ejecutar `npm run lint` y `npm run build` si corresponde
+repetir el cierre técnico. Ejecutar `npm audit` en ambos proyectos.
+No utilizar credenciales reales ni la base principal para las integraciones.
+Verificar `git status`, `git diff --check` y la coherencia de versiones
+antes del commit; no considerar publicada v0.6.0 hasta confirmar el push.
 
 ---
 

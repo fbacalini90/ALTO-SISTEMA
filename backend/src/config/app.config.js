@@ -9,7 +9,7 @@ const APP_CONFIG = Object.freeze({
 
     nombre: 'ALTO-SISTEMA',
 
-    version: '0.5.0',
+    version: '0.6.0',
 
     entorno: process.env.NODE_ENV || 'development',
 

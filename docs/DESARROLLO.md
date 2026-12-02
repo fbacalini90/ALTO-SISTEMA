@@ -1,11 +1,11 @@
 # ALTO-SISTEMA — Normas de desarrollo
 
-Versión de referencia: 0.5.0
+Versión de referencia: 0.6.0
 
-Estado: HU-004, HU-005 y HU-006 aprobadas y consolidadas.
-HU-007 — Identidad visual de competiciones aprobada por el administrador
-el 30/11/2026; CHECK integral satisfactorio. Consolidación Git pendiente.
-Versión consolidada anterior: 0.4.0 (commit `7ef577e`).
+Estado: HU-004 a HU-007 aprobadas y consolidadas.
+HU-008 — Selección del contexto deportivo aprobada funcionalmente;
+ETAPA 02 finalizada funcionalmente. Consolidación documental y Git pendiente.
+Versión consolidada anterior: 0.5.0 (commit `2752a76`).
 
 ---
 
@@ -807,9 +807,9 @@ mediante la ruta privada:
 
 `/torneos/:torneoId/ediciones/:edicionId/categorias`
 
-La selección global del contexto deportivo
-para operar sobre los demás módulos
-permanece pendiente de HU-008.
+HU-008 incorpora la selección global del contexto deportivo.
+Los módulos futuros utilizarán esta infraestructura y validarán
+los requisitos propios de cada operación en el servidor.
 
 ### 8.8. Identidad visual
 
@@ -2431,6 +2431,9 @@ No se incorporan todavía:
 - Estadísticas.
 - Selector global de contexto deportivo.
 
+Los límites anteriores corresponden al alcance histórico de HU-006;
+la selección global se implementó posteriormente mediante HU-008.
+
 ### 15.20. HU-006 — secuencia de implementación
 
 | Orden | Trabajo | Resultado |
@@ -2770,7 +2773,7 @@ se realizará antes del commit.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 - Instalación limpia de las cuatro migraciones.
@@ -2799,13 +2802,14 @@ hasta obtener sus resultados correspondientes.
 | 0.3.0 | 102 | 3 | 105 |
 | 0.4.0 | 213 | 4 | 217 |
 | 0.5.0 | 311 | 5 | 316 |
+| 0.6.0 | 424 | 6 | 430 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0"]
-    y-axis "Pruebas aprobadas" 0 --> 350
-    bar [45, 105, 217, 316]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0"]
+    y-axis "Pruebas aprobadas" 0 --> 450
+    bar [45, 105, 217, 316, 430]
 ```
 
 La cantidad de pruebas constituye
@@ -2848,7 +2852,7 @@ sustituyen una prueba visual ni detectan necesariamente CSS truncado.
 | Emulación móvil | 390 × 844 px, satisfactoria |
 | Versionado local | Seis archivos actualizados a 0.5.0 |
 | CHECK integral y aprobación de HU-007 | Aprobados el 30/11/2026 |
-| Publicación de v0.5.0 | Pendiente de commit y push |
+| Publicación de v0.5.0 | Consolidada (`2752a76`) |
 
 La ejecución de `npm test` duró 1545,4563 ms. Las cinco integraciones
 se aprobaron por separado durante HU-007; el total no cuenta sus
@@ -2857,12 +2861,47 @@ Las auditorías y duraciones corresponden al entorno y momento de ejecución.
 
 El administrador confirmó el arranque del backend y el Dashboard v0.5.0,
 la limpieza de registros demostrativos, las ocho evidencias (42 acumuladas)
-y la aprobación integral de HU-007. Quedan la revisión final de Git,
-el commit y el push. El build de 2,44 s precedió al cambio de versión;
+y la aprobación integral de HU-007. El cierre Git se completó
+mediante el commit `2752a76` y su publicación remota. El build de 2,44 s precedió al cambio de versión;
 no se documenta una nueva compilación posterior. La validación
 móvil física, la confirmación visual específica de WEBP (validado en
 backend), la restauración efectiva del respaldo, las pruebas de carga
 y la auditoría formal de accesibilidad no se han acreditado.
+
+---
+
+### 15.32. HU-008 — estrategia y resultados
+
+Se verificaron selección jerárquica, contextos parciales y completos,
+persistencia, recuperación, aislamiento de sesión, invalidación,
+sincronización y concurrencia. La gestión institucional permanece
+independiente. No se introducen nuevas migraciones ni dependencias directas.
+
+| Control | Resultado |
+|---|---|
+| Pruebas estándar aprobadas | 424/424 |
+| Integraciones aisladas aprobadas | 6/6 |
+| Total acumulado | 430/430 |
+| Incremento respecto de v0.5.0 | 114 pruebas |
+| Regresión estándar | 430 detectadas, 424 aprobadas, 6 omitidas, 0 fallidas |
+| Auditoría backend / frontend | 0 vulnerabilidades detectadas en cada uno |
+| Migraciones estructurales | 5 existentes; ninguna nueva |
+| Dependencias directas nuevas | Ninguna |
+| CHECK integral HU-008 | Aprobado |
+| Consolidación documental y Git | Pendiente |
+
+Las seis integraciones se aprobaron por separado; sus controles internos
+no se suman al total. Las auditorías reflejan el momento de ejecución.
+La concurrencia se verificó en una instancia del backend; no acredita
+concurrencia distribuida ni capacidad de carga.
+
+Durante la emulación se detectó desbordamiento horizontal en EDICIONES
+(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
+administrador, la compactación del selector y la corrección transversal
+se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
+HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
+comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
+desplazamiento horizontal de la página. No equivale a una prueba física.
 
 ---
 
@@ -2960,7 +2999,8 @@ aprobados sin completar su validación.
 | HU-004 | 0.2.0 | `27654c0` |
 | HU-005 | 0.3.0 | `ccfb4d2` |
 | HU-006 | 0.4.0 | `7ef577e` |
-| HU-007 | 0.5.0 | Aprobada; publicación pendiente |
+| HU-007 | 0.5.0 | `2752a76` |
+| HU-008 | 0.6.0 | Pendiente de commit y push |
 
 ---
 
@@ -3002,7 +3042,7 @@ La actualización de la versión npm
 podrá realizarse mediante:
 
 ```bash
-npm version 0.5.0 --no-git-tag-version
+npm version 0.6.0 --no-git-tag-version
 ```
 
 Podrá utilizarse `--ignore-scripts`
@@ -3079,7 +3119,7 @@ mediante Git.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 Se realizaron las siguientes actualizaciones:
@@ -3114,6 +3154,16 @@ el lockfile (backend 98 paquetes, frontend 153, cero vulnerabilidades).
 El reinicio del backend y el Dashboard v0.5.0 fueron confirmados.
 La comprobación conjunta de los ocho valores y un nuevo build
 posterior al versionado no se han documentado.
+
+---
+
+### 17.10. Coherencia de v0.6.0
+
+Los dos `package-lock.json` se sincronizaron durante el cierre de HU-008.
+La versión local es 0.6.0. Antes del commit, comprobar las versiones de
+los dos `package.json`, los dos lockfiles (incluidas sus entradas raíz)
+y las dos configuraciones de aplicación. No ejecutar nuevamente el
+comando de versionado si los valores ya son correctos.
 
 ---
 
@@ -3494,7 +3544,7 @@ en v0.3.0 mediante el commit `ccfb4d2`.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de HU-007.
+corresponden a ese momento, no al estado actual de v0.6.0.
 
 
 - [x] Alcance funcional definido y aprobado.
@@ -3540,9 +3590,10 @@ corresponden a ese momento, no al estado actual de HU-007.
 
 ### 21.7. Estado actual del proyecto
 
-Versión local: **0.5.0**. Última versión consolidada: **0.4.0** (`7ef577e`).
-Historia aprobada, en consolidación Git: **HU-007 — Identidad visual de competiciones**.
-Próxima historia: **HU-008 — Selección del contexto deportivo**.
+Versión local: **v0.6.0**. Última consolidada: **v0.5.0** (`2752a76`).
+HU-008 aprobada funcionalmente; consolidación documental y Git pendiente.
+ETAPA 02 finalizada funcionalmente. Próxima historia: HU-009, dentro de
+ETAPA 03 — Equipos y zonas, después del cierre formal de v0.6.0.
 
 ### 21.8. Lista de cierre de HU-007
 
@@ -3558,12 +3609,28 @@ Próxima historia: **HU-008 — Selección del contexto deportivo**.
 - [x] Backend reiniciado y Dashboard v0.5.0 confirmados.
 - [ ] Comprobación conjunta de los valores de versión y build posterior al versionado (no acreditado).
 - [x] Limpieza final de datos demostrativos confirmada.
-- [ ] Revisión final Git.
+- [x] Revisión final Git (cierre de HU-007).
 - [x] CHECK integral y aprobación explícita (30/11/2026).
-- [ ] Commit y push.
+- [x] Commit y push (`2752a76`).
 
-No comenzar HU-008 hasta completar el cierre formal de HU-007.
+HU-007 quedó consolidada antes de iniciar HU-008.
 Las limitaciones fuera del alcance se registran en 15.31.
+
+### 21.9. Lista de cierre de HU-008
+
+- [x] Selección global y validación jerárquica.
+- [x] Persistencia en sesión, aislamiento e invalidación.
+- [x] Pruebas automatizadas acumuladas: 430/430.
+- [x] CHECK integral y aprobación funcional.
+- [x] Sincronización de ambos lockfiles.
+- [x] Auditoría npm de backend y frontend: cero vulnerabilidades detectadas.
+- [ ] Reemplazo de documentación y revisión de referencias.
+- [ ] Verificación final de versiones y estado Git.
+- [ ] Commit y push de v0.6.0.
+
+No iniciar formalmente HU-009 hasta completar este cierre. Registrar las
+capturas de HU-008 únicamente cuando sus archivos reales se identifiquen
+y revisen; conservar las 42 evidencias históricas hasta v0.5.0.
 
 ---
 
