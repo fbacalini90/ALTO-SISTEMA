@@ -1267,6 +1267,276 @@ async function verificarAusenciaDeIdentidadVisual(conexion) {
     }
 }
 
+/* VERIFICACION ESTRUCTURAL DE MIGRACION 006 */
+
+const TABLAS_EQUIPOS = Object.freeze([
+    'equipos',
+    'inscripciones_equipos'
+]);
+
+async function verificarTablaEquipos(conexion, tabla) {
+    const esCatalogo = tabla === 'equipos';
+
+    if (!TABLAS_EQUIPOS.includes(tabla)) {
+        throw new Error('Tabla de equipos no reconocida.');
+    }
+
+    const [tablas] = await conexion.execute(`
+        SELECT
+            ENGINE AS motor,
+            TABLE_COLLATION AS collation,
+            TABLE_TYPE AS tipo
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME = ?
+    `, [tabla]);
+
+    if (
+        tablas.length !== 1 ||
+        tablas[0].tipo !== 'BASE TABLE' ||
+        tablas[0].motor !== 'InnoDB' ||
+        tablas[0].collation !== 'utf8mb4_unicode_ci'
+    ) {
+        throw new Error(
+            `La configuración de la tabla ${tabla} es incompatible.`
+        );
+    }
+
+    const [columnas] = await conexion.query(
+        `SHOW FULL COLUMNS FROM \`${tabla}\``
+    );
+
+    const campos = new Map(
+        columnas.map((campo) => [campo.Field, campo])
+    );
+
+    const id = campos.get('id');
+    const nombre = campos.get('nombre');
+    const estado = campos.get('estado');
+    const fechaCreacion = campos.get('fecha_creacion');
+    const fechaActualizacion = campos.get('fecha_actualizacion');
+
+    function esClaveForanea(nombreCampo) {
+        const campo = campos.get(nombreCampo);
+
+        return (
+            campo?.Type === 'int' &&
+            campo?.Null === 'NO' &&
+            campo?.Default === null &&
+            campo?.Extra === ''
+        );
+    }
+
+    const estructuraCorrecta =
+        columnas.length === (esCatalogo ? 5 : 6) &&
+
+        id?.Type === 'int' &&
+        id?.Null === 'NO' &&
+        id?.Default === null &&
+        id?.Extra === 'auto_increment' &&
+
+        estado?.Type === (esCatalogo
+            ? "enum('ACTIVO','ARCHIVADO')"
+            : "enum('INSCRIPTO','RETIRADO')") &&
+        estado?.Null === 'NO' &&
+        estado?.Default === (esCatalogo ? 'ACTIVO' : 'INSCRIPTO') &&
+        estado?.Collation === 'utf8mb4_unicode_ci' &&
+        estado?.Extra === '' &&
+
+        fechaCreacion?.Type === 'timestamp' &&
+        fechaCreacion?.Null === 'NO' &&
+        /^current_timestamp(?:\(\))?$/i.test(
+            String(fechaCreacion?.Default)
+        ) &&
+        !/on update/i.test(String(fechaCreacion?.Extra)) &&
+
+        fechaActualizacion?.Type === 'timestamp' &&
+        fechaActualizacion?.Null === 'NO' &&
+        /^current_timestamp(?:\(\))?$/i.test(
+            String(fechaActualizacion?.Default)
+        ) &&
+        /on update current_timestamp(?:\(\))?/i.test(
+            String(fechaActualizacion?.Extra)
+        ) &&
+
+        (esCatalogo
+            ? nombre?.Type === 'varchar(100)' &&
+              nombre?.Null === 'NO' &&
+              nombre?.Default === null &&
+              nombre?.Collation === 'utf8mb4_unicode_ci' &&
+              nombre?.Extra === ''
+            : esClaveForanea('equipo_id') &&
+              esClaveForanea('categoria_id'));
+
+    if (!estructuraCorrecta) {
+        throw new Error(
+            `La estructura de ${tabla} no coincide con la migración 006.`
+        );
+    }
+
+    const [indices] = await conexion.query(
+        `SHOW INDEX FROM \`${tabla}\``
+    );
+
+    function coincideIndice(clave, columnasEsperadas, noUnico) {
+        const filas = indices.filter(
+            (indice) => indice.Key_name === clave
+        ).sort(
+            (a, b) => Number(a.Seq_in_index) - Number(b.Seq_in_index)
+        );
+
+        return (
+            filas.length === columnasEsperadas.length &&
+            filas.every(
+                (fila, i) =>
+                    fila.Column_name === columnasEsperadas[i] &&
+                    Number(fila.Seq_in_index) === i + 1 &&
+                    Number(fila.Non_unique) === noUnico &&
+                    fila.Sub_part === null
+            )
+        );
+    }
+
+    const indicesCorrectos =
+        coincideIndice('PRIMARY', ['id'], 0) &&
+
+        (esCatalogo
+            ? coincideIndice('uq_equipos_nombre', ['nombre'], 0) &&
+              coincideIndice('idx_equipos_estado', ['estado'], 1)
+            : coincideIndice(
+                'uq_inscripciones_equipos_equipo_categoria',
+                ['equipo_id', 'categoria_id'],
+                0
+            ) && coincideIndice(
+                'idx_inscripciones_equipos_categoria_estado',
+                ['categoria_id', 'estado'],
+                1
+            ));
+
+    if (!indicesCorrectos) {
+        throw new Error(
+            `Los índices de la tabla ${tabla} son incompatibles.`
+        );
+    }
+
+    if (!esCatalogo) {
+        const claves = [
+            [
+                'fk_inscripciones_equipos_equipo',
+                'equipo_id',
+                'equipos'
+            ],
+            [
+                'fk_inscripciones_equipos_categoria',
+                'categoria_id',
+                'categorias'
+            ]
+        ];
+
+        for (const [clave, columna, tablaPadre] of claves) {
+            const [referencias] = await conexion.execute(`
+                SELECT
+                    k.COLUMN_NAME AS columna,
+                    k.REFERENCED_TABLE_SCHEMA AS esquema_referenciado,
+                    k.TABLE_SCHEMA AS esquema_local,
+                    k.REFERENCED_TABLE_NAME AS tabla_referenciada,
+                    k.REFERENCED_COLUMN_NAME AS columna_referenciada,
+                    k.ORDINAL_POSITION AS posicion,
+                    r.DELETE_RULE AS regla_eliminacion,
+                    r.UPDATE_RULE AS regla_actualizacion
+                FROM information_schema.KEY_COLUMN_USAGE AS k
+                INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS AS r
+                    ON r.CONSTRAINT_SCHEMA = k.CONSTRAINT_SCHEMA
+                   AND r.TABLE_NAME = k.TABLE_NAME
+                   AND r.CONSTRAINT_NAME = k.CONSTRAINT_NAME
+                WHERE k.TABLE_SCHEMA = DATABASE()
+                  AND k.TABLE_NAME = ?
+                  AND k.CONSTRAINT_NAME = ?
+            `, [tabla, clave]);
+
+            const referencia = referencias[0];
+
+            if (
+                referencias.length !== 1 ||
+                referencia.columna !== columna ||
+                referencia.esquema_referenciado !== referencia.esquema_local ||
+                referencia.tabla_referenciada !== tablaPadre ||
+                referencia.columna_referenciada !== 'id' ||
+                Number(referencia.posicion) !== 1 ||
+                referencia.regla_eliminacion !== 'RESTRICT' ||
+                referencia.regla_actualizacion !== 'RESTRICT'
+            ) {
+                throw new Error(
+                    `La clave foránea ${clave} no coincide con la migración 006.`
+                );
+            }
+        }
+    }
+
+    console.log(`VERIFICADA: ${tabla}`);
+}
+
+async function verificarEquipos(conexion) {
+    for (const tabla of TABLAS_EQUIPOS) {
+        await verificarTablaEquipos(conexion, tabla);
+    }
+}
+
+
+/* PREPARACION Y VERIFICACION PREVIA DE MIGRACION 006 */
+
+async function prepararSentenciasEquipos(conexion, migracion) {
+    const sentencias = migracion.contenido
+        .replace(/^[ \t]*--.*$/gm, '')
+        .split(';')
+        .map((sentencia) => sentencia.trim())
+        .filter(Boolean);
+
+    if (sentencias.length !== TABLAS_EQUIPOS.length) {
+        throw new Error(
+            'La migración 006 debe contener exactamente dos sentencias CREATE TABLE.'
+        );
+    }
+
+    const preparadas = TABLAS_EQUIPOS.map((tabla, i) => {
+        const sentencia = sentencias[i];
+
+        const coincidencia = sentencia.match(
+            /^CREATE\s+TABLE\s+`?([a-z0-9_]+)`?\s*\(/i
+        );
+
+        if (!coincidencia || coincidencia[1] !== tabla) {
+            throw new Error(
+                `Sentencia inesperada en la migración 006. Se esperaba la creación de ${tabla}.`
+            );
+        }
+
+        return {
+            tabla,
+            sentencia
+        };
+    });
+
+    const [existentes] = await conexion.execute(`
+        SELECT
+            TABLE_NAME AS tabla
+        FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE()
+          AND TABLE_NAME IN (?, ?)
+        ORDER BY TABLE_NAME
+    `, TABLAS_EQUIPOS);
+
+    if (existentes.length > 0) {
+        throw new Error(
+            'La migración 006 figura como pendiente, pero existen objetos: ' +
+            existentes.map((fila) => fila.tabla).join(', ') +
+            '. Se requiere revisión manual antes de continuar.'
+        );
+    }
+
+    return preparadas;
+}
+
 /* REGISTRO DE VERIFICADORES */
 
 const VERIFICADORES = new Map([
@@ -1274,7 +1544,8 @@ const VERIFICADORES = new Map([
     [2, verificarTablaTorneos],
     [3, verificarTablaEdiciones],
     [4, verificarTablaCategorias],
-    [5, verificarIdentidadVisual]
+    [5, verificarIdentidadVisual],
+    [6, verificarEquipos]
 ]);
 
 /* VERIFICACION PREVENTIVA */
@@ -1308,6 +1579,13 @@ async function verificarMigracion(conexion, migracion) {
 /* PREPARACION DE UNA MIGRACION */
 
 async function prepararMigracion(conexion, migracion) {
+    if (migracion.version === 6) {
+        return prepararSentenciasEquipos(
+            conexion,
+            migracion
+        );
+    }
+
     if (migracion.version !== 5) {
         return null;
     }
@@ -1329,7 +1607,7 @@ async function ejecutarSentenciasMigracion(
     migracion,
     sentenciasPreparadas
 ) {
-    if (migracion.version !== 5) {
+    if (migracion.version !== 5 && migracion.version !== 6) {
         await conexion.query(
             migracion.contenido
         );
@@ -1337,13 +1615,16 @@ async function ejecutarSentenciasMigracion(
         return;
     }
 
+    const cantidadEsperada = migracion.version === 5
+        ? TABLAS_IDENTIDAD_VISUAL.length
+        : TABLAS_EQUIPOS.length;
+
     if (
         !Array.isArray(sentenciasPreparadas) ||
-        sentenciasPreparadas.length !==
-            TABLAS_IDENTIDAD_VISUAL.length
+        sentenciasPreparadas.length !== cantidadEsperada
     ) {
         throw new Error(
-            'No se prepararon correctamente las sentencias de la migración 005.'
+            `No se prepararon correctamente las sentencias de ${migracion.archivo}.`
         );
     }
 
@@ -1374,7 +1655,7 @@ async function ejecutarSentenciasMigracion(
             throw new Error(
                 `Falló la creación de ${elemento.tabla}. ` +
                 `Tablas creadas previamente: ${detalle}. ` +
-                'La migración 005 permanece incompleta. ' +
+                `La migración ${migracion.archivo} permanece incompleta. ` +
                 'No se ejecutará ninguna eliminación automática. ' +
                 `Detalle: ${error.message}`,
                 { cause: error }

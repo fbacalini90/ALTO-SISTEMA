@@ -1,4 +1,3 @@
-
 import {
     Layers,
     CircleAlert,
@@ -14,7 +13,7 @@ import './RequiereContextoDeportivo.css';
 
 /* ==================================================
    ALTO-SISTEMA
-   HU-008 — CONTEXTO DEPORTIVO GLOBAL
+   HU-008 / HU-009 — CONTEXTO DEPORTIVO GLOBAL
    PROTECCION DE MODULOS DEPORTIVOS
    ================================================== */
 
@@ -22,6 +21,8 @@ import './RequiereContextoDeportivo.css';
 export default function RequiereContextoDeportivo({
 
     titulo,
+
+    integrado = false,
 
     children
 
@@ -108,8 +109,11 @@ export default function RequiereContextoDeportivo({
     let encabezado =
         'CONTEXTO DEPORTIVO INCOMPLETO';
 
-    let descripcion =
-        'Seleccioná un torneo, una edición y una categoría para acceder a este módulo.';
+    let descripcion = integrado
+
+        ? 'Seleccioná un torneo, una edición y una categoría para acceder a esta sección.'
+
+        : 'Seleccioná un torneo, una edición y una categoría para acceder a este módulo.';
 
     let Icono = Layers;
 
@@ -148,25 +152,53 @@ export default function RequiereContextoDeportivo({
 
             {!disponible && (
 
-                <div className="as-page contexto-requerido">
+                <div
 
-                    <header className="as-page-header">
+                    className={
 
-                        <div>
+                        integrado
 
-                            <h1>{titulo.toUpperCase()}</h1>
+                            ? 'contexto-requerido'
 
-                            <p>
-                                Gestión del contexto deportivo.
-                            </p>
+                            : 'as-page contexto-requerido'
 
-                        </div>
+                    }
 
-                    </header>
+                >
+
+                    {/* CABECERA INDEPENDIENTE */}
+
+                    {!integrado && (
+
+                        <header className="as-page-header">
+
+                            <div>
+
+                                <h1>
+                                    {titulo.toUpperCase()}
+                                </h1>
+
+                                <p>
+                                    Gestión del contexto deportivo.
+                                </p>
+
+                            </div>
+
+                        </header>
+
+                    )}
+
+
+                    {/* PANEL INFORMATIVO */}
 
                     <section
+
                         className="as-panel contexto-requerido-panel"
-                        aria-busy={Boolean(ocupado) || cargando}
+
+                        aria-busy={
+                            Boolean(ocupado) || cargando
+                        }
+
                     >
 
                         <div className="contexto-requerido-icono">
@@ -182,8 +214,11 @@ export default function RequiereContextoDeportivo({
                         </h2>
 
                         <p
+
                             className="as-text-description"
+
                             role={error ? 'alert' : 'status'}
+
                         >
 
                             {descripcion}
@@ -196,8 +231,11 @@ export default function RequiereContextoDeportivo({
                         {(cargando || ocupado) && (
 
                             <span
+
                                 className="as-spinner"
+
                                 aria-hidden="true"
+
                             />
 
                         )}
@@ -208,13 +246,17 @@ export default function RequiereContextoDeportivo({
                         {!ocupado && !cargando && !vigente && (
 
                             <button
+
                                 type="button"
+
                                 className="as-button as-button-secondary contexto-requerido-boton"
+
                                 onClick={() => {
 
                                     void revalidar();
 
                                 }}
+
                             >
 
                                 <RefreshCw aria-hidden="true" />
@@ -231,9 +273,13 @@ export default function RequiereContextoDeportivo({
                         {!ocupado && !cargando && vigente && !completo && (
 
                             <button
+
                                 type="button"
+
                                 className="as-button as-button-primary contexto-requerido-boton"
+
                                 onClick={abrirSelector}
+
                             >
 
                                 <Layers aria-hidden="true" />
@@ -256,8 +302,11 @@ export default function RequiereContextoDeportivo({
             {completo && (
 
                 <div
+
                     key={claveContexto}
+
                     hidden={!disponible}
+
                 >
 
                     {children}

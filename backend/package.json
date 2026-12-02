@@ -1,6 +1,6 @@
 {
   "name": "backend",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Backend de ALTO-SISTEMA - Sistema integral de gestion deportiva",
   "private": true,
   "main": "src/server.js",
@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "test": "node --test",
     "migrate": "node src/migrate.js",
-    "create-admin": "node src/create-admin.js"
+    "create-admin": "node src/create-admin.js",
+    "test:integration:equipos": "node -e \"if (process.env.ALTO_EQUIPOS_INTEGRATION_TEST !== '1' || process.env.DB_NAME !== 'altosistemahu004test') { console.error('Entorno de integracion no habilitado o base de datos incorrecta.'); process.exit(1); }\" && node --test tests/equipo.integration.test.js"
   },
   "keywords": [],
   "author": "",

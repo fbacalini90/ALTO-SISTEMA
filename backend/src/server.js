@@ -21,6 +21,8 @@ const edicionRoutes = require('./routes/edicion.routes');
 const categoriaRoutes = require('./routes/categoria.routes');
 const identidadVisualRoutes = require('./routes/identidadVisual.routes');
 const contextoRoutes = require('./routes/contexto.routes');
+const equipoRoutes = require('./routes/equipo.routes');
+const inscripcionRoutes = require('./routes/inscripcion.routes');
 
 const app = express();
 
@@ -141,6 +143,13 @@ app.use(
     identidadVisualRoutes
 );
 
+/* MODULO DE INSCRIPCIONES DEPORTIVAS */
+
+app.use(
+    '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/inscripciones',
+    inscripcionRoutes
+);
+
 /* MODULO DE CATEGORIAS */
 
 app.use(
@@ -161,6 +170,9 @@ app.use(
 
 app.use('/api/torneos', torneoRoutes);
 
+/* MODULO DE EQUIPOS */
+
+app.use('/api/equipos', equipoRoutes);
 
 /* RUTA PRIVADA DE PRUEBA */
 
@@ -223,6 +235,8 @@ async function startServer() {
                 console.log('Modulo de categorias: HABILITADO');
                 console.log('Modulo de identidad visual: HABILITADO');
                 console.log('Modulo de contexto deportivo: HABILITADO');
+                console.log('Modulo de equipos: HABILITADO');
+                console.log('Modulo de inscripciones deportivas: HABILITADO');
                 console.log('================================');
             }
         );

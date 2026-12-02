@@ -25,7 +25,7 @@ const modulos = [
         titulo: 'Equipos',
         descripcion: 'Administración de equipos e inscripciones.',
         accesoRapido: true,
-        descripcionRapida: 'Inscripciones y participantes.'
+        descripcionRapida: 'Catálogo global e inscripciones.'
     },
     {
         id: 'listas',
@@ -101,10 +101,16 @@ const modulos = [
     }
 ];
 
-/* MODULOS QUE REQUIEREN CONTEXTO DEPORTIVO */
+
+/* ==================================================
+   MODULOS QUE REQUIEREN CONTEXTO DEPORTIVO
+
+   EQUIPOS posee su propia protección interna:
+   - CATALOGO GLOBAL: independiente del contexto.
+   - INSCRIPCIONES: requiere contexto completo.
+   ================================================== */
 
 const modulosDeportivos = new Set([
-    'equipos',
     'listas',
     'partidos',
     'posiciones',
@@ -114,6 +120,7 @@ const modulosDeportivos = new Set([
     'disciplina',
     'publicaciones'
 ]);
+
 
 /* CATÁLOGO GENERAL */
 
@@ -127,6 +134,7 @@ export const MODULOS = Object.freeze(
     )
 );
 
+
 /* MÓDULOS SECUNDARIOS */
 
 export const MODULOS_SECUNDARIOS = Object.freeze(
@@ -134,6 +142,7 @@ export const MODULOS_SECUNDARIOS = Object.freeze(
         (modulo) => modulo.id !== 'inicio'
     )
 );
+
 
 /* ACCESOS RÁPIDOS */
 

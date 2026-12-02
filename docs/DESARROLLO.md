@@ -1,11 +1,11 @@
 # ALTO-SISTEMA — Normas de desarrollo
 
-Versión de referencia: 0.6.0
+Versión de referencia: 0.7.0
 
-Estado: HU-004 a HU-007 aprobadas y consolidadas.
-HU-008 — Selección del contexto deportivo aprobada funcionalmente;
-ETAPA 02 finalizada funcionalmente. Consolidación documental y Git pendiente.
-Versión consolidada anterior: 0.5.0 (commit `2752a76`).
+Estado: HU-004 a HU-008 aprobadas; código consolidado.
+HU-009 — Equipos e inscripciones deportivas: CHECK integral aprobado el 02/12/2026.
+ETAPA 02 finalizada. ETAPA 03 en curso; consolidación documental y Git de HU-009 pendiente.
+Versión de código consolidada anterior: 0.6.0 (commit `a3e4908`).
 
 ---
 
@@ -1695,9 +1695,9 @@ Las relaciones deberán verificarse
 antes de consultar o modificar
 información deportiva.
 
-Los resultados, equipos, estadísticas
-y demás registros deberán mantenerse
-dentro de su contexto correspondiente.
+Las inscripciones, resultados, estadísticas y demás registros deportivos
+deberán mantenerse dentro de su contexto correspondiente. El catálogo
+de equipos es global e independiente del contexto.
 
 No se utilizarán nombres de torneos
 o categorías como condiciones fijas
@@ -1721,16 +1721,22 @@ la conservación del historial deportivo.
 | Torneo | HU-004 | 0.2.0 | Consolidado |
 | Edición | HU-005 | 0.3.0 | Consolidado |
 | Categoría | HU-006 | 0.4.0 | Implementado y verificado |
+| Equipo global | HU-009 | 0.7.0 | Implementado y aprobado |
+| Inscripción por categoría | HU-009 | 0.7.0 | Implementada y aprobada |
 
 ```mermaid
 flowchart TD
     T[Torneo]
     E[Edición]
     C[Categoría]
+    Q[Equipo global]
+    I[Inscripción]
     F[Entidades deportivas futuras]
 
     T --> E
     E --> C
+    C --> I
+    Q --> I
     C -.-> F
 ```
 
@@ -1738,8 +1744,9 @@ Los tres niveles principales se encuentran
 implementados y vinculados mediante
 restricciones de integridad.
 
-Las entidades dependientes de categorías
-se incorporarán en las etapas posteriores.
+HU-009 incorpora las inscripciones de equipos como primera entidad
+dependiente de categorías. Las zonas y restantes entidades corresponden
+a etapas posteriores.
 
 ### 12.2. Independencia administrativa
 
@@ -2773,7 +2780,7 @@ se realizará antes del commit.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.6.0.
+corresponden a ese momento, no al estado actual de v0.7.0.
 
 
 - Instalación limpia de las cuatro migraciones.
@@ -2803,13 +2810,14 @@ hasta obtener sus resultados correspondientes.
 | 0.4.0 | 213 | 4 | 217 |
 | 0.5.0 | 311 | 5 | 316 |
 | 0.6.0 | 424 | 6 | 430 |
+| 0.7.0 | 743 | 7 | 750 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0"]
-    y-axis "Pruebas aprobadas" 0 --> 450
-    bar [45, 105, 217, 316, 430]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0"]
+    y-axis "Pruebas aprobadas" 0 --> 800
+    bar [45, 105, 217, 316, 430, 750]
 ```
 
 La cantidad de pruebas constituye
@@ -2888,20 +2896,89 @@ independiente. No se introducen nuevas migraciones ni dependencias directas.
 | Migraciones estructurales | 5 existentes; ninguna nueva |
 | Dependencias directas nuevas | Ninguna |
 | CHECK integral HU-008 | Aprobado |
-| Consolidación documental y Git | Pendiente |
+| Consolidación de código HU-008 | `a3e4908`; documentación complementaria incorporada al cierre de HU-009 |
 
 Las seis integraciones se aprobaron por separado; sus controles internos
 no se suman al total. Las auditorías reflejan el momento de ejecución.
 La concurrencia se verificó en una instancia del backend; no acredita
 concurrencia distribuida ni capacidad de carga.
 
-Durante la emulación se detectó desbordamiento horizontal en EDICIONES
-(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
-administrador, la compactación del selector y la corrección transversal
-se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
-HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
-comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
-desplazamiento horizontal de la página. No equivale a una prueba física.
+Durante HU-008 se observó un recorte lateral en el emulador (809 × 1777 px).
+La incidencia se difirió a HU-009. En HU-009 se midieron 0 px de
+desbordamiento documental y una escala visual superior a 1; el recorte
+se atribuyó a la ampliación táctil del navegador. El administrador
+confirmó la visualización correcta en ancho reducido, sin modificar los
+estilos compartidos para compensar el zoom. No se acredita una matriz
+exhaustiva de resoluciones, gestos táctiles ni una prueba en un teléfono
+físico. La compactación adicional del selector no se implementó.
+
+---
+
+### 15.33. HU-009 — metodología, pruebas y resultados
+
+Incremento de la ETAPA 03: catálogo global e inscripciones por categoría.
+Se desarrolló en once bloques: migración, infraestructura, backend catálogo,
+backend inscripciones, pruebas unitarias, integraciones, servicios y
+componentes frontend, pantalla EQUIPOS, responsive, CHECK integral y cierre.
+
+La migración 006 incorpora dos tablas, sin modificar las cinco anteriores.
+La integración detectó un fallo de búsqueda por nombre sin tilde; el HOTFIX 01
+aplicó LIKE parametrizado con intercalación explícita. El HOTFIX 02 eliminó
+la exportación innecesaria de una constante de `EquipoFormulario.jsx`, que
+activaba la regla `react-refresh/only-export-components` de ESLint.
+Las repruebas se aprobaron sin reducir criterios de aceptación.
+
+Se incorporaron `equipo.service.test.js`, `inscripcion.service.test.js` y
+`equipo.integration.test.js`. La integración de equipos contiene 30 controles
+internos, con base aislada, sesión autenticada, persistencia real, concurrencia,
+rollback y limpieza controlada. No se cuentan como 30 pruebas independientes.
+
+| Control | Resultado |
+|---|---|
+| Regresión estándar | 750 detectadas, 743 aprobadas, 7 omitidas intencionalmente, 0 fallidas |
+| Duración de regresión | 1367,3928 ms |
+| Integraciones aisladas | 7/7; 0 fallidas y 0 omitidas |
+| Duración de integraciones secuenciales | 14265,8106 ms |
+| Total acumulado | **750/750** |
+| Nuevas pruebas respecto de v0.6.0 | 320 (319 unitarias y 1 integración) |
+| CHECK funcional | 13/13 aprobados por el administrador |
+| ESLint | 0 errores y 0 advertencias |
+| Build Vite previo al versionado | Exitoso, 3,19 s |
+| Auditoría npm backend y frontend | 0 vulnerabilidades detectadas en cada uno |
+| Migración sobre principal y pruebas | 006 aplicada; 6 migraciones acumuladas |
+| Idempotencia aislada | 6 registradas, 0 pendientes |
+| Instalación limpia | 6/6 en `altosistemahu009clean` |
+| Limpieza de datos demostrativos | Confirmada; 16 registros deportivos eliminados |
+| Evidencias visuales | 14 nuevas (51 a 64), 64 acumuladas |
+| Versionado local | Ambos paquetes y lockfiles actualizados a 0.7.0, según confirmación del administrador |
+| Consolidación documental y Git | Pendiente de revisión final y publicación |
+
+Las pruebas de integración se contabilizan una sola vez; sus controles
+internos y las repeticiones no aumentan el total. Las auditorías se
+refieren al momento de ejecución. Los tiempos corresponden al entorno
+local, no a una prueba de carga. El build y el arranque de integración
+registrados preceden al versionado final; no se acredita aún un build
+ni un arranque posterior al cambio de versión.
+
+| CHECK | Funcionalidad |
+|---:|---|
+| 01 | Catálogo global |
+| 02 | Creación, edición y duplicados |
+| 03 | Búsqueda, filtros e indicadores |
+| 04 | Archivo y reactivación |
+| 05 | Eliminación sin dependencias |
+| 06 | Inscripción individual |
+| 07 | Inscripción múltiple |
+| 08 | Creación rápida |
+| 09 | Retiro y reincorporación |
+| 10 | Restricción de eliminación |
+| 11 | Independencia entre categorías |
+| 12 | Consulta histórica |
+| 13 | Adaptación de EQUIPOS en ancho reducido |
+
+El administrador aprobó el CHECK integral. Algunas comprobaciones se
+confirmaron sin evidencia visual individual; las integraciones complementan
+la validación de restricciones, estados y transacciones.
 
 ---
 
@@ -3000,7 +3077,8 @@ aprobados sin completar su validación.
 | HU-005 | 0.3.0 | `ccfb4d2` |
 | HU-006 | 0.4.0 | `7ef577e` |
 | HU-007 | 0.5.0 | `2752a76` |
-| HU-008 | 0.6.0 | Pendiente de commit y push |
+| HU-008 | 0.6.0 | `a3e4908` |
+| HU-009 | 0.7.0 | Pendiente de commit y push |
 
 ---
 
@@ -3042,7 +3120,7 @@ La actualización de la versión npm
 podrá realizarse mediante:
 
 ```bash
-npm version 0.6.0 --no-git-tag-version
+npm version 0.7.0 --no-git-tag-version
 ```
 
 Podrá utilizarse `--ignore-scripts`
@@ -3119,7 +3197,7 @@ mediante Git.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.6.0.
+corresponden a ese momento, no al estado actual de v0.7.0.
 
 
 Se realizaron las siguientes actualizaciones:
@@ -3157,13 +3235,24 @@ posterior al versionado no se han documentado.
 
 ---
 
-### 17.10. Coherencia de v0.6.0
+### 17.10. Coherencia de v0.6.0 (registro histórico)
 
 Los dos `package-lock.json` se sincronizaron durante el cierre de HU-008.
-La versión local es 0.6.0. Antes del commit, comprobar las versiones de
+La versión local de aquel incremento era 0.6.0. El control de cierre contemplaba las versiones de
 los dos `package.json`, los dos lockfiles (incluidas sus entradas raíz)
 y las dos configuraciones de aplicación. No ejecutar nuevamente el
 comando de versionado si los valores ya son correctos.
+
+---
+
+### 17.11. Coherencia de v0.7.0
+
+Los comandos `npm version 0.7.0 --no-git-tag-version` fueron ejecutados
+para ambos paquetes. Antes del commit se comprobarán los dos manifiestos,
+las versiones de los lockfiles (incluidas sus entradas raíz) y las referencias
+vigentes de configuración. No reemplazar globalmente referencias históricas.
+La revisión final, el arranque y la publicación no deben darse por hechos
+hasta contar con su confirmación.
 
 ---
 
@@ -3303,6 +3392,9 @@ obligatoria para todas las historias.
 | 0.2.0 | 11 | 17 |
 | 0.3.0 | 12 | 29 |
 | 0.4.0 | 5 | 34 |
+| 0.5.0 | 8 | 42 |
+| 0.6.0 | 8 | 50 |
+| 0.7.0 | 14 | 64 |
 
 Las capturas históricas deberán conservarse
 en el repositorio.
@@ -3331,6 +3423,36 @@ cada operación individual de HU-006.
 Las pruebas automatizadas y las
 verificaciones funcionales complementan
 las evidencias visuales.
+
+---
+
+### 18.10. Evidencias de HU-009
+
+El CHECK manual y las capturas se concentran exclusivamente en las funciones
+nuevas o modificadas del incremento. No repetir controles visuales ni capturas
+de módulos anteriores que no cambiaron. Las pruebas automatizadas de regresión
+se mantienen para proteger funcionalidades previamente aprobadas.
+
+| Archivo | Evidencia |
+|---|---|
+| `51-catalogo-global-v070.png` | Catálogo global vacío |
+| `52-equipos-registrados-v070.png` | Cinco equipos registrados |
+| `53-validacion-equipo-duplicado-v070.png` | Rechazo de nombre duplicado |
+| `54-busqueda-equipos-v070.png` | Búsqueda sin tilde |
+| `55-equipos-archivados-v070.png` | Archivo y filtro |
+| `56-reactivacion-equipos-v070.png` | Reactivación y edición |
+| `57-eliminacion-equipo-v070.png` | Eliminación sin inscripciones |
+| `58-inscripcion-equipos-v070.png` | Inscripción múltiple en LIBRE HU009 |
+| `59-creacion-rapida-equipo-v070.png` | Formulario de creación rápida |
+| `60-retiro-equipo-v070.png` | Retiro de PUNTA Y HACHA |
+| `61-restriccion-eliminacion-v070.png` | Restricción de eliminación del catálogo |
+| `62-inscripcion-categoria-v070.png` | Inscripciones en SENIOR HU009 |
+| `63-inscripciones-historicas-v070.png` | Consulta histórica de SENIOR HU009 |
+| `64-equipos-responsive-v070.png` | Adaptación de EQUIPOS en ancho reducido |
+
+La inscripción individual fue aprobada sin captura documental propia.
+La captura 59 documenta el formulario, no la selección automática posterior.
+La captura 64 corresponde a una ventana estrecha del navegador sin emulación táctil.
 
 ---
 
@@ -3544,7 +3666,7 @@ en v0.3.0 mediante el commit `ccfb4d2`.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.6.0.
+corresponden a ese momento, no al estado actual de v0.7.0.
 
 
 - [x] Alcance funcional definido y aprobado.
@@ -3590,10 +3712,10 @@ corresponden a ese momento, no al estado actual de v0.6.0.
 
 ### 21.7. Estado actual del proyecto
 
-Versión local: **v0.6.0**. Última consolidada: **v0.5.0** (`2752a76`).
-HU-008 aprobada funcionalmente; consolidación documental y Git pendiente.
-ETAPA 02 finalizada funcionalmente. Próxima historia: HU-009, dentro de
-ETAPA 03 — Equipos y zonas, después del cierre formal de v0.6.0.
+Versión local de paquetes: **v0.7.0**. Código consolidado anterior: **v0.6.0** (`a3e4908`).
+HU-009 aprobada funcional y técnicamente; documentación, revisión final de versiones y Git pendientes.
+ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas en curso.
+Próxima historia: HU-010 — Gestión de zonas (v0.8.0), después del cierre formal de HU-009.
 
 ### 21.8. Lista de cierre de HU-007
 
@@ -3624,13 +3746,28 @@ Las limitaciones fuera del alcance se registran en 15.31.
 - [x] CHECK integral y aprobación funcional.
 - [x] Sincronización de ambos lockfiles.
 - [x] Auditoría npm de backend y frontend: cero vulnerabilidades detectadas.
-- [ ] Reemplazo de documentación y revisión de referencias.
-- [ ] Verificación final de versiones y estado Git.
-- [ ] Commit y push de v0.6.0.
+- [x] Commit y push de código v0.6.0 (`a3e4908`).
+- [x] Identificación de las ocho capturas 43 a 50.
+- [ ] Consolidación de la documentación complementaria en el commit de HU-009.
 
-No iniciar formalmente HU-009 hasta completar este cierre. Registrar las
-capturas de HU-008 únicamente cuando sus archivos reales se identifiquen
-y revisen; conservar las 42 evidencias históricas hasta v0.5.0.
+HU-009 comenzó tras la consolidación del código de HU-008. Se conservan
+las 50 evidencias acumuladas hasta v0.6.0.
+
+
+### 21.10. Lista de cierre de HU-009
+
+- [x] Migración 006, backend y frontend de equipos e inscripciones.
+- [x] 743 pruebas estándar y siete integraciones aprobadas.
+- [x] ESLint, build y auditorías npm previos al versionado.
+- [x] CHECK funcional 13/13 y diagnóstico de escala del emulador.
+- [x] Instalación limpia, idempotencia y limpieza de datos temporales.
+- [x] Actualización de paquetes y lockfiles a 0.7.0.
+- [x] Identificación de 14 evidencias nuevas (64 acumuladas).
+- [ ] Incorporación de README y documentación técnica actualizados al repositorio.
+- [ ] Verificación final de versiones, archivos y Git.
+- [ ] Commit y push de v0.7.0.
+
+HU-010 — Gestión de zonas comenzará después de este cierre.
 
 ---
 

@@ -1,11 +1,11 @@
 # ALTO-SISTEMA — Arquitectura
 
-Versión de referencia: 0.6.0
+Versión de referencia: 0.7.0
 
-Estado: HU-004 a HU-007 aprobadas y consolidadas.
-HU-008 — Selección del contexto deportivo aprobada funcionalmente;
-ETAPA 02 finalizada funcionalmente. Consolidación documental y Git pendiente.
-Versión consolidada anterior: 0.5.0 (commit `2752a76`).
+Estado: HU-004 a HU-008 aprobadas; código consolidado.
+HU-009 — Equipos e inscripciones deportivas: CHECK integral aprobado el 02/12/2026.
+ETAPA 02 finalizada. ETAPA 03 en curso; consolidación documental y Git de HU-009 pendiente.
+Versión de código consolidada anterior: 0.6.0 (commit `a3e4908`).
 
 ---
 
@@ -121,14 +121,26 @@ frontend/src/
 │   ├── Categorias.jsx
 │   ├── Categorias.css
 │   ├── IdentidadVisual.jsx
-│   └── IdentidadVisual.css
+│   ├── IdentidadVisual.css
+│   ├── Equipos.jsx
+│   └── Equipos.css
 ├── components/
 │   ├── SelectorColor.jsx / SelectorColor.css
 │   ├── GestorLogo.jsx / GestorLogo.css
-│   └── VistaPreviaIdentidad.jsx / VistaPreviaIdentidad.css
+│   ├── VistaPreviaIdentidad.jsx / VistaPreviaIdentidad.css
+│   ├── EquiposIndicadores.jsx
+│   ├── EquiposListado.jsx
+│   ├── EquipoFormulario.jsx
+│   ├── EquipoConfirmacion.jsx
+│   ├── InscripcionSelector.jsx
+│   ├── CatalogoEquipos.jsx
+│   └── InscripcionesEquipos.jsx
 ├── services/
 │   ├── api.js
-│   └── identidadVisual.service.js
+│   ├── identidadVisual.service.js
+│   ├── contexto.service.js
+│   ├── equipo.service.js
+│   └── inscripcion.service.js
 ├── styles/
 │   ├── tokens.css
 │   ├── typography.css
@@ -340,6 +352,29 @@ inmediato. El proveedor recupera la selección persistida al recargar.
 La interfaz sincroniza los cambios e invalidaciones, sin reemplazar
 las validaciones del backend. La navegación institucional conserva
 sus identificadores de ruta y su independencia respecto del selector.
+
+---
+
+### 3.10. Pantalla EQUIPOS (HU-009)
+
+`Equipos.jsx` y `Equipos.css` organizan las pestañas CATÁLOGO GLOBAL e
+INSCRIPCIONES. `CatalogoEquipos` funciona sin contexto; `InscripcionesEquipos`
+utiliza `RequiereContextoDeportivo` en modalidad integrada y el proveedor
+contextual. La protección de cambios pendientes evita cambiar de contexto
+mientras existe una selección o una operación en curso. El catálogo permanece
+administrable incluso si se seleccionó un contexto histórico.
+
+Los componentes `EquiposIndicadores`, `EquiposListado`, `EquipoFormulario`,
+`EquipoConfirmacion` e `InscripcionSelector` separan presentación, formularios,
+confirmaciones y selección múltiple. Los servicios `equipo.service.js` e
+`inscripcion.service.js` reutilizan `api.js`. Las consultas cancelables y la
+búsqueda diferida evitan aplicar respuestas desactualizadas. Los estados de
+carga, error, vacío y solo lectura se representan explícitamente.
+
+La creación rápida guarda el equipo en el catálogo y lo añade a la selección;
+la inscripción requiere confirmación independiente. Cancelar la selección
+no elimina el equipo creado. El cambio de pestaña se protege cuando existen
+operaciones pendientes.
 
 ---
 
@@ -2414,6 +2449,56 @@ sustituyen las del servidor. El logo se guarda por separado de los colores.
 
 ---
 
+### 8.20. Módulo EQUIPOS e inscripciones (HU-009)
+
+El catálogo y las inscripciones constituyen recursos separados. Los módulos
+backend utilizan `equipo.routes.js`, `equipo.controller.js`, `equipo.service.js`,
+`equipo.repository.js` y sus equivalentes `inscripcion.*.js`.
+
+| Método | Ruta del catálogo (`/api/equipos`) | Operación |
+|---|---|---|
+| GET | `/` | Listar y obtener indicadores globales |
+| GET | `/:equipoId` | Consultar |
+| POST | `/` | Crear con `nombre` |
+| PUT | `/:equipoId` | Editar `nombre` |
+| PATCH | `/:equipoId/estado` | ACTIVO / ARCHIVADO |
+| DELETE | `/:equipoId` | Eliminar sin inscripciones |
+
+Ruta base de inscripciones: `/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/inscripciones`.
+
+| Método | Ruta relativa | Operación |
+|---|---|---|
+| GET | `/` | Listar e informar contexto e indicadores |
+| GET | `/disponibles` | Listar equipos activos sin inscripción en la categoría |
+| GET | `/:inscripcionId` | Consultar inscripción |
+| POST | `/` | Crear una o varias (`equipo_ids`) |
+| PATCH | `/:inscripcionId/estado` | INSCRIPTO / RETIRADO |
+| DELETE | `/:inscripcionId` | Eliminar inscripción sin dependencias en contexto habilitado |
+
+El servicio valida identificadores, jerarquía y estados; no depende del
+selector del frontend como barrera de seguridad. Las rutas son privadas,
+con control de origen en escrituras. El estado de escritura se determina
+por torneo ACTIVO, edición PLANIFICADA o EN_CURSO y categoría ACTIVA.
+La inscripción nueva y la reincorporación requieren equipo ACTIVO.
+
+El catálogo devuelve `equipos`, `total` e `indicadores` (`total`, `activos`,
+`archivados`). El listado de inscripciones devuelve el contexto, `contexto_habilitado`,
+`inscripciones`, `total` e indicadores (`total`, `inscriptos`, `retirados`).
+Los indicadores no dependen de los filtros `busqueda` y `estado`.
+
+La inscripción múltiple rechaza identificadores repetidos y se realiza en
+una transacción atómica. El orden de bloqueo es torneo → edición → categoría →
+equipos en orden de ID → inscripciones. El catálogo bloquea la fila de equipo
+para las escrituras correspondientes. Las claves foráneas restrictivas y los
+índices únicos constituyen una segunda barrera contra inconsistencias.
+Las búsquedas utilizan LIKE parametrizado, intercalación explícita y escape
+literal de `!`, `%` y `_`. Durante la integración se sustituyó LOCATE por LIKE
+para corregir un fallo de coincidencia sin tilde.
+
+No se crean relaciones con zonas, partidos ni estadísticas en HU-009.
+
+---
+
 ## 9. SEGURIDAD
 
 ### 9.1. Controles implementados
@@ -2525,7 +2610,8 @@ database/migrations/
 ├── 002_torneos.sql
 ├── 003_ediciones.sql
 ├── 004_categorias.sql
-└── 005_identidad_visual.sql
+├── 005_identidad_visual.sql
+└── 006_equipos.sql
 ```
 
 | Versión | Responsabilidad |
@@ -2535,6 +2621,7 @@ database/migrations/
 | 003 | Gestión de ediciones y relación con torneos |
 | 004 | Gestión de categorías y relación con ediciones |
 | 005 | Identidad visual opcional por nivel |
+| 006 | Catálogo global e inscripciones por categoría |
 
 El migrador contempla:
 
@@ -2593,6 +2680,9 @@ implementadas incluyen:
 - Coherencia cronológica de fechas de ediciones.
 - Relación restrictiva torneo-edición.
 - Relación restrictiva edición-categoría.
+- Unicidad global del nombre de equipo.
+- Unicidad equipo-categoría en inscripciones.
+- Relaciones restrictivas equipo-inscripción y categoría-inscripción.
 
 ### 10.4. Conservación histórica
 
@@ -2648,7 +2738,7 @@ las pruebas aisladas de instalación.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.6.0.
+corresponden a ese momento, no al estado actual de v0.7.0.
 
 
 La migración 004 fue aplicada
@@ -2726,6 +2816,25 @@ estructural de todas las tablas ya registradas.
 
 ---
 
+### 10.9. Migración 006 y persistencia de equipos
+
+`006_equipos.sql` crea dos tablas InnoDB, `utf8mb4_unicode_ci`:
+
+| Tabla | Campos principales |
+|---|---|
+| `equipos` | id INT PK, nombre VARCHAR(100), estado ENUM(ACTIVO, ARCHIVADO), fechas de creación y actualización |
+| `inscripciones_equipos` | id INT PK, equipo_id INT FK, categoria_id INT FK, estado ENUM(INSCRIPTO, RETIRADO), fechas de creación y actualización |
+
+Restricciones: `uq_equipos_nombre`, `uq_inscripciones_equipos_equipo_categoria`;
+índices `idx_equipos_estado`, `idx_inscripciones_equipos_categoria_estado`;
+FK `fk_inscripciones_equipos_equipo` y `fk_inscripciones_equipos_categoria`,
+ambas `ON DELETE RESTRICT` y `ON UPDATE RESTRICT`. Se verifica la estructura
+antes de registrar la migración. Los nombres se normalizan a NFC, espacios
+simples y mayúsculas; la unicidad utiliza la intercalación de la tabla.
+Se conservan las cinco migraciones precedentes sin modificaciones.
+
+---
+
 ## 11. ARQUITECTURA MULTITORNEO
 
 ### 11.1. Jerarquía objetivo
@@ -2758,6 +2867,8 @@ se encuentren implementadas actualmente.
 | Categoría | Implementada y verificada en HU-006 |
 | Identidad visual | Consolidada en v0.5.0 |
 | Selección global del contexto deportivo | Aprobada en v0.6.0 |
+| Catálogo global de equipos | Implementado y aprobado en v0.7.0 |
+| Inscripciones por categoría | Implementadas y aprobadas en v0.7.0 |
 | Restantes entidades deportivas | Pendiente |
 
 Modelo relacional implementado:
@@ -2766,6 +2877,8 @@ Modelo relacional implementado:
 erDiagram
     TORNEOS ||--o{ EDICIONES : contiene
     EDICIONES ||--o{ CATEGORIAS : contiene
+    CATEGORIAS ||--o{ INSCRIPCIONES_EQUIPOS : contiene
+    EQUIPOS ||--o{ INSCRIPCIONES_EQUIPOS : participa
 ```
 
 Cada torneo puede contener
@@ -2829,7 +2942,7 @@ La ETAPA 02 contempla:
 | HU-005 | Gestión de ediciones | Consolidada en v0.3.0 |
 | HU-006 | Gestión de categorías | Consolidada en v0.4.0 |
 | HU-007 | Identidad visual de competiciones | Consolidada en v0.5.0 |
-| HU-008 | Selección del contexto deportivo | Aprobada en v0.6.0; consolidación Git pendiente |
+| HU-008 | Selección del contexto deportivo | Aprobada y código consolidado en v0.6.0 (`a3e4908`) |
 
 Las etapas posteriores deberán
 utilizar el contexto deportivo
@@ -3212,7 +3325,7 @@ en la versión 0.3.0.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.6.0.
+corresponden a ese momento, no al estado actual de v0.7.0.
 
 
 #### 14.8.1. Pruebas automatizadas
@@ -3528,20 +3641,52 @@ y la auditoría formal de accesibilidad no se han acreditado.
 | Migraciones estructurales | 5 existentes; ninguna nueva |
 | Dependencias directas nuevas | Ninguna |
 | CHECK integral HU-008 | Aprobado |
-| Consolidación documental y Git | Pendiente |
+| Consolidación de código HU-008 | `a3e4908`; documentación complementaria incorporada al cierre de HU-009 |
 
 Las seis integraciones se aprobaron por separado; sus controles internos
 no se suman al total. Las auditorías reflejan el momento de ejecución.
 La concurrencia se verificó en una instancia del backend; no acredita
 concurrencia distribuida ni capacidad de carga.
 
-Durante la emulación se detectó desbordamiento horizontal en EDICIONES
-(a 809 × 1777 px), con recorte de cabecera y contenido. Por decisión del
-administrador, la compactación del selector y la corrección transversal
-se difieren a HU-009, sin reabrir la aprobación funcional de HU-008.
-HU-009 deberá revisar cabecera, selector global y pantallas institucionales,
-comprobando anchos de 360, 390, 768 y 809 px sin recortes de controles ni
-desplazamiento horizontal de la página. No equivale a una prueba física.
+Durante HU-008 se observó un recorte lateral en el emulador (809 × 1777 px).
+La incidencia se difirió a HU-009. En HU-009 se midieron 0 px de
+desbordamiento documental y una escala visual superior a 1; el recorte
+se atribuyó a la ampliación táctil del navegador. El administrador
+confirmó la visualización correcta en ancho reducido, sin modificar los
+estilos compartidos para compensar el zoom. No se acredita una matriz
+exhaustiva de resoluciones, gestos táctiles ni una prueba en un teléfono
+físico. La compactación adicional del selector no se implementó.
+
+---
+
+### 14.11. Resultados de HU-009 — v0.7.0
+
+| Control | Resultado |
+|---|---|
+| Regresión estándar | 750 detectadas, 743 aprobadas, 7 omitidas intencionalmente, 0 fallidas |
+| Duración de regresión | 1367,3928 ms |
+| Integraciones aisladas | 7/7; 0 fallidas y 0 omitidas |
+| Duración de integraciones secuenciales | 14265,8106 ms |
+| Total acumulado | **750/750** |
+| Nuevas pruebas respecto de v0.6.0 | 320 (319 unitarias y 1 integración) |
+| CHECK funcional | 13/13 aprobados por el administrador |
+| ESLint | 0 errores y 0 advertencias |
+| Build Vite previo al versionado | Exitoso, 3,19 s |
+| Auditoría npm backend y frontend | 0 vulnerabilidades detectadas en cada uno |
+| Migración sobre principal y pruebas | 006 aplicada; 6 migraciones acumuladas |
+| Idempotencia aislada | 6 registradas, 0 pendientes |
+| Instalación limpia | 6/6 en `altosistemahu009clean` |
+| Limpieza de datos demostrativos | Confirmada; 16 registros deportivos eliminados |
+| Evidencias visuales | 14 nuevas (51 a 64), 64 acumuladas |
+| Versionado local | Ambos paquetes y lockfiles actualizados a 0.7.0, según confirmación del administrador |
+| Consolidación documental y Git | Pendiente de revisión final y publicación |
+
+Las pruebas de integración se contabilizan una sola vez; sus controles
+internos y las repeticiones no aumentan el total. Las auditorías se
+refieren al momento de ejecución. Los tiempos corresponden al entorno
+local, no a una prueba de carga. El build y el arranque de integración
+registrados preceden al versionado final; no se acredita aún un build
+ni un arranque posterior al cambio de versión.
 
 ---
 
@@ -3626,6 +3771,7 @@ ejecutados o confirmados.
 | 0.4.0 | Gestión de categorías, navegación jerárquica y consolidación del tercer nivel deportivo |
 | 0.5.0 | Identidad visual, persistencia binaria y Data Router |
 | 0.6.0 | Selección global, validación jerárquica y contexto persistente en sesión |
+| 0.7.0 | Catálogo global de equipos e inscripciones por categoría |
 
 La versión 0.2.0 incorpora el primer
 módulo deportivo con un ciclo de vida
@@ -3684,6 +3830,17 @@ copas y exportación PNG permanecen fuera del alcance.
 - Mantener la identidad institucional y las reglas deportivas independientes.
 - Verificar concurrencia en una instancia sin extrapolar a despliegues distribuidos.
 - Diferir la corrección responsive transversal a HU-009.
+
+
+### 16.4. Decisiones arquitectónicas de HU-009
+
+- Mantener una identidad global de equipo, independiente de su participación.
+- Relacionar la categoría y el equipo mediante una inscripción única e inmutable en pertenencia.
+- Separar estados administrativos y deportivos sin propagaciones automáticas.
+- Usar transacciones para la inscripción múltiple y orden de bloqueo consistente.
+- Reutilizar el sistema de diseño y la infraestructura contextual.
+- Conservar los resultados y estadísticas ante retiros como requisito de futuros módulos, no como funcionalidad existente.
+- Incorporar zonas en HU-010 después de consolidar HU-009.
 
 ---
 
