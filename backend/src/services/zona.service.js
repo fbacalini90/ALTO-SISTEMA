@@ -710,19 +710,33 @@ async function eliminarZona(
             }
 
 
+            /* VERIFICAR PARTICIPACIONES EN PARTIDOS */
+
+            const participacion =
+                await zonaRepository.buscarParticipacionPartidoParaActualizar(
+                    ids.categoriaId,
+                    id,
+                    conexion
+                );
+
+            if (participacion) {
+                throw new ZonaError(
+                    `No se puede eliminar la zona ${zona.nombre} porque tiene partidos asociados al fixture.`,
+                    409
+                );
+            }
+
+
             /*
-                HU-010:
+                HU-010 / HU-011:
 
                 Las zonas solamente pueden eliminarse
-                cuando no tienen asignaciones.
+                cuando no tienen asignaciones ni
+                participaciones en partidos.
 
                 Los equipos retirados conservan su
                 asignación y también constituyen
                 una dependencia deportiva.
-
-                Las futuras relaciones con partidos,
-                resultados y estadísticas deberán
-                incorporar protecciones adicionales.
 
                 No se eliminan registros deportivos
                 mediante cascada.

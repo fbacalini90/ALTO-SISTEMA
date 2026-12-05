@@ -2,17 +2,18 @@
 
 Versión del Sistema de Diseño: 1.0
 
-Versión de ALTO-SISTEMA: 0.8.0
+Versión de ALTO-SISTEMA: 0.9.0
 
 Historia de usuario de origen: HU-004.
 
-Incremento actual: HU-010 — Gestión de zonas.
+Incremento actual: HU-011 — Jornadas y fixture.
 
-Estado: Sistema de Diseño v1.0 vigente.
-HU-004 a HU-008 aprobadas; código consolidado.
-HU-009 — Equipos e inscripciones deportivas: CHECK integral aprobado.
-ETAPA 03 en curso; consolidación documental y Git de HU-009 pendiente.
-Versión de código consolidada anterior: 0.6.0 (commit `a3e4908`).
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
+
+Los registros de verificación de HU anteriores se conservan como evidencia histórica de su momento de ejecución; los pendientes de cierre de HU-010 quedaron resueltos con la publicación de `33d211c`. Las cifras y procedimientos vigentes de HU-011 se detallan en la última sección.
 
 ---
 
@@ -152,6 +153,7 @@ general de la aplicación.
 | 0.6.0 | Selector global de contexto; Sistema de Diseño 1.0 vigente |
 | 0.7.0 | EQUIPOS, catálogo global e inscripciones; Sistema de Diseño 1.0 vigente |
 | 0.8.0 | ZONAS en EQUIPOS; Sistema de Diseño 1.0 vigente |
+| 0.9.0 | FIXTURE en PARTIDOS; Sistema de Diseño 1.0 vigente |
 
 Los incrementos posteriores a HU-004 amplían
 la aplicación del Sistema de Diseño sin redefinir
@@ -1142,7 +1144,7 @@ La confirmación deberá identificar el registro afectado.
 El administrador deberá poder cancelar
 sin modificar información.
 
-Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 y 0.8.0 utilizan
+Las versiones 0.2.0 a 0.9.0 utilizan
 el mecanismo nativo de confirmación del navegador.
 
 Su apariencia depende del navegador
@@ -2769,6 +2771,7 @@ reducir las pruebas funcionales.
 | 0.6.0 | 8 | 50 |
 | 0.7.0 | 14 | 64 |
 | 0.8.0 | 12 | 76 |
+| 0.9.0 | 6 | 82 |
 
 Las evidencias históricas deberán conservarse
 en el repositorio.
@@ -2872,7 +2875,7 @@ de la aplicación.
 
 ### 19.8. Evolución de confirmaciones
 
-Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 y 0.8.0 utilizan
+Las versiones 0.2.0 a 0.9.0 utilizan
 confirmaciones nativas del navegador.
 
 La eventual incorporación de un diálogo personalizado deberá:
@@ -2996,7 +2999,7 @@ representadas en las capturas.
 | Contexto deportivo global | Aplicado y aprobado; recorte de emulación diagnosticado en HU-009 |
 | Equipos | Aplicado y aprobado; incluye ZONAS desde v0.8.0 |
 | Listas de buena fe | Pendiente |
-| Partidos | Pendiente |
+| Partidos | FIXTURE aplicado y aprobado en v0.9.0; PROGRAMACIÓN y RESULTADOS pendientes |
 | Posiciones | Pendiente |
 | Goleadores | Pendiente |
 | Valla menos vencida | Pendiente |
@@ -3062,9 +3065,9 @@ evaluación visual sistemática entre navegadores.
 | Propiedad | Valor |
 |---|---|
 | Sistema de Diseño | 1.0 |
-| ALTO-SISTEMA | 0.8.0 |
+| ALTO-SISTEMA | 0.9.0 |
 | Historia de usuario de origen | HU-004 |
-| Incremento actual | HU-010 |
+| Incremento actual | HU-011 |
 | Color institucional | #3333FF |
 | Tipografía de encabezados | Barlow Condensed |
 | Tipografía administrativa | Inter |
@@ -3078,7 +3081,8 @@ evaluación visual sistemática entre navegadores.
 | Aprobación formal de HU-007 | Consolidada (`2752a76`) |
 | Estado de HU-008 | Aprobada; código consolidado (`a3e4908`) |
 | Estado de HU-009 | Consolidada (`ef9534b`) |
-| Estado de HU-010 | CHECK aprobado; consolidación Git pendiente |
+| Estado de HU-010 | CHECK aprobado; publicado (`33d211c`) |
+| Estado de HU-011 | CHECK 18/18 aprobado; cierre Git pendiente |
 
 El Sistema de Diseño v1.0 constituye
 la referencia visual institucional
@@ -3121,7 +3125,7 @@ Commit:
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 - [x] Sistema de Diseño v1.0 aplicado a CATEGORÍAS.
@@ -3183,6 +3187,7 @@ flowchart LR
 | 0.6.0 | 1.0 |
 | 0.7.0 | 1.0 |
 | 0.8.0 | 1.0 |
+| 0.9.0 | 1.0 |
 
 La numeración interna del Sistema de Diseño
 permanece en 1.0.
@@ -3202,19 +3207,21 @@ previamente aprobados.
 | 0.6.0 | 424 | 6 | 430 |
 | 0.7.0 | 743 | 7 | 750 |
 | 0.8.0 | 1085 | 8 | 1093 |
+| 0.9.0 | 1465 | 9 | 1474 |
 
-Estos resultados corresponden a pruebas
-automatizadas del backend.
+En v0.9.0 se incluyen 66 unitarias frontend y nueve integraciones aprobadas históricamente (ocho en HU-010 y una en HU-011).
+
+Los resultados hasta v0.8.0 corresponden al backend; desde v0.9.0 incluyen también 66 pruebas unitarias del frontend. Son aprobaciones históricas acumuladas; las ocho integraciones anteriores no se repitieron conjuntamente en HU-011.
 
 No constituyen una medición de cobertura
 visual del Sistema de Diseño.
 
 ### 20.10. Estado actual
 
-Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
-HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
-Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
 Sistema de Diseño **1.0**, sin cambios de versión institucional.
 
 ### 20.11. Validación de identidad visual
@@ -3398,6 +3405,54 @@ Las capturas fueron obtenidas durante el CHECK previo al cambio de versión inte
 La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
 
 **DT-001 — Code Splitting (abierta, no bloqueante para v0.8.0).** Vite advierte sobre un chunk superior a 500 kB tras minificar. Priorizar división de código por rutas/módulos y carga diferida antes del despliegue online; medir tamaños y regresión de navegación. No ocultar la advertencia aumentando artificialmente el límite. No se acredita una degradación medida de rendimiento ni una optimización ya realizada.
+
+
+### 20.15. Aplicación y validación visual de HU-011
+
+PARTIDOS incorpora tres pestañas: FIXTURE, PROGRAMACIÓN y RESULTADOS. Las últimas dos anuncian el incremento previsto; no muestran controles ficticios de gestión. El sistema de diseño conserva su versión 1.0, paleta institucional, Barlow Condensed, Inter y Lucide React.
+
+`Partidos.css` define estilos propios con tokens compartidos. FIXTURE presenta indicadores de jornadas, partidos, pendientes, en juego y finalizados; panel de jornadas y panel de encuentros, con acciones manuales e importación Excel. Los partidos incluyen local, visitante, zonas, tipo y estado, sin logotipos, fechas ni marcadores. Los equipos elegibles sin partido se muestran para facilitar la carga; no implica obligación de jugar.
+
+Los diálogos nativos reutilizan estructura de cabecera, cuerpo y acciones; apertura con foco, cierre mediante Escape salvo operación en curso, confirmación de borrado con foco inicial en CANCELAR y mensajes de validación. Los formularios bloquean envíos simultáneos y respetan el contexto histórico. En importación se diferencian descarga, selección, previsualización y confirmación; los errores se muestran por fila.
+
+En escritorio se prevén dos paneles; a ancho de contenedor de 960 px o menos se apilan. Los indicadores pasan de cinco columnas a tres, dos y una según los puntos de corte 960, 560 y 400 px. Los diálogos se ajustan al viewport, con scroll vertical y botones apilados en pantallas pequeñas. En el CHECK móvil se observaron cortes en PROGRAMACIÓN y RESULTADOS; se corrigió con `font-size: 11px`, `padding: 10px 3px` y `white-space: nowrap` en las etiquetas a ancho de contenedor ≤560 px. El administrador confirmó el listado inferior y la adaptación a 390 × 844 tras el ajuste. No se acredita una matriz completa de anchos, teléfono físico ni medición instrumental de desbordamiento.
+
+#### Evidencias visuales
+
+| Captura | Archivo | Evidencia |
+|---:|---|---|
+| 77 | [77-partidos-fixture-estado-inicial-v090.png](capturas/77-partidos-fixture-estado-inicial-v090.png) | Estado vacío de FIXTURE |
+| 78 | [78-creacion-jornada-v090.png](capturas/78-creacion-jornada-v090.png) | Jornada creada y seleccionada |
+| 79 | [79-creacion-partido-interzonal-v090.png](capturas/79-creacion-partido-interzonal-v090.png) | Carga individual interzonal |
+| 80 | [80-carga-multiple-partidos-v090.png](capturas/80-carga-multiple-partidos-v090.png) | Carga múltiple zonal |
+| 81 | [81-interfaz-importacion-excel-v090.png](capturas/81-interfaz-importacion-excel-v090.png) | Diálogo de importación |
+| 82 | [82-fixture-responsive-movil-v090.png](capturas/82-fixture-responsive-movil-v090.png) | Vista móvil con rótulos corregidos |
+
+Las imágenes originales no se retocan. La evidencia 80 muestra dos encuentros tras una eliminación intencional del partido anterior; la 81 acredita el diálogo, mientras la lectura y escritura XLSX se confirmaron verbalmente. Las capturas corresponden al CHECK previo al versionado interno. Se mantienen seis evidencias representativas, sin capturas redundantes de validaciones ya cubiertas.
+
+| Control de HU-011 | Resultado |
+|---|---|
+| Backend — regresión estándar final del bloque 10 | 1408 detectadas, 1399 aprobadas, 9 omitidas por configuración, 0 fallidas (2873,6483 ms) |
+| Frontend — `fixtureExcel.test.js` | 66/66 aprobadas (166,1992 ms) |
+| Integración nueva de fixture | 1/1 aprobada en `altosistemahu004test`, puerto 3001 (2551,1655 ms) |
+| Integraciones anteriores | 8 aprobadas en HU-010; no se repitieron conjuntamente en HU-011 |
+| Total histórico de pruebas únicas | 1474 (1465 unitarias y 9 integraciones); 1466 aprobadas durante HU-011 en ejecuciones separadas |
+| Incremento respecto de HU-010 | 381: 314 unitarias backend, 66 unitarias frontend, 1 integración |
+| Migración 008 | Aplicada en principal y aislada; instalación limpia 8/8 e idempotencia verificadas |
+| ESLint frontend | Sin errores ni advertencias |
+| Auditorías npm | 0 vulnerabilidades detectadas en ambos proyectos al momento de ejecución |
+| Builds Vite | 3,21 s; repetición posterior al ajuste CSS: 3,09 s; DT-001 no bloqueante |
+| Arranques locales | Backend 3000, MySQL y sesiones ONLINE; frontend 5173 operativo |
+| CHECK funcional | 18/18, por capturas y confirmaciones del administrador |
+| Evidencias | 6 nuevas, 77 a 82; 82 acumuladas |
+| Limpieza | Administrador confirma eliminación de todo el contexto de prueba; no se dispone de consulta SQL posterior |
+| Versionado | Paquetes, lockfiles y constantes actualizados a 0.9.0 por el administrador |
+| Git | Pendiente de commit y push de HU-011 |
+
+Los recuentos no incluyen los controles internos ni las repeticiones de una misma prueba.
+La última compilación y los arranques verificados precedieron al versionado final.
+No se acredita restauración efectiva del respaldo, prueba en teléfono físico, auditoría formal de accesibilidad ni prueba de carga.
+DT-001 permanece abierta: chunk de producción superior a 500 kB; se recomienda división de código antes del despliegue, sin ocultar la advertencia.
 
 ---
 

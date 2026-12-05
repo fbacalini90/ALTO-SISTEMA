@@ -362,6 +362,26 @@ async function bloquearAsignacion(
     );
 }
 
+/* ==================================================
+   BUSCAR Y BLOQUEAR PARTICIPACION EN PARTIDO
+   ================================================== */
+
+async function buscarParticipacionPartidoParaActualizar(
+    categoriaId,
+    equipoId,
+    conexion
+) {
+    exigirConexionTransaccional(conexion);
+
+    // Ejecutar después de bloquear el contexto, el equipo,
+    // la inscripción, las zonas y la asignación existente.
+
+    return inscripcionRepository.buscarParticipacionPartidoParaActualizar(
+        categoriaId,
+        equipoId,
+        conexion
+    );
+}
 
 /* ==================================================
    CREAR ASIGNACION
@@ -494,6 +514,7 @@ module.exports = {
     bloquearInscripcion,
     bloquearZonas,
     bloquearAsignacion,
+    buscarParticipacionPartidoParaActualizar,
 
     crear,
     trasladar,

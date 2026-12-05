@@ -1,11 +1,13 @@
 # ALTO-SISTEMA — Normas de desarrollo
 
-Versión de referencia: 0.8.0
+Versión de referencia: 0.9.0
 
-Estado: HU-004 a HU-009 aprobadas; código consolidado.
-HU-010 — Gestión de zonas: CHECK integral aprobado (15/15), 05/12/2026 según el registro local de capturas.
-ETAPA 02 finalizada. ETAPA 03 funcionalmente finalizada; cierre documental y Git de HU-010 en curso.
-Versión de código consolidada anterior: 0.7.0 (commit `ef9534b`).
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
+
+Los registros de verificación de HU anteriores se conservan como evidencia histórica de su momento de ejecución; los pendientes de cierre de HU-010 quedaron resueltos con la publicación de `33d211c`. Las cifras y procedimientos vigentes de HU-011 se detallan en la última sección.
 
 ---
 
@@ -1724,6 +1726,7 @@ la conservación del historial deportivo.
 | Equipo global | HU-009 | 0.7.0 | Implementado y aprobado |
 | Inscripción por categoría | HU-009 | 0.7.0 | Implementada y aprobada |
 | Zona y asignación | HU-010 | 0.8.0 | Implementadas y aprobadas |
+| Jornada y fixture | HU-011 | 0.9.0 | Implementadas y aprobadas |
 
 ```mermaid
 flowchart TD
@@ -2783,7 +2786,7 @@ se realizará antes del commit.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 - Instalación limpia de las cuatro migraciones.
@@ -2815,13 +2818,16 @@ hasta obtener sus resultados correspondientes.
 | 0.6.0 | 424 | 6 | 430 |
 | 0.7.0 | 743 | 7 | 750 |
 | 0.8.0 | 1085 | 8 | 1093 |
+| 0.9.0 | 1465 | 9 | 1474 |
+
+En v0.9.0 se incluyen 66 unitarias frontend y nueve integraciones aprobadas históricamente (ocho en HU-010 y una en HU-011).
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0"]
-    y-axis "Pruebas aprobadas" 0 --> 1200
-    bar [45, 105, 217, 316, 430, 750, 1093]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0"]
+    y-axis "Pruebas aprobadas históricamente" 0 --> 1600
+    bar [45, 105, 217, 316, 430, 750, 1093, 1474]
 ```
 
 La cantidad de pruebas constituye
@@ -3083,7 +3089,8 @@ aprobados sin completar su validación.
 | HU-007 | 0.5.0 | `2752a76` |
 | HU-008 | 0.6.0 | `a3e4908` |
 | HU-009 | 0.7.0 | `ef9534b` |
-| HU-010 | 0.8.0 | Pendiente de commit y push |
+| HU-010 | 0.8.0 | `33d211c` |
+| HU-011 | 0.9.0 | Pendiente de commit y push |
 
 ---
 
@@ -3202,7 +3209,7 @@ mediante Git.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 Se realizaron las siguientes actualizaciones:
@@ -3401,6 +3408,7 @@ obligatoria para todas las historias.
 | 0.6.0 | 8 | 50 |
 | 0.7.0 | 14 | 64 |
 | 0.8.0 | 12 | 76 |
+| 0.9.0 | 6 | 82 |
 
 Las capturas históricas deberán conservarse
 en el repositorio.
@@ -3672,7 +3680,7 @@ en v0.3.0 mediante el commit `ccfb4d2`.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 - [x] Alcance funcional definido y aprobado.
@@ -3718,10 +3726,10 @@ corresponden a ese momento, no al estado actual de v0.8.0.
 
 ### 21.7. Estado actual del proyecto
 
-Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
-HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
-Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
 
 ### 21.8. Lista de cierre de HU-007
 
@@ -3811,6 +3819,64 @@ HU-010 — Gestión de zonas se desarrolló después de este cierre.
 La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
 
 **DT-001 — Code Splitting (abierta, no bloqueante para v0.8.0).** Vite advierte sobre un chunk superior a 500 kB tras minificar. Priorizar división de código por rutas/módulos y carga diferida antes del despliegue online; medir tamaños y regresión de navegación. No ocultar la advertencia aumentando artificialmente el límite. No se acredita una degradación medida de rendimiento ni una optimización ya realizada.
+
+
+### 21.12. Lista de cierre de HU-011
+
+- [x] Respaldo previo, migración 008, integridad referencial.
+- [x] Jornadas numeradas, carga individual y múltiple de partidos, edición y eliminación condicionadas.
+- [x] Importación Excel con previsualización y confirmación atómica.
+- [x] Regresión unitaria e integración específica aislada.
+- [x] Servicios frontend y pantalla PARTIDOS con gestión de contexto.
+- [x] Validación técnica 9/9 y CHECK funcional 18/18.
+- [x] Corrección de rótulos responsive y recompilación.
+- [x] Limpieza del escenario de prueba confirmada por el administrador.
+- [x] Versionado local a 0.9.0.
+- [x] Seis evidencias visuales nuevas, archivos comprobados en la carpeta de capturas.
+- [ ] Revisión final de versiones y documentación, commit y push.
+
+#### Normas incorporadas
+
+Conservar la validación de contexto y estados en el backend y utilizar las transacciones de servicio para crear ambas participaciones del partido. No se debe sustituir una restricción de base de datos por una validación visual. La carga múltiple o importación es indivisible: ningún partido se persiste si falla una fila. El Excel es complementario de la carga manual; no genera cruces automáticamente.
+
+Trabajar un archivo o modificación por turno y ejecutar una prueba por vez. El CHECK se limita a funciones nuevas y modificadas: no duplicar capturas de cada error ya cubierto en pruebas. Los nombres de evidencias mantienen numeración correlativa y sufijo de versión. Preservar la compatibilidad de las siete migraciones anteriores.
+
+| Suite nueva | Pruebas unitarias |
+|---|---:|
+| Jornada | 91 |
+| Partido | 100 |
+| Importación fixture | 87 |
+| Protección de inscripción | 10 |
+| Protección de zona | 9 |
+| Protección de asignación | 17 |
+| Excel frontend | 66 |
+| **Total** | **380** |
+
+Se añade una prueba de integración nueva con nueve etapas internas, contabilizada una sola vez.
+
+| Control de HU-011 | Resultado |
+|---|---|
+| Backend — regresión estándar final del bloque 10 | 1408 detectadas, 1399 aprobadas, 9 omitidas por configuración, 0 fallidas (2873,6483 ms) |
+| Frontend — `fixtureExcel.test.js` | 66/66 aprobadas (166,1992 ms) |
+| Integración nueva de fixture | 1/1 aprobada en `altosistemahu004test`, puerto 3001 (2551,1655 ms) |
+| Integraciones anteriores | 8 aprobadas en HU-010; no se repitieron conjuntamente en HU-011 |
+| Total histórico de pruebas únicas | 1474 (1465 unitarias y 9 integraciones); 1466 aprobadas durante HU-011 en ejecuciones separadas |
+| Incremento respecto de HU-010 | 381: 314 unitarias backend, 66 unitarias frontend, 1 integración |
+| Migración 008 | Aplicada en principal y aislada; instalación limpia 8/8 e idempotencia verificadas |
+| ESLint frontend | Sin errores ni advertencias |
+| Auditorías npm | 0 vulnerabilidades detectadas en ambos proyectos al momento de ejecución |
+| Builds Vite | 3,21 s; repetición posterior al ajuste CSS: 3,09 s; DT-001 no bloqueante |
+| Arranques locales | Backend 3000, MySQL y sesiones ONLINE; frontend 5173 operativo |
+| CHECK funcional | 18/18, por capturas y confirmaciones del administrador |
+| Evidencias | 6 nuevas, 77 a 82; 82 acumuladas |
+| Limpieza | Administrador confirma eliminación de todo el contexto de prueba; no se dispone de consulta SQL posterior |
+| Versionado | Paquetes, lockfiles y constantes actualizados a 0.9.0 por el administrador |
+| Git | Pendiente de commit y push de HU-011 |
+
+Los recuentos no incluyen los controles internos ni las repeticiones de una misma prueba.
+La última compilación y los arranques verificados precedieron al versionado final.
+No se acredita restauración efectiva del respaldo, prueba en teléfono físico, auditoría formal de accesibilidad ni prueba de carga.
+DT-001 permanece abierta: chunk de producción superior a 500 kB; se recomienda división de código antes del despliegue, sin ocultar la advertencia.
 
 ---
 

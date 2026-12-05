@@ -1,11 +1,13 @@
 # ALTO-SISTEMA — Arquitectura
 
-Versión de referencia: 0.8.0
+Versión de referencia: 0.9.0
 
-Estado: HU-004 a HU-009 aprobadas; código consolidado.
-HU-010 — Gestión de zonas: CHECK integral aprobado (15/15), 05/12/2026 según el registro local de capturas.
-ETAPA 02 finalizada. ETAPA 03 funcionalmente finalizada; cierre documental y Git de HU-010 en curso.
-Versión de código consolidada anterior: 0.7.0 (commit `ef9534b`).
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
+
+Los registros de verificación de HU anteriores se conservan como evidencia histórica de su momento de ejecución; los pendientes de cierre de HU-010 quedaron resueltos con la publicación de `33d211c`. Las cifras y procedimientos vigentes de HU-011 se detallan en la última sección.
 
 ---
 
@@ -2509,7 +2511,7 @@ No se crean relaciones con zonas, partidos ni estadísticas en HU-009.
 - Un equipo global archivado con inscripción vigente conserva sus vínculos y admite operaciones de distribución; no se habilitan nuevas inscripciones por ese motivo.
 - Solo se elimina una zona sin asignaciones, incluidas las de retirados. Una inscripción con zona no se elimina: debe desasignarse previamente, o retirarse si corresponde conservar su historial.
 - Escritura únicamente con torneo ACTIVO, edición PLANIFICADA o EN_CURSO y categoría ACTIVA; consulta histórica de solo lectura.
-- Zonas no equivalen a copas Oro, Plata, Bronce o Cobre. No se generan fixtures, interzonales, clasificaciones, fases ni partidos automáticamente. Las restricciones futuras por resultados o partidos aún no están implementadas.
+- Zonas no equivalen a copas Oro, Plata, Bronce o Cobre. No se generan fixtures, interzonales, clasificaciones, fases ni partidos automáticamente. En HU-010 las restricciones por partidos aún no estaban implementadas; HU-011 incorpora protección referencial del fixture (ver sección de HU-011).
 
 Ruta base privada: `/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/zonas`.
 
@@ -2777,7 +2779,7 @@ las pruebas aisladas de instalación.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 La migración 004 fue aplicada
@@ -2922,6 +2924,7 @@ se encuentren implementadas actualmente.
 | Catálogo global de equipos | Implementado y aprobado en v0.7.0 |
 | Inscripciones por categoría | Implementadas y aprobadas en v0.7.0 |
 | Zonas y asignaciones | Implementadas y aprobadas en v0.8.0 |
+| Jornadas y fixture | Implementados y aprobados en v0.9.0 |
 | Restantes entidades deportivas | Pendiente |
 
 Modelo relacional implementado:
@@ -3382,7 +3385,7 @@ en la versión 0.3.0.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 #### 14.8.1. Pruebas automatizadas
@@ -3853,6 +3856,7 @@ ejecutados o confirmados.
 | 0.6.0 | Selección global, validación jerárquica y contexto persistente en sesión |
 | 0.7.0 | Catálogo global de equipos e inscripciones por categoría |
 | 0.8.0 | Zonas y asignación deportiva por categoría |
+| 0.9.0 | Jornadas y fixture por categoría; importación Excel |
 
 La versión 0.2.0 incorpora el primer
 módulo deportivo con un ciclo de vida
@@ -3936,6 +3940,83 @@ copas y exportación PNG permanecen fuera del alcance.
 Las claves foráneas son restrictivas en eliminación y actualización. La relación compuesta impide asignar una inscripción a una zona ajena a su categoría. La PK impide pertenecer a dos zonas en el mismo contexto. Los estados administrativos se validan en los servicios, no mediante las claves foráneas.
 
 La asignación referencia la inscripción mediante su clave compuesta, no mediante una nueva identidad de equipo. Se conservan las relaciones de retirados, la independencia de categorías y el orden de bloqueos. No se anticipa el modelo de fixtures ni de fases posteriores.
+
+
+### 16.6. Arquitectura de HU-011 — Jornadas y fixture
+
+`008_fixture.sql` amplía el modelo deportivo existente. La ruta `/partidos` utiliza el contexto TORNEO → EDICIÓN → CATEGORÍA; FIXTURE es la única pestaña operativa de este incremento. PROGRAMACIÓN y RESULTADOS quedan preparadas para HU-012 y HU-013.
+
+```mermaid
+flowchart LR
+    C[Categoría] --> J[Jornadas]
+    J --> P[Partidos]
+    P --> PP[Participaciones]
+    I[Inscripciones] --> PP
+    Z[Zonas] --> PP
+```
+
+El backend conserva la arquitectura rutas → controladores → servicios → repositorios → MySQL. Los módulos `jornada` y `partido` gestionan consultas y transacciones; `importacionFixture` valida las filas y reutiliza la creación transaccional de partidos. Todas las operaciones verifican la jerarquía y la autenticación. Las escrituras exigen torneo ACTIVO, edición PLANIFICADA o EN_CURSO y categoría ACTIVA; la consulta histórica se mantiene disponible. Las rutas devuelven `Cache-Control: no-store`.
+
+#### API REST (14 operaciones)
+
+Prefijo común: `/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId`.
+
+| Método | Sufijo | Responsabilidad |
+|---|---|---|
+| GET | `/jornadas` | Listado e indicadores |
+| GET | `/jornadas/:jornadaId` | Jornada individual |
+| POST | `/jornadas` | Crear jornada |
+| PUT | `/jornadas/:jornadaId` | Renumerar |
+| DELETE | `/jornadas/:jornadaId` | Eliminar jornada vacía |
+| GET | `/partidos` | Fixture completo |
+| GET | `/jornadas/:jornadaId/partidos` | Encuentros y disponibilidad de equipos |
+| GET | `/jornadas/:jornadaId/partidos/:partidoId` | Partido individual |
+| POST | `/jornadas/:jornadaId/partidos` | Crear encuentro |
+| POST | `/jornadas/:jornadaId/partidos/multiple` | Carga múltiple atómica |
+| PUT | `/jornadas/:jornadaId/partidos/:partidoId` | Editar encuentro pendiente |
+| DELETE | `/jornadas/:jornadaId/partidos/:partidoId` | Eliminar encuentro pendiente |
+| POST | `/partidos/importacion/previsualizar` | Validar Excel sin escritura |
+| POST | `/partidos/importacion/confirmar` | Revalidar y guardar en transacción |
+
+Las jornadas reciben `{numero}`; los partidos, `{equipo_local_id, equipo_visitante_id}`; la carga múltiple, `{partidos: [...]}`. Se conservan los códigos 400 para solicitudes inválidas, 401 para ausencia de sesión, 404 para recursos no pertenecientes al contexto o inexistentes y 409 para conflictos de estado o integridad. No se agregan endpoints para resultados ni horarios.
+
+#### Persistencia y concurrencia
+
+Las tres tablas InnoDB usan `utf8mb4_unicode_ci`, claves compuestas restrictivas y marcas temporales. `jornadas` impide repetir número dentro de una categoría. `partidos` referencia jornada y categoría. `participaciones_partidos` tiene PK `(partido_id, condicion)` y UNIQUE `(categoria_id, jornada_id, equipo_id)`. Las dos participaciones se escriben en la misma transacción; la obligación de exactamente dos participantes corresponde al servicio, no solo a las claves SQL. Se conserva la zona de cada participación; el tipo ZONAL o INTERZONAL se deduce de ambos identificadores de zona. El servicio bloquea el contexto y los registros deportivos necesarios antes de modificar; la restricción única protege frente a intentos simultáneos de ocupar un equipo en la misma jornada.
+
+Se protege la eliminación de inscripciones y zonas con partidos asociados y el traslado/desasignación de participantes con fixture. Retirar un equipo conserva su inscripción y su historial. El partido iniciado o finalizado no puede editarse ni eliminarse; las jornadas con esos partidos no pueden renumerarse. Para mover un encuentro pendiente de jornada se elimina y recrea, no se altera su jornada mediante PUT.
+
+#### Importación y frontend
+
+El navegador lee XLSX y envía JSON, no el archivo binario. `read-excel-file@9.3.20` y `write-excel-file@4.1.1` se cargan bajo demanda en `utils/fixtureExcel.js`; plantilla FIXTURE, columnas JORNADA, LOCAL, VISITANTE, máximo 2000 filas de partidos y archivo de 2 MiB. Solo las rutas de importación admiten JSON de hasta 3 MB; el resto conserva 100 KB. La previsualización devuelve filas, errores y resumen, con huella SHA-256 si es válida. La confirmación vuelve a analizar bajo bloqueo y compara la huella; un conflicto exige otra previsualización. No es una firma de autenticación. Las jornadas faltantes y los partidos se crean atómicamente, sin reemplazar encuentros ni crear equipos o zonas.
+
+`pages/Partidos.jsx` y `Partidos.css` integran `GestionFixture.jsx`, `JornadasListado`, `JornadaFormulario`, `PartidosListado`, `PartidoFormulario`, `FixtureConfirmacion` y `FixtureImportacion`. Los servicios `jornada.service`, `partido.service` e `importacionFixture.service` reutilizan `api`. La gestión vincula consultas a contexto, jornada y revisión, cancela consultas obsoletas, usa bloqueo síncrono de escrituras y recarga después de guardar; aplica `useProteccionContexto` para impedir pérdidas accidentales. La autorización definitiva permanece en el servidor.
+
+#### Verificación y límites
+
+| Control de HU-011 | Resultado |
+|---|---|
+| Backend — regresión estándar final del bloque 10 | 1408 detectadas, 1399 aprobadas, 9 omitidas por configuración, 0 fallidas (2873,6483 ms) |
+| Frontend — `fixtureExcel.test.js` | 66/66 aprobadas (166,1992 ms) |
+| Integración nueva de fixture | 1/1 aprobada en `altosistemahu004test`, puerto 3001 (2551,1655 ms) |
+| Integraciones anteriores | 8 aprobadas en HU-010; no se repitieron conjuntamente en HU-011 |
+| Total histórico de pruebas únicas | 1474 (1465 unitarias y 9 integraciones); 1466 aprobadas durante HU-011 en ejecuciones separadas |
+| Incremento respecto de HU-010 | 381: 314 unitarias backend, 66 unitarias frontend, 1 integración |
+| Migración 008 | Aplicada en principal y aislada; instalación limpia 8/8 e idempotencia verificadas |
+| ESLint frontend | Sin errores ni advertencias |
+| Auditorías npm | 0 vulnerabilidades detectadas en ambos proyectos al momento de ejecución |
+| Builds Vite | 3,21 s; repetición posterior al ajuste CSS: 3,09 s; DT-001 no bloqueante |
+| Arranques locales | Backend 3000, MySQL y sesiones ONLINE; frontend 5173 operativo |
+| CHECK funcional | 18/18, por capturas y confirmaciones del administrador |
+| Evidencias | 6 nuevas, 77 a 82; 82 acumuladas |
+| Limpieza | Administrador confirma eliminación de todo el contexto de prueba; no se dispone de consulta SQL posterior |
+| Versionado | Paquetes, lockfiles y constantes actualizados a 0.9.0 por el administrador |
+| Git | Pendiente de commit y push de HU-011 |
+
+Los recuentos no incluyen los controles internos ni las repeticiones de una misma prueba.
+La última compilación y los arranques verificados precedieron al versionado final.
+No se acredita restauración efectiva del respaldo, prueba en teléfono físico, auditoría formal de accesibilidad ni prueba de carga.
+DT-001 permanece abierta: chunk de producción superior a 500 kB; se recomienda división de código antes del despliegue, sin ocultar la advertencia.
 
 ---
 

@@ -1,13 +1,15 @@
 # ALTO-SISTEMA — Manual de mantenimiento
 
-Versión de referencia: 0.8.0
+Versión de referencia: 0.9.0
 
 Entorno principal: Windows 11.
 
-Estado: HU-004 a HU-009 aprobadas; código consolidado.
-HU-010 — Gestión de zonas: CHECK integral aprobado (15/15), 05/12/2026 según el registro local de capturas.
-ETAPA 02 finalizada. ETAPA 03 funcionalmente finalizada; cierre documental y Git de HU-010 en curso.
-Versión de código consolidada anterior: 0.7.0 (commit `ef9534b`).
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
+
+Los registros de verificación de HU anteriores se conservan como evidencia histórica de su momento de ejecución; los pendientes de cierre de HU-010 quedaron resueltos con la publicación de `33d211c`. Las cifras y procedimientos vigentes de HU-011 se detallan en la última sección.
 
 ---
 
@@ -68,7 +70,7 @@ conforme evolucione el sistema.
 | MySQL | 8.0.45 |
 | Git | 2.55.0 para Windows |
 | Vite | 8.4.0 |
-| ALTO-SISTEMA | 0.8.0 |
+| ALTO-SISTEMA | 0.9.0 |
 | Sistema de Diseño | 1.0 |
 
 Las versiones corresponden al entorno
@@ -411,7 +413,10 @@ database/migrations/
 | 005 | 005_identidad_visual.sql | Identidad visual de los tres niveles |
 | 006 | 006_equipos.sql | Catálogo global e inscripciones por categoría |
 | 007_zonas.sql | Zonas y asignaciones por categoría |
+| 008_fixture.sql | Jornadas, partidos y participaciones |
 | 007 | 007_zonas.sql | Zonas y asignaciones por categoría |
+| 008 | 008_fixture.sql | Jornadas, partidos y participaciones |
+| 008_fixture.sql | Jornadas, partidos y participaciones |
 
 ### 7.3. Ejecución
 
@@ -454,16 +459,17 @@ previamente aplicadas.
 | 0.6.0 | 5 |
 | 0.7.0 | 6 |
 | 0.8.0 | 7 |
+| 0.9.0 | 8 |
 
 La instalación limpia e idempotencia de las cuatro migraciones se aprobaron en HU-006; en HU-007 se comprobaron las cinco.
 
-### 7.6. Resultado esperado en v0.8.0
+### 7.6. Resultado esperado en v0.9.0
 
 ```text
-ALTO-SISTEMA v0.8.0
+ALTO-SISTEMA v0.9.0
 MIGRACIONES DE BASE DE DATOS
 Base de datos: alto_sistema
-Registradas: 7
+Registradas: 8
 Pendientes: 0
 BASE DE DATOS ACTUALIZADA
 ```
@@ -1773,18 +1779,18 @@ El comando utiliza Node.js Test Runner.
 Las pruebas de integración permanecen
 deshabilitadas de forma predeterminada.
 
-### 14.2. Resultado esperado en v0.8.0
+### 14.2. Resultado esperado en v0.9.0
 
 ```text
-tests 1093
-pass 1085
+tests 1408
+pass 1399
 fail 0
 cancelled 0
-skipped 8
+skipped 9
 todo 0
 ```
 
-Las ocho integraciones requieren habilitación explícita. El acumulado 1093/1093 combina las pruebas estándar y las integraciones ejecutadas por separado. El resultado estándar de 1093 detectadas es el esperado tras incorporar el nuevo archivo de integración; deberá verificarse en el cierre.
+Las nueve integraciones requieren habilitación explícita. El resultado estándar fue confirmado en el bloque 10 de HU-011. Ejecutar también las 66 pruebas de Excel desde frontend. El acumulado histórico de 1474 incluye ocho integraciones aprobadas en HU-010 y una en HU-011, sin afirmar una repetición conjunta de las nueve.
 
 ### 14.3. Distribución
 
@@ -1799,9 +1805,11 @@ Las ocho integraciones requieren habilitación explícita. El acumulado 1093/109
 | Nuevas pruebas estándar de HU-008 (incremento neto) | 113 |
 | Nuevas pruebas estándar de HU-009 | 319 |
 | Nuevas pruebas estándar de HU-010 | 342 |
-| Total estándar | 1085 |
-| Integraciones opcionales | 8 |
-| Total general | 1093 |
+| Nuevas unitarias backend HU-011 | 314 |
+| Total unitarias backend | 1399 |
+| Unitarias Excel frontend | 66 |
+| Integraciones opcionales backend | 9 |
+| Total general histórico | 1474 |
 
 ### 14.4. Pruebas de eliminación
 
@@ -2032,7 +2040,7 @@ Verificar que el migrador indique:
 Base de datos: altosistemahu004test
 ```
 
-En v0.8.0 deberán encontrarse aplicadas las migraciones 001 a 007.
+En v0.9.0 deberán encontrarse aplicadas las migraciones 001 a 008.
 
 ### 16.5. Administrador de pruebas
 
@@ -2711,7 +2719,7 @@ en el repositorio antes del commit.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 Antes de finalizar HU-006:
@@ -3917,10 +3925,10 @@ Select-String -Path backend/src/config/app.config.js, frontend/src/config/app.co
 Se verifican ocho valores distribuidos
 en seis archivos.
 
-Resultado esperado de HU-010:
+Resultado esperado de HU-011:
 
 ```text
-0.8.0
+0.9.0
 ```
 
 En todos los valores correspondientes.
@@ -4298,7 +4306,7 @@ el commit `ccfb4d2`.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 | Propiedad | Valor |
@@ -4394,7 +4402,7 @@ con verificación automatizada.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 | Control | Resultado |
@@ -4421,7 +4429,7 @@ corresponden a ese momento, no al estado actual de v0.8.0.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 - [x] Alcance funcional aprobado.
@@ -4498,10 +4506,10 @@ y la auditoría formal de accesibilidad no se han acreditado.
 
 ### 25.19. Próximo incremento
 
-Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
-HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
-Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
 
 Durante HU-008 se observó un recorte lateral en el emulador (809 × 1777 px).
 La incidencia se difirió a HU-009. En HU-009 se midieron 0 px de
@@ -4551,13 +4559,13 @@ manipular directamente la sesión persistida para corregir selecciones.
 La limpieza explícita utiliza `DELETE /api/contexto`; cerrar sesión
 elimina el contexto asociado. Una selección no modifica estados deportivos.
 
-Para la regresión vigente, ejecutar `npm test` desde backend y verificar 1085 aprobadas y ocho omitidas intencionalmente. Habilitar las integraciones solo en el entorno aislado, con las siete migraciones y credenciales privadas. Consultar el procedimiento de HU-010 en 25.26.
+Para la regresión vigente, ejecutar `npm test` desde backend y verificar 1399 aprobadas y nueve omitidas intencionalmente. Ejecutar las 66 pruebas de Excel desde frontend. Habilitar las integraciones solo en el entorno aislado, con ocho migraciones y credenciales privadas. Consultar 25.27 para fixture y 25.26 como antecedente de zonas.
 
 Desde frontend, ejecutar `npm run lint` y `npm run build` si corresponde
 repetir el cierre técnico. Ejecutar `npm audit` en ambos proyectos.
 No utilizar credenciales reales ni la base principal para las integraciones.
 Verificar `git status`, `git diff --check` y la coherencia de versiones
-antes del commit; no considerar publicada v0.8.0 hasta confirmar el push.
+antes del commit; no considerar publicada v0.9.0 hasta confirmar el push.
 
 
 ### 25.22. Operación y diagnóstico de EQUIPOS
@@ -4770,6 +4778,90 @@ Si ZONAS no aparece tras actualizar el frontend, detener Vite, ejecutar `npm run
 La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
 
 **DT-001 — Code Splitting (abierta, no bloqueante para v0.8.0).** Vite advierte sobre un chunk superior a 500 kB tras minificar. Priorizar división de código por rutas/módulos y carga diferida antes del despliegue online; medir tamaños y regresión de navegación. No ocultar la advertencia aumentando artificialmente el límite. No se acredita una degradación medida de rendimiento ni una optimización ya realizada.
+
+
+### 25.27. Operación, pruebas y cierre de HU-011
+
+#### Operación cotidiana
+
+Seleccionar torneo, edición y categoría; abrir PARTIDOS → FIXTURE. Crear una jornada con número entero positivo y usar NUEVO PARTIDO o CARGA MÚLTIPLE. Solo elegir equipos con inscripción vigente y zona asignada que no estén ocupados en esa jornada. Las consultas históricas son de solo lectura. PROGRAMACIÓN y RESULTADOS aún no permiten cargar información.
+
+IMPORTAR EXCEL permite descargar `PLANTILLA_FIXTURE.xlsx`, completar la hoja FIXTURE (JORNADA, LOCAL, VISITANTE), seleccionar XLSX de hasta 2 MiB y 2000 partidos y previsualizar. Corregir todas las filas inválidas en el archivo y volver a seleccionarlo. Confirmar solo al revisar el resumen y cruces. Si cambia el contexto deportivo o la huella no coincide, repetir la previsualización. No desactivar restricciones para forzar la importación.
+
+#### Respaldo y migraciones
+
+Respaldo registrado: `alto_sistema_v080_pre_HU011.sql`, 19584 bytes. Su restauración no se comprobó. La migración `008_fixture.sql` crea `jornadas`, `partidos` y `participaciones_partidos`. Se comprobó instalación desde cero en `altosistemahu011clean`, repetición idempotente y limpieza de esa base temporal según el registro de trabajo. En principal, `npm run migrate` confirmó ocho registradas y cero pendientes antes del versionado. Nunca modificar una migración ya aplicada ni su checksum.
+
+#### Ejecución de pruebas
+
+En backend, `npm test` debe informar 1408 detectadas, 1399 aprobadas, 9 omitidas y 0 fallidas.
+En frontend, `node --test tests/fixtureExcel.test.js` debe aprobar 66 pruebas.
+Para la integración nueva, usar únicamente la base aislada `altosistemahu004test` con ocho migraciones y un usuario de prueba. Iniciar el backend aislado en una terminal dedicada:
+
+```powershell
+$env:DB_NAME = 'altosistemahu004test'
+$env:PORT = '3001'
+npm start
+```
+
+En otra terminal ubicada en backend:
+
+```powershell
+$env:DB_NAME = 'altosistemahu004test'
+$env:PORT = '3001'
+$env:ALTO_FIXTURE_INTEGRATION_TEST = '1'
+$env:ALTO_TEST_USER = 'admin_pruebas'
+$clave = Read-Host 'Password de admin_pruebas' -AsSecureString
+$env:ALTO_TEST_PASSWORD = [System.Net.NetworkCredential]::new('', $clave).Password
+try {
+    node --test tests/fixture.integration.test.js
+} finally {
+    Remove-Item Env:ALTO_FIXTURE_INTEGRATION_TEST, Env:ALTO_TEST_USER, Env:ALTO_TEST_PASSWORD, Env:DB_NAME, Env:PORT -ErrorAction SilentlyContinue
+    Remove-Variable clave -ErrorAction SilentlyContinue
+}
+```
+
+Esperado: 1/1 aprobada, sin omisiones. La integración comprueba aislamiento, autenticación, restricciones, carga múltiple, importación, concurrencia, consulta histórica y limpieza de sus propios registros. Las ocho integraciones anteriores requieren sus banderas respectivas; su última aprobación conjunta corresponde a HU-010. No se ejecutaron todas nuevamente en este incremento. El puerto 3000 y la base principal quedan fuera de este procedimiento.
+
+#### Diagnóstico y limpieza
+
+| Síntoma | Acción |
+|---|---|
+| Jornada duplicada | Elegir número libre dentro de la categoría |
+| Equipo no disponible | Revisar inscripción vigente, zona y partido ya asignado |
+| Jornada no eliminable | Eliminar antes los partidos pendientes; no borrar historial |
+| Partido iniciado/finalizado | Consultar sin modificar fixture |
+| Archivo inválido | Usar la plantilla, comprobar hoja y encabezados |
+| Conflicto de huella | Repetir previsualización antes de confirmar |
+| Corte de palabras en pestañas móviles | Verificar ajuste de `Partidos.css` de HU-011 y viewport |
+
+Para eliminar exclusivamente datos de prueba, identificar previamente el contexto y las filas propias. Si se usa SQL autorizado, realizar una transacción: participaciones → partidos → jornadas → asignaciones → zonas → inscripciones → identidades visuales y categorías → ediciones → torneo → equipos de prueba sin otras dependencias. Verificar antes de COMMIT; ante error, ROLLBACK. No aplicar IDs de limpiezas anteriores ni desactivar claves foráneas. En este cierre el administrador confirmó el contexto de prueba eliminado; no se acreditan contadores SQL posteriores ni la eliminación del catálogo global de equipos.
+
+#### Resultado de cierre
+
+| Control de HU-011 | Resultado |
+|---|---|
+| Backend — regresión estándar final del bloque 10 | 1408 detectadas, 1399 aprobadas, 9 omitidas por configuración, 0 fallidas (2873,6483 ms) |
+| Frontend — `fixtureExcel.test.js` | 66/66 aprobadas (166,1992 ms) |
+| Integración nueva de fixture | 1/1 aprobada en `altosistemahu004test`, puerto 3001 (2551,1655 ms) |
+| Integraciones anteriores | 8 aprobadas en HU-010; no se repitieron conjuntamente en HU-011 |
+| Total histórico de pruebas únicas | 1474 (1465 unitarias y 9 integraciones); 1466 aprobadas durante HU-011 en ejecuciones separadas |
+| Incremento respecto de HU-010 | 381: 314 unitarias backend, 66 unitarias frontend, 1 integración |
+| Migración 008 | Aplicada en principal y aislada; instalación limpia 8/8 e idempotencia verificadas |
+| ESLint frontend | Sin errores ni advertencias |
+| Auditorías npm | 0 vulnerabilidades detectadas en ambos proyectos al momento de ejecución |
+| Builds Vite | 3,21 s; repetición posterior al ajuste CSS: 3,09 s; DT-001 no bloqueante |
+| Arranques locales | Backend 3000, MySQL y sesiones ONLINE; frontend 5173 operativo |
+| CHECK funcional | 18/18, por capturas y confirmaciones del administrador |
+| Evidencias | 6 nuevas, 77 a 82; 82 acumuladas |
+| Limpieza | Administrador confirma eliminación de todo el contexto de prueba; no se dispone de consulta SQL posterior |
+| Versionado | Paquetes, lockfiles y constantes actualizados a 0.9.0 por el administrador |
+| Git | Pendiente de commit y push de HU-011 |
+
+Los recuentos no incluyen los controles internos ni las repeticiones de una misma prueba.
+La última compilación y los arranques verificados precedieron al versionado final.
+No se acredita restauración efectiva del respaldo, prueba en teléfono físico, auditoría formal de accesibilidad ni prueba de carga.
+DT-001 permanece abierta: chunk de producción superior a 500 kB; se recomienda división de código antes del despliegue, sin ocultar la advertencia.
 
 ---
 

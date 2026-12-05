@@ -1,11 +1,13 @@
 # ALTO-SISTEMA — Modelo multitorneo
 
-Versión de referencia: 0.8.0
+Versión de referencia: 0.9.0
 
-Estado: HU-004 a HU-009 aprobadas; código consolidado.
-HU-010 — Gestión de zonas: CHECK integral aprobado (15/15), 05/12/2026 según el registro local de capturas.
-ETAPA 02 finalizada. ETAPA 03 funcionalmente finalizada; cierre documental y Git de HU-010 en curso.
-Versión de código consolidada anterior: 0.7.0 (commit `ef9534b`).
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
+
+Los registros de verificación de HU anteriores se conservan como evidencia histórica de su momento de ejecución; los pendientes de cierre de HU-010 quedaron resueltos con la publicación de `33d211c`. Las cifras y procedimientos vigentes de HU-011 se detallan en la última sección.
 
 ---
 
@@ -1576,7 +1578,7 @@ partidos de los rivales. La reincorporación excepcional conservará el mismo
 ID de inscripción. Estas reglas deberán materializarse y probarse cuando
 se implementen los módulos de resultados y estadísticas.
 
-HU-009 no incluía zonas, fixtures, partidos, listas de buena fe ni estadísticas reales. HU-010 implementa zonas utilizando la inscripción como referencia de participación; las restantes entidades continúan pendientes.
+HU-009 incorporó equipos e inscripciones; HU-010 incorporó zonas; HU-011 incorpora jornadas y fixture referenciando inscripciones y zonas. Listas de buena fe y estadísticas reales continúan pendientes.
 
 ---
 
@@ -1604,7 +1606,7 @@ torneos, categorías, ediciones o equipos.
 
 ### 9.1. Estado de implementación
 
-Pendiente de la ETAPA 04.
+Pendiente de la ETAPA 10 — Listas de buena fe y control de ingreso.
 
 Las reglas de edad, identidad, inscripción
 y habilitación deberán implementarse
@@ -1640,7 +1642,7 @@ las reglas particulares de cada competición.
 
 ### 10.1. Estado de implementación
 
-Zonas y asignaciones implementadas en HU-010; las fases, fixtures, partidos interzonales y demás formatos permanecen pendientes.
+Zonas y asignaciones implementadas en HU-010; jornadas y fixture zonal e interzonal implementados en HU-011. Programación, resultados, fases posteriores y copas permanecen pendientes.
 
 La existencia de categorías independientes
 no implica que sus formatos de competición
@@ -1658,7 +1660,7 @@ se encuentren definidos automáticamente.
 - Un equipo global archivado con inscripción vigente conserva sus vínculos y admite operaciones de distribución; no se habilitan nuevas inscripciones por ese motivo.
 - Solo se elimina una zona sin asignaciones, incluidas las de retirados. Una inscripción con zona no se elimina: debe desasignarse previamente, o retirarse si corresponde conservar su historial.
 - Escritura únicamente con torneo ACTIVO, edición PLANIFICADA o EN_CURSO y categoría ACTIVA; consulta histórica de solo lectura.
-- Zonas no equivalen a copas Oro, Plata, Bronce o Cobre. No se generan fixtures, interzonales, clasificaciones, fases ni partidos automáticamente. Las restricciones futuras por resultados o partidos aún no están implementadas.
+- Zonas no equivalen a copas Oro, Plata, Bronce o Cobre. No se generan fixtures, interzonales, clasificaciones, fases ni partidos automáticamente. En HU-010 las restricciones por partidos aún no estaban implementadas; HU-011 incorpora protección referencial del fixture (ver sección de HU-011).
 
 La tercera pestaña ZONAS se incorpora a EQUIPOS, sin una nueva entrada en el menú lateral. Comparte el Sistema de Diseño 1.0; requiere contexto completo y admite consulta histórica. Los indicadores son ZONAS, INSCRIPTOS, ASIGNADOS, SIN ASIGNAR y RETIRADOS CON ZONA. Los tres indicadores de participación vigente excluyen retirados; el último los cuenta separadamente cuando conservan zona. La búsqueda por zona o equipo es insensible a acentos y no altera los indicadores generales. Los paneles muestran integrantes vigentes, retirados con bloqueo y equipos pendientes de asignar. Los formularios y diálogos nativos protegen operaciones pendientes; en histórico se deshabilitan las escrituras. Se permite seleccionar varios equipos, todos los resultados visibles y conservar la selección al filtrar. En ancho reducido se reorganizan paneles, indicadores, pestañas y acciones. La emulación móvil fue aprobada por el administrador; no constituye una prueba física ni una matriz exhaustiva de resoluciones.
 
@@ -2092,6 +2094,7 @@ controladas, verificables y documentadas.
 | 005_identidad_visual.sql | Identidad visual opcional por entidad |
 | 006_equipos.sql | Catálogo global e inscripciones por categoría |
 | 007_zonas.sql | Zonas y asignaciones por categoría |
+| 008_fixture.sql | Jornadas, partidos y participaciones |
 
 Las migraciones aplicadas deberán conservarse
 sin modificaciones posteriores.
@@ -2224,7 +2227,7 @@ La base de instalación limpia utilizada fue:
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 | Entorno | Migraciones aplicadas |
@@ -2648,7 +2651,7 @@ automatizadas independientes.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 - Instalación limpia de cuatro migraciones.
@@ -2682,6 +2685,7 @@ corresponden a ese momento, no al estado actual de v0.8.0.
 | 0.6.0 | Contexto deportivo global validado y persistente en sesión |
 | 0.7.0 | Catálogo global e inscripciones deportivas por categoría |
 | 0.8.0 | Zonas y asignaciones por categoría |
+| 0.9.0 | Jornadas y fixture por categoría; importación Excel |
 
 ```mermaid
 flowchart LR
@@ -2707,7 +2711,7 @@ flowchart LR
 | Listas de buena fe | Pendiente |
 | Zonas y asignaciones | Implementadas y aprobadas en v0.8.0 |
 | Fases de competición | Pendiente |
-| Jornadas y partidos | Pendiente |
+| Jornadas y partidos | Fixture implementado en v0.9.0; programación y resultados pendientes |
 | Tablas de posiciones | Pendiente |
 | Goleadores | Pendiente |
 | Valla menos vencida | Pendiente |
@@ -2851,7 +2855,7 @@ ejecutadas y aprobadas por separado.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.8.0.
+corresponden a ese momento, no al estado actual de v0.9.0.
 
 
 | Control | Resultado |
@@ -2907,13 +2911,16 @@ prioriza las novedades de cada versión.
 | 0.6.0 | 424 | 6 | 430 |
 | 0.7.0 | 743 | 7 | 750 |
 | 0.8.0 | 1085 | 8 | 1093 |
+| 0.9.0 | 1465 | 9 | 1474 |
+
+En v0.9.0 se incluyen 66 unitarias frontend y nueve integraciones aprobadas históricamente (ocho en HU-010 y una en HU-011).
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0"]
-    y-axis "Pruebas aprobadas" 0 --> 1200
-    bar [45, 105, 217, 316, 430, 750, 1093]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0"]
+    y-axis "Pruebas aprobadas históricamente" 0 --> 1600
+    bar [45, 105, 217, 316, 430, 750, 1093, 1474]
 ```
 
 La cantidad de pruebas constituye
@@ -2927,7 +2934,7 @@ completa de cobertura o calidad.
 - Identidad visual de copas y logotipos de equipos pendientes.
 - Validación visual específica de WEBP pendiente.
 - Compactación adicional del selector global no implementada; el recorte observado se atribuyó al zoom del emulador.
-- Integración de inscripciones y zonas con partidos, fixtures y otras entidades deportivas posteriores pendiente.
+- Integración de inscripciones y zonas con fixture implementada; resultados, estadísticas y demás entidades deportivas posteriores pendientes.
 - Reglamentos de edad pendientes.
 - Entidades deportivas restantes pendientes.
 - Motor disciplinario pendiente.
@@ -2941,10 +2948,10 @@ completa de cobertura o calidad.
 
 ### 18.12. Estado actual
 
-Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
-HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
-Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
+Versión local: **v0.9.0**. Última versión publicada: **v0.8.0** (`33d211c`).
+HU-011 — Jornadas y fixture: desarrollo, validación técnica y CHECK funcional (18/18) completados; cierre documental y Git pendientes.
+ETAPAS 02 y 03 finalizadas. ETAPA 04 — Jornadas, fixture y partidos en curso.
+Próximo incremento: HU-012 — Programación de partidos (v0.10.0); HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
 La jerarquía TORNEO → EDICIÓN → CATEGORÍA conserva sus relaciones
 restrictivas e identidad visual opcional por nivel.
 
@@ -3094,6 +3101,54 @@ Las claves foráneas son restrictivas en eliminación y actualización. La relac
 La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
 
 Las reglas de partidos, clasificaciones, copas y disciplina se conservan como requisitos de etapas posteriores; no se declaran implementadas por HU-010.
+
+
+### 18.17. Verificación de HU-011 — Jornadas y fixture
+
+La jornada pertenece a una categoría; la numeración es independiente de otras categorías, admite huecos y no requiere fechas, horarios o cancha. Se admite zona única, zonas desiguales, jornadas exclusivamente interzonales, equipos libres, enfrentamientos repetidos en jornadas distintas y carga progresiva durante la competición. No hay generación automática ni límite deportivo fijo de jornadas (el identificador y número se limitan al rango INT positivo).
+
+| Entidad | Claves y restricciones |
+|---|---|
+| `jornadas` | `id` PK; `categoria_id` FK; `numero` INT positivo; UNIQUE (`categoria_id`, `numero`) y (`id`, `categoria_id`) |
+| `partidos` | `id` PK; `categoria_id`, `jornada_id`; FK (`jornada_id`, `categoria_id`) a jornadas; UNIQUE (`id`, `categoria_id`, `jornada_id`); estado NO_INICIADO, EN_JUEGO o FINALIZADO |
+| `participaciones_partidos` | PK (`partido_id`, `condicion`); UNIQUE (`categoria_id`, `jornada_id`, `equipo_id`); FK compuesta al partido, inscripción y zona de la categoría; condición LOCAL o VISITANTE |
+
+Todas las tablas incluyen fechas de creación y actualización, usan InnoDB y claves foráneas restrictivas. El servicio crea exactamente dos participaciones distintas por partido; los registros de zona conservan la referencia de la participación, no un nombre congelado. Un encuentro es ZONAL cuando ambas zonas coinciden e INTERZONAL cuando difieren.
+
+#### Reglas operativas
+
+- Un equipo juega como máximo un partido por jornada y categoría. No se enfrenta consigo mismo. Para altas y cambios efectivos se exige inscripción vigente y asignación de zona dentro del contexto.
+- Un equipo retirado conserva sus partidos y no participa en altas nuevas. Un equipo globalmente archivado con inscripción vigente conserva su elegibilidad si cumple las demás condiciones.
+- La eliminación de una inscripción o zona referenciada queda protegida. Por decisión conservadora de HU-011, no se traslada ni desasigna un equipo con partidos registrados en esa categoría. El tratamiento de sus futuros encuentros tras un retiro se definirá en la gestión de resultados.
+- Solo se modifican y eliminan encuentros NO_INICIADO. Se permite renumerar jornadas sin encuentros iniciados o finalizados; solo se eliminan jornadas vacías. Para cambiar de jornada un partido pendiente, eliminar y recrear.
+- Las categorías históricas permiten consulta y no escrituras. La independencia entre categorías se comprueba tanto en servicios como en claves compuestas.
+- La carga Excel respeta todas estas restricciones, no sustituye partidos existentes y crea jornadas faltantes únicamente al confirmar. No crea inscripciones, zonas o equipos.
+
+HU-011 no incorpora calendarios, horarios, resultados, goles, expulsiones, puntos, W.O., tablas, clasificación a copas ni disciplina. Los estados EN_JUEGO y FINALIZADO se contemplan para proteger registros; su gestión deportiva se implementará en HU-013. Los requisitos deportivos de las siguientes etapas conservan su vigencia.
+
+| Control de HU-011 | Resultado |
+|---|---|
+| Backend — regresión estándar final del bloque 10 | 1408 detectadas, 1399 aprobadas, 9 omitidas por configuración, 0 fallidas (2873,6483 ms) |
+| Frontend — `fixtureExcel.test.js` | 66/66 aprobadas (166,1992 ms) |
+| Integración nueva de fixture | 1/1 aprobada en `altosistemahu004test`, puerto 3001 (2551,1655 ms) |
+| Integraciones anteriores | 8 aprobadas en HU-010; no se repitieron conjuntamente en HU-011 |
+| Total histórico de pruebas únicas | 1474 (1465 unitarias y 9 integraciones); 1466 aprobadas durante HU-011 en ejecuciones separadas |
+| Incremento respecto de HU-010 | 381: 314 unitarias backend, 66 unitarias frontend, 1 integración |
+| Migración 008 | Aplicada en principal y aislada; instalación limpia 8/8 e idempotencia verificadas |
+| ESLint frontend | Sin errores ni advertencias |
+| Auditorías npm | 0 vulnerabilidades detectadas en ambos proyectos al momento de ejecución |
+| Builds Vite | 3,21 s; repetición posterior al ajuste CSS: 3,09 s; DT-001 no bloqueante |
+| Arranques locales | Backend 3000, MySQL y sesiones ONLINE; frontend 5173 operativo |
+| CHECK funcional | 18/18, por capturas y confirmaciones del administrador |
+| Evidencias | 6 nuevas, 77 a 82; 82 acumuladas |
+| Limpieza | Administrador confirma eliminación de todo el contexto de prueba; no se dispone de consulta SQL posterior |
+| Versionado | Paquetes, lockfiles y constantes actualizados a 0.9.0 por el administrador |
+| Git | Pendiente de commit y push de HU-011 |
+
+Los recuentos no incluyen los controles internos ni las repeticiones de una misma prueba.
+La última compilación y los arranques verificados precedieron al versionado final.
+No se acredita restauración efectiva del respaldo, prueba en teléfono físico, auditoría formal de accesibilidad ni prueba de carga.
+DT-001 permanece abierta: chunk de producción superior a 500 kB; se recomienda división de código antes del despliegue, sin ocultar la advertencia.
 
 ---
 

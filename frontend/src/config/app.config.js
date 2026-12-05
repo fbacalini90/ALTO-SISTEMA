@@ -2,7 +2,7 @@ export const APP_CONFIG = Object.freeze({
 
     nombre: 'ALTO-SISTEMA',
 
-    version: '0.8.0',
+    version: '0.9.0',
 
     descripcion: 'Sistema integral de gestión deportiva',
 

@@ -1,0 +1,1242 @@
+/* ==================================================
+   ALTO-SISTEMA
+   HU-011 — JORNADAS Y FIXTURE
+   ESTILOS DEL MODULO PARTIDOS
+   ================================================== */
+
+
+/* ==================================================
+   ESTRUCTURA GENERAL
+   ================================================== */
+
+.partidos-page {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    container-name: partidos;
+    container-type: inline-size;
+}
+
+.partidos-page > *,
+.partidos-pestana-panel,
+.gestion-fixture,
+.gestion-fixture > *,
+.fixture-paneles > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.partidos-page,
+.fixture-dialogo {
+    overflow-wrap: anywhere;
+}
+
+.partidos-page svg,
+.fixture-dialogo svg {
+    flex-shrink: 0;
+}
+
+
+/* ==================================================
+   PESTANAS
+   ================================================== */
+
+.partidos-pestanas {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: var(--space-2);
+    background: var(--color-sidebar);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.partidos-pestana {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: var(--button-min-height);
+    padding: var(--space-3);
+    background: transparent;
+    color: var(--color-text-secondary);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast);
+}
+
+.partidos-pestana svg {
+    width: var(--icon-size-md);
+    height: var(--icon-size-md);
+}
+
+.partidos-pestana span {
+    min-width: 0;
+}
+
+.partidos-pestana:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.partidos-pestana-activa,
+.partidos-pestana-activa:hover:not(:disabled) {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.partidos-pestana-panel[hidden] {
+    display: none;
+}
+
+.partidos-pestanas-aviso {
+    color: var(--color-warning);
+    font-size: var(--font-size-sm);
+}
+
+.partidos-pendiente {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-10) var(--space-4);
+    background: var(--color-sidebar);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+}
+
+.partidos-pendiente > svg {
+    color: var(--color-primary-light);
+}
+
+
+/* ==================================================
+   BOTONES
+   ================================================== */
+
+.fixture-boton,
+.fixture-boton-icono,
+.fixture-dialogo-cerrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: var(--button-min-height);
+    max-width: 100%;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-family: var(--font-body);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    white-space: normal;
+    cursor: pointer;
+    transition:
+        background-color var(--transition-fast),
+        border-color var(--transition-fast);
+}
+
+.fixture-boton {
+    padding: var(--space-3) var(--space-4);
+}
+
+.fixture-boton-icono,
+.fixture-dialogo-cerrar {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: var(--space-2);
+}
+
+.fixture-boton--primario {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.fixture-boton--primario:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+}
+
+.fixture-boton--secundario:hover:not(:disabled),
+.fixture-boton-icono:hover:not(:disabled),
+.fixture-dialogo-cerrar:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+    border-color: var(--color-border-hover);
+}
+
+.fixture-boton--peligro,
+.fixture-boton-icono--peligro {
+    color: var(--color-danger-text);
+    background: var(--color-danger-background);
+    border-color: var(--color-danger-border);
+}
+
+.fixture-boton--peligro:hover:not(:disabled),
+.fixture-boton-icono--peligro:hover:not(:disabled) {
+    background: var(--color-danger);
+    border-color: var(--color-danger);
+    color: var(--color-on-primary);
+}
+
+.fixture-boton:disabled,
+.fixture-boton-icono:disabled,
+.fixture-dialogo-cerrar:disabled,
+.partidos-pestana:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* ==================================================
+   GESTION GENERAL DEL FIXTURE
+   ================================================== */
+
+.gestion-fixture {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    width: 100%;
+}
+
+.fixture-seccion-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.fixture-seccion-titulo {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    flex: 1 1 180px;
+    min-width: 0;
+}
+
+.fixture-seccion-titulo > svg {
+    color: var(--color-primary-light);
+    margin-top: var(--space-1);
+}
+
+.fixture-seccion-titulo > div {
+    min-width: 0;
+}
+
+.fixture-seccion-titulo p {
+    margin-top: var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.fixture-partidos-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fixture-cabecera-general {
+    padding: var(--space-5);
+    background: var(--color-sidebar);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+
+/* ==================================================
+   INDICADORES
+   ================================================== */
+
+.fixture-indicadores {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.fixture-indicador {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.fixture-indicador > span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-label);
+}
+
+.fixture-indicador > strong {
+    color: var(--color-text);
+    font-family: var(--font-numeric);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--line-height-tight);
+}
+
+.fixture-indicador:nth-child(4) > strong {
+    color: var(--color-warning);
+}
+
+.fixture-indicador:nth-child(5) > strong {
+    color: var(--color-success);
+}
+
+
+/* ==================================================
+   DISTRIBUCION DE PANELES
+   ================================================== */
+
+.fixture-paneles {
+    display: grid;
+    grid-template-columns:
+        minmax(260px, 0.85fr)
+        minmax(0, 1.65fr);
+    align-items: start;
+    gap: var(--space-4);
+}
+
+.fixture-jornadas,
+.fixture-partidos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--color-sidebar);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+
+/* ==================================================
+   LISTADO DE JORNADAS
+   ================================================== */
+
+.fixture-jornadas-listado,
+.fixture-partidos-listado,
+.fixture-importacion-filas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fixture-jornada {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.fixture-jornada--seleccionada {
+    background: var(--color-primary-muted);
+    border-color: var(--color-primary-light);
+    border-left: 3px solid var(--color-primary);
+}
+
+.fixture-jornada-seleccion {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    min-width: 0;
+    min-height: var(--button-min-height);
+    padding: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.fixture-jornada-seleccion:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+}
+
+.fixture-jornada-seleccion > strong {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+}
+
+.fixture-jornada-seleccion > span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
+}
+
+.fixture-jornada-estados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+}
+
+.fixture-jornada-estados > span {
+    font-size: var(--font-size-xs);
+}
+
+.fixture-jornada-acciones {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-1);
+}
+
+
+/* ==================================================
+   RESUMEN Y LISTADO DE PARTIDOS
+   ================================================== */
+
+.fixture-partidos-resumen,
+.fixture-importacion-resumen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.fixture-partidos-resumen > span,
+.fixture-importacion-resumen > span {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-3);
+    color: var(--color-text-secondary);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-xs);
+}
+
+.fixture-partidos-resumen strong,
+.fixture-importacion-resumen strong {
+    color: var(--color-text);
+    font-size: var(--font-size-xl);
+    font-variant-numeric: tabular-nums;
+}
+
+.fixture-partido {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.fixture-partido-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.fixture-partido-tipo,
+.fixture-partido-estado,
+.fixture-partido-retirado {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-sidebar);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+.fixture-partido-tipo--interzonal {
+    background: var(--color-primary-muted);
+    color: var(--color-primary-light);
+    border-color: var(--color-primary);
+}
+
+.fixture-partido-estado--en_juego {
+    background: var(--color-warning-background);
+    color: var(--color-warning);
+    border-color: var(--color-warning-border);
+}
+
+.fixture-partido-estado--finalizado {
+    background: var(--color-success-background);
+    color: var(--color-success);
+    border-color: var(--color-success-border);
+}
+
+.fixture-partido-retirado {
+    align-self: flex-start;
+    color: var(--color-danger-text);
+    background: var(--color-danger-background);
+    border-color: var(--color-danger-border);
+}
+
+.fixture-partido-enfrentamiento {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--space-8);
+    position: relative;
+}
+
+.fixture-partido-enfrentamiento::after {
+    content: 'VS.';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-semibold);
+    pointer-events: none;
+}
+
+.fixture-partido-equipo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.fixture-partido-equipo--visitante {
+    text-align: right;
+}
+
+.fixture-partido-equipo--visitante .fixture-partido-retirado {
+    align-self: flex-end;
+}
+
+.fixture-partido-condicion {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-label);
+}
+
+.fixture-partido-equipo > strong {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+    line-height: var(--line-height-heading);
+}
+
+.fixture-partido-zona {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.fixture-partido-acciones {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* ==================================================
+   EQUIPOS SIN PARTIDO
+   ================================================== */
+
+.fixture-equipos-disponibles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.fixture-equipos-disponibles > ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fixture-equipos-disponibles li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.fixture-equipos-disponibles li:last-child {
+    border-bottom: 0;
+}
+
+.fixture-equipos-disponibles li > strong {
+    flex: 1 1 120px;
+    min-width: 0;
+    font-size: var(--font-size-sm);
+}
+
+.fixture-equipos-disponibles li > span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+
+/* ==================================================
+   ESTADOS Y MENSAJES
+   ================================================== */
+
+.fixture-estado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-8) var(--space-3);
+    color: var(--color-text-secondary);
+    text-align: center;
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border-hover);
+    border-radius: var(--radius-md);
+}
+
+.fixture-estado > strong {
+    color: var(--color-text);
+}
+
+.fixture-estado p {
+    font-size: var(--font-size-sm);
+}
+
+.fixture-estado--error {
+    color: var(--color-danger-text);
+    border-color: var(--color-danger-border);
+}
+
+.fixture-aviso-lectura,
+.fixture-formulario-error,
+.fixture-importacion-valida {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-3);
+    font-size: var(--font-size-sm);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+}
+
+.fixture-aviso-lectura {
+    background: var(--color-warning-background);
+    color: var(--color-warning);
+    border-color: var(--color-warning-border);
+}
+
+.fixture-formulario-error {
+    background: var(--color-danger-background);
+    color: var(--color-danger-text);
+    border-color: var(--color-danger-border);
+}
+
+.fixture-importacion-valida {
+    background: var(--color-success-background);
+    color: var(--color-success);
+    border-color: var(--color-success-border);
+}
+
+.fixture-icono-cargando {
+    animation: fixture-girar 900ms linear infinite;
+}
+
+@keyframes fixture-girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==================================================
+   DIALOGOS
+   ================================================== */
+
+.fixture-dialogo {
+    position: fixed;
+    inset: 0;
+    width: calc(100% - 32px);
+    max-width: 560px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    min-width: 0;
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    background: var(--color-sidebar);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-hover);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+}
+
+.fixture-dialogo::backdrop {
+    background: var(--color-overlay);
+}
+
+.fixture-dialogo > form {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-height: calc(100vh - 34px);
+    max-height: calc(100dvh - 34px);
+}
+
+.partido-formulario {
+    max-width: 760px;
+}
+
+.fixture-importacion {
+    max-width: 920px;
+}
+
+.fixture-dialogo-cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-shrink: 0;
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.fixture-dialogo-identidad {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.fixture-dialogo-identidad > div:last-child {
+    min-width: 0;
+}
+
+.fixture-dialogo-identidad p {
+    margin-top: var(--space-1);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+}
+
+.fixture-dialogo-icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    background: var(--color-primary-muted);
+    color: var(--color-primary-light);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+}
+
+.fixture-dialogo-icono--peligro {
+    background: var(--color-danger-background);
+    color: var(--color-danger-text);
+    border-color: var(--color-danger-border);
+}
+
+.fixture-dialogo-cuerpo {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+    min-height: 0;
+    padding: var(--space-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.fixture-dialogo-cuerpo > * {
+    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.fixture-dialogo-acciones {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    flex-shrink: 0;
+    padding: var(--space-4);
+    background: var(--color-sidebar);
+    border-top: 1px solid var(--color-border);
+}
+
+
+/* ==================================================
+   FORMULARIOS
+   ================================================== */
+
+.fixture-formulario-campo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.fixture-formulario-campo > label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-label);
+}
+
+.fixture-formulario-campo input,
+.fixture-formulario-campo select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: var(--input-min-height);
+    padding: var(--space-3);
+    color: var(--color-text);
+    background: var(--color-input);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: var(--font-size-md);
+}
+
+.fixture-formulario-campo input:focus,
+.fixture-formulario-campo select:focus {
+    outline: none;
+    border-color: var(--color-border-focus);
+    box-shadow: var(--shadow-focus);
+}
+
+.fixture-formulario-campo input[aria-invalid="true"] {
+    border-color: var(--color-danger);
+}
+
+.fixture-formulario-campo input:disabled,
+.fixture-formulario-campo select:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.fixture-formulario-campo input[type="file"] {
+    padding: var(--space-2);
+    font-size: var(--font-size-sm);
+}
+
+.fixture-formulario-campo input::file-selector-button {
+    min-height: 44px;
+    max-width: 100%;
+    margin-right: var(--space-2);
+    padding: var(--space-2);
+    background: var(--color-surface-active);
+    color: var(--color-text);
+    border: 1px solid var(--color-border-hover);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.fixture-formulario-entrada {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.fixture-formulario-entrada > svg {
+    color: var(--color-text-secondary);
+}
+
+.fixture-formulario-entrada > input {
+    flex: 1 1 0;
+}
+
+.fixture-formulario-ayuda {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-normal);
+}
+
+.fixture-formulario-vista-previa {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.fixture-formulario-vista-previa > span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+.fixture-formulario-vista-previa > strong {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+}
+
+
+/* ==================================================
+   CARGA INDIVIDUAL Y MULTIPLE
+   ================================================== */
+
+.fixture-enfrentamiento {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.fixture-enfrentamiento > legend {
+    max-width: 100%;
+    padding: 0 var(--space-2);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-bold);
+}
+
+.fixture-enfrentamiento-equipos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.fixture-enfrentamiento-pie {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+
+/* ==================================================
+   IMPORTACION EXCEL
+   ================================================== */
+
+.fixture-importacion-paso {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.fixture-importacion-paso > h3 {
+    color: var(--color-primary-light);
+}
+
+.fixture-importacion-paso > .fixture-boton {
+    align-self: flex-start;
+}
+
+.fixture-importacion-fila {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-3);
+    background: var(--color-sidebar);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.fixture-importacion-fila--error {
+    border-color: var(--color-danger-border);
+}
+
+.fixture-importacion-fila-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+}
+
+.fixture-importacion-fila-cabecera > strong {
+    color: var(--color-text);
+}
+
+.fixture-importacion-cruce {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.fixture-importacion-cruce > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.fixture-importacion-cruce > div > span {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+}
+
+.fixture-importacion-cruce > div > strong {
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+}
+
+.fixture-importacion-cruce > div:last-child {
+    text-align: right;
+}
+
+.fixture-importacion-errores {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-8);
+    background: var(--color-danger-background);
+    color: var(--color-danger-text);
+    border: 1px solid var(--color-danger-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+}
+
+.fixture-importacion-fila > .fixture-importacion-valida {
+    padding: var(--space-2);
+    font-size: var(--font-size-xs);
+}
+
+
+/* ==================================================
+   RESPONSIVE — CONTENEDOR DEL MODULO
+   ================================================== */
+
+@container partidos (max-width: 960px) {
+    .fixture-paneles {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fixture-indicadores {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container partidos (max-width: 560px) {
+    .partidos-pestana {
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 3px;
+        font-size: 11px;
+        letter-spacing: 0;
+    }
+
+    .partidos-pestana span {
+        white-space: nowrap;
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    .fixture-indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fixture-indicador {
+        padding: var(--space-3);
+    }
+
+    .fixture-seccion-cabecera {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .fixture-seccion-titulo {
+        flex: 0 1 auto;
+    }
+
+    .fixture-partidos-acciones {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fixture-cabecera-general,
+    .fixture-jornadas,
+    .fixture-partidos {
+        padding: var(--space-3);
+    }
+
+    .fixture-partido {
+        padding: var(--space-3);
+    }
+
+    .fixture-partido-equipo > strong {
+        font-size: var(--font-size-lg);
+    }
+}
+
+@container partidos (max-width: 400px) {
+    .fixture-indicadores {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fixture-indicador {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .fixture-jornada-acciones {
+        flex-direction: column;
+    }
+
+    .fixture-jornada-seleccion > strong {
+        font-size: var(--font-size-lg);
+    }
+
+    .fixture-partido-tipo,
+    .fixture-partido-estado {
+        font-size: 11px;
+    }
+}
+
+
+/* ==================================================
+   RESPONSIVE — DIALOGOS Y PANTALLAS PEQUENAS
+   ================================================== */
+
+@media (max-width: 600px) {
+    .fixture-enfrentamiento-equipos {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .fixture-dialogo-cuerpo {
+        padding: var(--space-3);
+    }
+
+    .fixture-enfrentamiento,
+    .fixture-importacion-paso {
+        padding: var(--space-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .fixture-dialogo {
+        width: calc(100% - 16px);
+        max-height: calc(100vh - 16px);
+        max-height: calc(100dvh - 16px);
+    }
+
+    .fixture-dialogo > form {
+        max-height: calc(100vh - 18px);
+        max-height: calc(100dvh - 18px);
+    }
+
+    .fixture-dialogo-cabecera {
+        padding: var(--space-3);
+        gap: var(--space-2);
+    }
+
+    .fixture-dialogo-identidad {
+        gap: var(--space-2);
+    }
+
+    .fixture-dialogo-identidad h2 {
+        font-size: var(--font-size-lg);
+    }
+
+    .fixture-dialogo-acciones {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-3);
+    }
+
+    .fixture-importacion-paso > .fixture-boton {
+        align-self: stretch;
+    }
+
+    .fixture-dialogo-icono {
+        display: none;
+    }
+}
+
+@media (max-height: 420px) {
+    .fixture-dialogo > form {
+        max-height: none;
+    }
+
+    .fixture-dialogo-cuerpo {
+        overflow: visible;
+    }
+}
+
+
+/* ==================================================
+   ACCESIBILIDAD
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .partidos-page *,
+    .fixture-dialogo * {
+        transition: none !important;
+    }
+
+    .fixture-icono-cargando {
+        animation: none;
+    }
+}

@@ -20,6 +20,7 @@ let contextos;
 let equipos;
 let inscripciones;
 let asignacionesZonas;
+let participacionesPartidos;
 let llamadas;
 let fallos;
 let siguienteId;
@@ -567,6 +568,27 @@ const repositorioSimulado = {
         return 1;
     },
 
+    async buscarParticipacionPartidoParaActualizar(
+        categoriaId,
+        equipoId,
+        conexion
+    ) {
+        verificarConexion(conexion);
+
+        registrar(
+            'buscarParticipacionPartidoParaActualizar',
+            [categoriaId, equipoId]
+        );
+
+        return copiar(
+            participacionesPartidos.find(
+                participacion =>
+                    participacion.categoria_id === categoriaId &&
+                    participacion.equipo_id === equipoId
+            )
+        );
+    },    
+
     async buscarAsignacionZonaParaActualizar(
         categoriaId,
         equipoId,
@@ -674,6 +696,7 @@ const {
 
 beforeEach(() => {
     asignacionesZonas = [];
+    participacionesPartidos = [];
     llamadas = [];
 
     fallos = Object.create(null);
@@ -2783,6 +2806,11 @@ test('La eliminación respeta el orden de bloqueo establecido', async () => {
 
     verificarOrden(
         'bloquearInscripcion',
+        'buscarParticipacionPartidoParaActualizar'
+    );
+
+    verificarOrden(
+        'buscarParticipacionPartidoParaActualizar',
         'buscarAsignacionZonaParaActualizar'
     );
 
@@ -2790,6 +2818,8 @@ test('La eliminación respeta el orden de bloqueo establecido', async () => {
         'buscarAsignacionZonaParaActualizar',
         'eliminar'
     );
+
+    verificarOrden('eliminar', 'commit')
 });
 
 
@@ -3350,6 +3380,157 @@ test('No elimina la inscripción si falla inesperadamente la consulta de zona', 
     );
 
     assert.ok(buscarInscripcion(100, 10));
+    assert.equal(cantidadLlamadas('eliminar'), 0);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 0);
+});
+
+/* ==================================================
+   17 - DEPENDENCIAS DEL FIXTURE (HU-011)
+   ================================================== */
+
+function agregarParticipacion(equipoId = 1, categoriaId = 100) {
+    participacionesPartidos.push({
+        partido_id: 500,
+        categoria_id: categoriaId,
+        jornada_id: 1000,
+        equipo_id: equipoId,
+        zona_id: 50,
+        condicion: 'LOCAL'
+    });
+}
+
+for (const caso of [
+    { id: 10, equipoId: 1, estado: 'INSCRIPTO' },
+    { id: 11, equipoId: 2, estado: 'RETIRADO' }
+]) {
+    test(`Impide eliminar una inscripción ${caso.estado} con partidos asociados`, async () => {
+        agregarParticipacion(caso.equipoId);
+        const anteriores = inscripciones.map(copiar);
+        const participacionesAnteriores = participacionesPartidos.map(copiar);
+
+        await assert.rejects(
+            () => eliminarInscripcion(1, 10, 100, caso.id),
+            error => {
+                assert.ok(error instanceof InscripcionError);
+                assert.equal(error.status, 409);
+                assert.match(error.message, /partidos asociados al fixture/);
+                assert.ok(error.message.includes(buscarEquipo(caso.equipoId).nombre));
+                return true;
+            }
+        );
+
+        assert.equal(cantidadLlamadas('eliminar'), 0);
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 0);
+        assert.deepEqual(inscripciones, anteriores);
+        assert.deepEqual(participacionesPartidos, participacionesAnteriores);
+    });
+}
+
+for (const caso of [
+    { nombre: 'otra categoría', equipoId: 1, categoriaId: 101, inscripcionId: 13 },
+    { nombre: 'otro equipo', equipoId: 2, categoriaId: 100, inscripcionId: 11 }
+]) {
+    test(`Un partido de ${caso.nombre} no impide eliminar la inscripción local`, async () => {
+        agregarParticipacion(caso.equipoId, caso.categoriaId);
+        const anteriores = participacionesPartidos.map(copiar);
+
+        await eliminarInscripcion(1, 10, 100, 10);
+
+        assert.equal(buscarInscripcion(100, 10), undefined);
+        assert.ok(buscarInscripcion(caso.categoriaId, caso.inscripcionId));
+        assert.deepEqual(participacionesPartidos, anteriores);
+        assert.equal(cantidadLlamadas('commit'), 1);
+    });
+}
+
+test('Permite eliminar la inscripción después de liberar partidos y zona', async () => {
+    agregarParticipacion();
+    asignacionesZonas.push({ equipo_id: 1, categoria_id: 100, zona_id: 50 });
+
+    await esperarError(() => eliminarInscripcion(1, 10, 100, 10), 409);
+
+    // Simula operaciones previas confirmadas de eliminación
+    // de partidos pendientes y desasignación.
+    participacionesPartidos = [];
+    asignacionesZonas = [];
+
+    await eliminarInscripcion(1, 10, 100, 10);
+
+    assert.equal(buscarInscripcion(100, 10), undefined);
+    assert.ok(buscarEquipo(1));
+    assert.equal(cantidadLlamadas('eliminar'), 1);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 1);
+});
+
+test('Retiro y reincorporación conservan los partidos y la zona originales', async () => {
+    agregarParticipacion();
+    asignacionesZonas.push({ equipo_id: 1, categoria_id: 100, zona_id: 50 });
+    const partidosAnteriores = participacionesPartidos.map(copiar);
+    const zonasAnteriores = asignacionesZonas.map(copiar);
+
+    assert.equal((await retirar(10)).estado, 'RETIRADO');
+    assert.deepEqual(participacionesPartidos, partidosAnteriores);
+    assert.deepEqual(asignacionesZonas, zonasAnteriores);
+
+    const reincorporado = await reincorporar(10);
+    assert.equal(reincorporado.id, 10);
+    assert.equal(reincorporado.estado, 'INSCRIPTO');
+    assert.deepEqual(participacionesPartidos, partidosAnteriores);
+    assert.deepEqual(asignacionesZonas, zonasAnteriores);
+    assert.equal(cantidadLlamadas('crear'), 0);
+    assert.equal(cantidadLlamadas('eliminar'), 0);
+});
+
+test('Verifica la dependencia de partidos antes que la de zona', async () => {
+    agregarParticipacion();
+    asignacionesZonas.push({ equipo_id: 1, categoria_id: 100, zona_id: 50 });
+
+    await assert.rejects(
+        () => eliminarInscripcion(1, 10, 100, 10),
+        error => {
+            assert.ok(error instanceof InscripcionError);
+            assert.equal(error.status, 409);
+            assert.match(error.message, /partidos asociados al fixture/);
+            return true;
+        }
+    );
+
+    assert.equal(cantidadLlamadas('buscarParticipacionPartidoParaActualizar'), 1);
+    assert.equal(cantidadLlamadas('buscarAsignacionZonaParaActualizar'), 0);
+    assert.equal(cantidadLlamadas('eliminar'), 0);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 0);
+});
+
+for (const codigo of ['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT']) {
+    test(`Protege la eliminación ante conflictos de partidos: ${codigo}`, async () => {
+        const anteriores = inscripciones.map(copiar);
+        simularErrorMySQL('buscarParticipacionPartidoParaActualizar', codigo);
+
+        await esperarError(() => eliminarInscripcion(1, 10, 100, 10), 409);
+
+        assert.deepEqual(inscripciones, anteriores);
+        assert.equal(cantidadLlamadas('eliminar'), 0);
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 0);
+    });
+}
+
+test('No elimina la inscripción si falla inesperadamente la consulta de partidos', async () => {
+    const errorOriginal = new Error('Fallo al consultar participaciones deportivas');
+    fallos.buscarParticipacionPartidoParaActualizar = errorOriginal;
+    const anteriores = inscripciones.map(copiar);
+
+    await assert.rejects(
+        () => eliminarInscripcion(1, 10, 100, 10),
+        error => error === errorOriginal
+    );
+
+    assert.deepEqual(inscripciones, anteriores);
+    assert.equal(cantidadLlamadas('buscarAsignacionZonaParaActualizar'), 0);
     assert.equal(cantidadLlamadas('eliminar'), 0);
     assert.equal(cantidadLlamadas('rollback'), 1);
     assert.equal(cantidadLlamadas('commit'), 0);

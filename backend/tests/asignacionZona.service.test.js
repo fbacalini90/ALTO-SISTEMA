@@ -21,6 +21,7 @@ let equipos;
 let zonas;
 let inscripciones;
 let asignaciones;
+let participacionesPartidos;
 let llamadas;
 let fallos;
 let respuestas;
@@ -578,6 +579,26 @@ const repositorioSimulado = {
         );
     },
 
+    async buscarParticipacionPartidoParaActualizar(
+        categoriaId,
+        equipoId,
+        conexion
+    ) {
+        verificarConexion(conexion);
+
+        registrar(
+            'buscarParticipacionPartidoParaActualizar',
+            [categoriaId, equipoId]
+        );
+
+        return copiar(
+            participacionesPartidos.find(
+                participacion =>
+                    participacion.categoria_id === categoriaId &&
+                    participacion.equipo_id === equipoId
+            )
+        );
+    },
 
     async crear(
         categoriaId,
@@ -797,6 +818,7 @@ const {
    ================================================== */
 
 beforeEach(() => {
+    participacionesPartidos = [];
     llamadas = [];
 
     fallos = Object.create(null);
@@ -3123,6 +3145,11 @@ test('El traslado respeta el orden de bloqueo establecido', async () => {
 
     verificarOrden(
         'bloquearAsignacion',
+        'buscarParticipacionPartidoParaActualizar'
+    );
+
+    verificarOrden(
+        'buscarParticipacionPartidoParaActualizar',
         'trasladar'
     );
 
@@ -3182,6 +3209,11 @@ test('La desasignación respeta el orden de bloqueo establecido', async () => {
 
     verificarOrden(
         'bloquearAsignacion',
+        'buscarParticipacionPartidoParaActualizar'
+    );
+
+    verificarOrden(
+        'buscarParticipacionPartidoParaActualizar',
         'eliminar'
     );
 
@@ -3467,5 +3499,224 @@ test('Devuelve indicadores en cero para una competición vacía', async () => {
             sin_asignar: 0,
             retirados_asignados: 0
         }
+    );
+});
+
+/* ==================================================
+   16 - DEPENDENCIAS DEL FIXTURE (HU-011)
+   ================================================== */
+
+function agregarParticipacion(equipoId = 1, categoriaId = 100) {
+    participacionesPartidos.push({
+        partido_id: 500,
+        categoria_id: categoriaId,
+        jornada_id: 1000,
+        equipo_id: equipoId,
+        zona_id: categoriaId === 101 ? 52 : 50,
+        condicion: 'LOCAL'
+    });
+}
+
+for (const [accion, operar] of [
+    ['trasladar', trasladar],
+    ['desasignar', desasignar]
+]) {
+    test(`Impide ${accion} un equipo con partidos asociados`, async () => {
+        agregarParticipacion();
+
+        const anteriores = asignaciones.map(copiar);
+        const inscripcionesAnteriores = inscripciones.map(copiar);
+        const partidosAnteriores = participacionesPartidos.map(copiar);
+
+        await esperarError(
+            () => operar(),
+            409,
+            new RegExp(`No se puede ${accion} al equipo LOS PIBES.*partidos asociados al fixture`)
+        );
+
+        verificarSinEscrituras();
+
+        assert.deepEqual(asignaciones, anteriores);
+        assert.deepEqual(inscripciones, inscripcionesAnteriores);
+        assert.deepEqual(participacionesPartidos, partidosAnteriores);
+
+        assert.equal(
+            cantidadLlamadas('buscarParticipacionPartidoParaActualizar'),
+            1
+        );
+
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 0);
+    });
+
+
+    for (const caso of [
+        {
+            nombre: 'otra categoría',
+            equipoId: 1,
+            categoriaId: 101
+        },
+        {
+            nombre: 'otro equipo',
+            equipoId: 2,
+            categoriaId: 100
+        }
+    ]) {
+        test(`Permite ${accion} si los partidos pertenecen a ${caso.nombre}`, async () => {
+            agregarParticipacion(
+                caso.equipoId,
+                caso.categoriaId
+            );
+
+            const anteriores = participacionesPartidos.map(copiar);
+
+            const resultado = await operar();
+
+            assert.equal(
+                resultado.zona_id,
+                accion === 'trasladar' ? 51 : null
+            );
+
+            assert.deepEqual(
+                participacionesPartidos,
+                anteriores
+            );
+
+            assert.ok(
+                buscarAsignacion(
+                    caso.categoriaId,
+                    caso.equipoId
+                )
+            );
+
+            assert.equal(cantidadLlamadas('commit'), 1);
+        });
+    }
+
+
+    test(`Permite ${accion} después de eliminar la última dependencia del fixture`, async () => {
+        agregarParticipacion();
+
+        await esperarError(
+            () => operar(),
+            409,
+            /partidos asociados al fixture/
+        );
+
+        // Simula la eliminación previa y confirmada
+        // de un partido pendiente.
+
+        participacionesPartidos = [];
+
+        const resultado = await operar();
+
+        assert.equal(
+            resultado.zona_id,
+            accion === 'trasladar' ? 51 : null
+        );
+
+        assert.ok(buscarInscripcion(100, 1));
+
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 1);
+    });
+
+
+    test(`Conserva la restricción de equipo retirado al ${accion}`, async () => {
+        agregarParticipacion(2);
+
+        const anteriores = asignaciones.map(copiar);
+
+        await esperarError(
+            () => operar(2),
+            409,
+            /está retirado/
+        );
+
+        verificarSinEscrituras();
+
+        assert.deepEqual(asignaciones, anteriores);
+
+        assert.equal(
+            cantidadLlamadas('buscarParticipacionPartidoParaActualizar'),
+            0
+        );
+    });
+
+
+    for (const codigo of [
+        'ER_LOCK_DEADLOCK',
+        'ER_LOCK_WAIT_TIMEOUT'
+    ]) {
+        test(`Protege ${accion} ante conflictos de partidos: ${codigo}`, async () => {
+            const anteriores = asignaciones.map(copiar);
+
+            simularErrorMySQL(
+                'buscarParticipacionPartidoParaActualizar',
+                codigo
+            );
+
+            await esperarError(
+                () => operar(),
+                409
+            );
+
+            verificarSinEscrituras();
+
+            assert.deepEqual(asignaciones, anteriores);
+
+            assert.equal(cantidadLlamadas('rollback'), 1);
+            assert.equal(cantidadLlamadas('commit'), 0);
+        });
+    }
+
+
+    test(`No permite ${accion} si falla inesperadamente la consulta de partidos`, async () => {
+        const errorOriginal = new Error(
+            'Fallo al consultar partidos'
+        );
+
+        fallos.buscarParticipacionPartidoParaActualizar =
+            errorOriginal;
+
+        const anteriores = asignaciones.map(copiar);
+
+        await assert.rejects(
+            () => operar(),
+            error => error === errorOriginal
+        );
+
+        verificarSinEscrituras();
+
+        assert.deepEqual(asignaciones, anteriores);
+
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 0);
+    });
+}
+
+
+test('Una asignación nueva no consulta dependencias de partidos', async () => {
+    agregarParticipacion();
+
+    const anteriores = participacionesPartidos.map(copiar);
+
+    const resultado = await asignar([4]);
+
+    assert.equal(resultado.total, 1);
+
+    assert.equal(
+        buscarAsignacion(100, 4).zona_id,
+        51
+    );
+
+    assert.deepEqual(
+        participacionesPartidos,
+        anteriores
+    );
+
+    assert.equal(
+        cantidadLlamadas('buscarParticipacionPartidoParaActualizar'),
+        0
     );
 });

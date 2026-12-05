@@ -575,6 +575,30 @@ function validarZonaOrigen(
     }
 }
 
+/* ==================================================
+   PROTEGER ASIGNACION CON PARTIDOS
+   ================================================== */
+
+async function validarAusenciaDePartidos(
+    categoriaId,
+    equipo,
+    conexion,
+    accion
+) {
+    const participacion =
+        await asignacionZonaRepository.buscarParticipacionPartidoParaActualizar(
+            categoriaId,
+            equipo.id,
+            conexion
+        );
+
+    if (participacion) {
+        throw new AsignacionZonaError(
+            `No se puede ${accion} al equipo ${equipo.nombre} porque tiene partidos asociados al fixture de esta categoría.`,
+            409
+        );
+    }
+}
 
 /* ==================================================
    RECUPERAR DISTRIBUCION INDIVIDUAL
@@ -959,6 +983,12 @@ async function trasladarEquipo(
                 equipo
             );
 
+            await validarAusenciaDePartidos(
+                ids.categoriaId,
+                equipo,
+                conexion,
+                'trasladar'
+            );
 
             /* REALIZAR TRASLADO */
 
@@ -1075,9 +1105,8 @@ async function desasignarEquipo(
                 equipo
             );
 
-
             /*
-                HU-010:
+                HU-010 / HU-011:
 
                 La desasignación elimina solamente
                 la relación entre la inscripción
@@ -1087,11 +1116,17 @@ async function desasignarEquipo(
                 No elimina el equipo global.
                 No modifica su estado deportivo.
 
-                Las futuras dependencias de partidos,
-                resultados y estadísticas deberán
-                incorporar protecciones adicionales.
+                Si existen partidos asociados,
+                se bloquea la desasignación.
             */
 
+
+            await validarAusenciaDePartidos(
+                ids.categoriaId,
+                equipo,
+                conexion,
+                'desasignar'
+            );
 
             /* ELIMINAR ASIGNACION */
 

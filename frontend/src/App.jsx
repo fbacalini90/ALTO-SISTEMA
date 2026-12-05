@@ -32,6 +32,7 @@ import Torneos from './pages/Torneos';
 import Ediciones from './pages/Ediciones';
 import Categorias from './pages/Categorias';
 import Equipos from './pages/Equipos';
+import Partidos from './pages/Partidos';
 import IdentidadVisual from './pages/IdentidadVisual';
 import ModuloPendiente from './pages/ModuloPendiente';
 
@@ -52,7 +53,8 @@ import './App.css';
 
 const COMPONENTES_MODULOS = Object.freeze({
     torneos: Torneos,
-    equipos: Equipos
+    equipos: Equipos,
+    partidos: Partidos
 });
 
 

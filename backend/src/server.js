@@ -25,13 +25,21 @@ const equipoRoutes = require('./routes/equipo.routes');
 const inscripcionRoutes = require('./routes/inscripcion.routes');
 const zonaRoutes = require('./routes/zona.routes');
 const asignacionZonaRoutes = require('./routes/asignacionZona.routes');
+const jornadaRoutes = require('./routes/jornada.routes');
+const partidoRoutes = require('./routes/partido.routes');
 
 const app = express();
 
-const { nombre, version, servidor } = APP_CONFIG;
+const {
+    nombre,
+    version,
+    servidor
+} = APP_CONFIG;
 
 
-/* CONFIGURACION GENERAL */
+/* ==================================================
+   CONFIGURACION GENERAL
+   ================================================== */
 
 app.disable('x-powered-by');
 
@@ -40,12 +48,40 @@ app.use(cors({
     credentials: true
 }));
 
-app.use(express.json({
+
+/* ==================================================
+   PROCESAMIENTO DE SOLICITUDES JSON
+   ================================================== */
+
+const procesadorJsonGeneral = express.json({
     limit: servidor.limiteJson
-}));
+});
+
+const procesadorJsonImportacion = express.json({
+    limit: '3mb'
+});
+
+const rutaImportacionFixture =
+    /^\/api\/torneos\/[^/]+\/ediciones\/[^/]+\/categorias\/[^/]+\/partidos\/importacion\/(?:previsualizar|confirmar)\/?$/i;
+
+app.use((req, res, next) => {
+    const esImportacionFixture =
+        req.method === 'POST' &&
+        rutaImportacionFixture.test(req.path);
+
+    const procesador = esImportacionFixture
+
+        ? procesadorJsonImportacion
+
+        : procesadorJsonGeneral;
+
+    return procesador(req, res, next);
+});
 
 
-/* PROTECCION DE SOLICITUDES */
+/* ==================================================
+   PROTECCION DE SOLICITUDES
+   ================================================== */
 
 app.use((req, res, next) => {
     const metodosProtegidos = [
@@ -69,12 +105,16 @@ app.use((req, res, next) => {
 });
 
 
-/* SESIONES PERSISTENTES */
+/* ==================================================
+   SESIONES PERSISTENTES
+   ================================================== */
 
 app.use(sessionMiddleware);
 
 
-/* CONTROL DE CACHE */
+/* ==================================================
+   CONTROL DE CACHE
+   ================================================== */
 
 app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
@@ -83,7 +123,9 @@ app.use('/api', (req, res, next) => {
 });
 
 
-/* RUTA PUBLICA DEL SERVIDOR */
+/* ==================================================
+   RUTA PUBLICA DEL SERVIDOR
+   ================================================== */
 
 app.get('/', (req, res) => {
     res.json({
@@ -94,7 +136,9 @@ app.get('/', (req, res) => {
 });
 
 
-/* ESTADO DE LA INFRAESTRUCTURA */
+/* ==================================================
+   ESTADO DE LA INFRAESTRUCTURA
+   ================================================== */
 
 app.get('/api/health', async (req, res) => {
     try {
@@ -120,15 +164,23 @@ app.get('/api/health', async (req, res) => {
 });
 
 
-/* RUTAS DE AUTENTICACION */
+/* ==================================================
+   RUTAS DE AUTENTICACION
+   ================================================== */
 
 app.use('/api/auth', authRoutes);
 
-/* MODULO DE CONTEXTO DEPORTIVO */
+
+/* ==================================================
+   MODULO DE CONTEXTO DEPORTIVO
+   ================================================== */
 
 app.use('/api/contexto', contextoRoutes);
 
-/* MODULO DE IDENTIDAD VISUAL */
+
+/* ==================================================
+   MODULO DE IDENTIDAD VISUAL
+   ================================================== */
 
 app.use(
     '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/identidad-visual',
@@ -145,14 +197,20 @@ app.use(
     identidadVisualRoutes
 );
 
-/* MODULO DE INSCRIPCIONES DEPORTIVAS */
+
+/* ==================================================
+   MODULO DE INSCRIPCIONES DEPORTIVAS
+   ================================================== */
 
 app.use(
     '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/inscripciones',
     inscripcionRoutes
 );
 
-/* MODULO DE ASIGNACIONES A ZONAS */
+
+/* ==================================================
+   MODULO DE ASIGNACIONES A ZONAS
+   ================================================== */
 
 app.use(
     '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/zonas',
@@ -160,14 +218,48 @@ app.use(
 );
 
 
-/* MODULO DE ZONAS DEPORTIVAS */
+/* ==================================================
+   MODULO DE ZONAS DEPORTIVAS
+   ================================================== */
 
 app.use(
     '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/zonas',
     zonaRoutes
 );
 
-/* MODULO DE CATEGORIAS */
+
+/* ==================================================
+   MODULO DE PARTIDOS DEPORTIVOS
+   ================================================== */
+
+app.use(
+    [
+        '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/partidos',
+        '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/jornadas/:jornadaId/partidos'
+    ],
+    requireAuth
+);
+
+app.use(
+    '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId',
+    partidoRoutes
+);
+
+
+/* ==================================================
+   MODULO DE JORNADAS DEPORTIVAS
+   ================================================== */
+
+app.use(
+    '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/jornadas',
+    requireAuth,
+    jornadaRoutes
+);
+
+
+/* ==================================================
+   MODULO DE CATEGORIAS
+   ================================================== */
 
 app.use(
     '/api/torneos/:torneoId/ediciones/:edicionId/categorias',
@@ -175,7 +267,9 @@ app.use(
 );
 
 
-/* MODULO DE EDICIONES */
+/* ==================================================
+   MODULO DE EDICIONES
+   ================================================== */
 
 app.use(
     '/api/torneos/:torneoId/ediciones',
@@ -183,15 +277,23 @@ app.use(
 );
 
 
-/* MODULO DE TORNEOS */
+/* ==================================================
+   MODULO DE TORNEOS
+   ================================================== */
 
 app.use('/api/torneos', torneoRoutes);
 
-/* MODULO DE EQUIPOS */
+
+/* ==================================================
+   MODULO DE EQUIPOS
+   ================================================== */
 
 app.use('/api/equipos', equipoRoutes);
 
-/* RUTA PRIVADA DE PRUEBA */
+
+/* ==================================================
+   RUTA PRIVADA DE PRUEBA
+   ================================================== */
 
 app.get('/api/privado', requireAuth, (req, res) => {
     res.json({
@@ -201,7 +303,9 @@ app.get('/api/privado', requireAuth, (req, res) => {
 });
 
 
-/* RUTAS INEXISTENTES */
+/* ==================================================
+   RUTAS INEXISTENTES
+   ================================================== */
 
 app.use((req, res) => {
     res.status(404).json({
@@ -210,18 +314,47 @@ app.use((req, res) => {
 });
 
 
-/* MANEJO GENERAL DE ERRORES */
+/* ==================================================
+   MANEJO GENERAL DE ERRORES
+   ================================================== */
 
 app.use((error, req, res, next) => {
+    if (res.headersSent) {
+        return next(error);
+    }
+
+
+    /* SOLICITUD DEMASIADO GRANDE */
+
+    if (error.type === 'entity.too.large') {
+        return res.status(413).json({
+            mensaje: 'La solicitud supera el tamaño máximo permitido.'
+        });
+    }
+
+
+    /* JSON INVALIDO */
+
+    if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({
+            mensaje: 'El contenido JSON de la solicitud es inválido.'
+        });
+    }
+
+
+    /* ERROR INTERNO INESPERADO */
+
     console.error(error.message);
 
-    res.status(500).json({
+    return res.status(500).json({
         mensaje: 'Error interno del servidor.'
     });
 });
 
 
-/* INICIO DEL SERVIDOR */
+/* ==================================================
+   INICIO DEL SERVIDOR
+   ================================================== */
 
 async function startServer() {
     try {
@@ -234,6 +367,7 @@ async function startServer() {
             servidor.host,
             () => {
                 console.log('================================');
+
                 console.log(`${nombre} v${version}`);
 
                 console.log(
@@ -247,6 +381,7 @@ async function startServer() {
                 console.log('Base de datos: ONLINE');
                 console.log('Sesiones MySQL: ONLINE');
                 console.log('Autenticacion: HABILITADA');
+
                 console.log('Modulo de torneos: HABILITADO');
                 console.log('Modulo de ediciones: HABILITADO');
                 console.log('Modulo de categorias: HABILITADO');
@@ -256,6 +391,18 @@ async function startServer() {
                 console.log('Modulo de inscripciones deportivas: HABILITADO');
                 console.log('Modulo de zonas deportivas: HABILITADO');
                 console.log('Modulo de asignaciones a zonas: HABILITADO');
+                console.log('Modulo de jornadas deportivas: HABILITADO');
+                console.log('Modulo de partidos deportivos: HABILITADO');
+                console.log('Importacion Excel de fixture: HABILITADA');
+
+                console.log(
+                    `Limite JSON general: ${servidor.limiteJson}`
+                );
+
+                console.log(
+                    'Limite JSON importacion de fixture: 3mb'
+                );
+
                 console.log('================================');
             }
         );

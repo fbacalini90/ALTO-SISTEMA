@@ -2,9 +2,9 @@
 
 ### Sistema integral de gestión deportiva
 
-![Version](https://img.shields.io/badge/Versión-0.8.0-3333FF)
+![Version](https://img.shields.io/badge/Versión-0.9.0-3333FF)
 ![Estado](https://img.shields.io/badge/Estado-En%20desarrollo-orange)
-![Tests](https://img.shields.io/badge/Tests-1093%2F1093-success)
+![Tests](https://img.shields.io/badge/Tests%20acumulados-1474%2F1474-success)
 ![React](https://img.shields.io/badge/Frontend-React-61DAFB)
 ![Node.js](https://img.shields.io/badge/Backend-Node.js-339933)
 ![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1)
@@ -33,7 +33,136 @@ de ingeniería de software, seguridad,
 mantenibilidad y escalabilidad.
 
 ---
-## 🆕 Novedades de la v0.8.0
+## 🆕 Novedades de la v0.9.0
+
+### HU-011 — Gestión de jornadas y fixture
+
+Se inicia la ETAPA 04 con el módulo PARTIDOS. FIXTURE permite
+organizar los enfrentamientos de cada categoría de forma manual,
+individual o múltiple, con importación Excel opcional. PROGRAMACIÓN
+y RESULTADOS quedan preparados para HU-012 y HU-013 respectivamente.
+
+```mermaid
+flowchart TD
+    T[TORNEO] --> E[EDICIÓN]
+    E --> C[CATEGORÍA]
+    C --> J[JORNADAS]
+    J --> P[PARTIDOS]
+    P --> PP[PARTICIPACIONES LOCAL Y VISITANTE]
+    C --> I[INSCRIPCIONES]
+    C --> Z[ZONAS]
+    I --> PP
+    Z --> PP
+```
+
+### Reglas de gestión
+
+- Jornadas numeradas por categoría, sin cantidad funcional fija;
+  número entero positivo dentro del rango INT de MySQL.
+- Una jornada puede estar vacía, contener cruces zonales,
+  interzonales o ambos. Se admiten equipos libres y números no consecutivos.
+- Cada equipo puede disputar como máximo un partido por jornada
+  dentro de la categoría; no se admite un enfrentamiento consigo mismo.
+- Para nuevas participaciones se requiere inscripción vigente y zona
+  asignada. El archivo del catálogo global no invalida una inscripción vigente.
+- La carga múltiple es atómica. El fixture puede completarse progresivamente.
+- Los cruces pueden repetirse en jornadas distintas.
+- Se conserva la identidad del partido al editar sus participantes.
+  Para moverlo a otra jornada se elimina y recrea mientras no haya comenzado.
+- Solo se eliminan jornadas vacías. No se renumeran jornadas con
+  partidos iniciados o finalizados. Solo se modifican o eliminan
+  enfrentamientos NO_INICIADO.
+- Los partidos conservan las referencias de equipos y zonas. El retiro
+  de un equipo no elimina su historial ni sus partidos pendientes.
+  La resolución deportiva de estos últimos se abordará posteriormente.
+- Se bloquea la eliminación de inscripciones o zonas referenciadas y el
+  traslado o desasignación de equipos con partidos en la categoría.
+- Contexto histórico: consulta de solo lectura.
+
+### Importación Excel
+
+La plantilla `PLANTILLA_FIXTURE.xlsx` contiene una hoja `FIXTURE`
+con los encabezados `JORNADA`, `LOCAL` y `VISITANTE`.
+El navegador admite archivos XLSX de hasta 2 MiB y 2000 filas de partidos.
+Utiliza `read-excel-file` 9.3.20 y `write-excel-file` 4.1.1.
+
+La previsualización resuelve los nombres por categoría, informa
+los errores por fila y distingue jornadas existentes y nuevas.
+La confirmación requiere todas las filas válidas y la huella SHA-256
+calculada por el servidor. Se vuelve a validar bajo transacción y
+bloqueo del contexto. La importación crea las jornadas faltantes y
+los partidos en una sola operación, sin reemplazar encuentros ni
+crear equipos o zonas. Un conflicto obliga a previsualizar nuevamente.
+La huella no sustituye la autenticación ni constituye una firma.
+
+### Interfaz
+
+- Indicadores de jornadas, partidos, pendientes, en juego y finalizados.
+- Listado ordenado de jornadas, selección y panel de enfrentamientos.
+- Equipos elegibles sin partido, condición local/visitante y zona.
+- Formularios individuales y múltiples, diálogos de confirmación.
+- Protección de operaciones pendientes, consultas cancelables y recarga
+  después de escrituras, sin actualizaciones optimistas.
+- Distribución en dos paneles en escritorio y una columna en móvil.
+
+HU-011 no genera fixtures automáticamente ni asigna fechas, horarios,
+canchas, resultados, goles, sanciones o tablas de posiciones. Los estados
+EN_JUEGO y FINALIZADO se reconocen y protegen; su transición operativa
+corresponde a HU-013.
+
+## 📸 Capturas de pantalla — v0.9.0
+
+Se seleccionaron seis evidencias, numeradas 77 a 82. Los datos son
+ficticios. Las capturas preceden al cambio de versión interno, por lo
+que pueden mostrar v0.8.0. Se conservan los registros históricos.
+
+### 77 — Estado inicial de FIXTURE
+
+![Estado inicial de FIXTURE](docs/capturas/77-partidos-fixture-estado-inicial-v090.png)
+
+Módulo PARTIDOS, pestañas e indicadores sin registros.
+
+### 78 — Creación de jornada
+
+![Creación de jornada](docs/capturas/78-creacion-jornada-v090.png)
+
+JORNADA 1 seleccionada, con controles de gestión y sin partidos.
+
+### 79 — Creación individual interzonal
+
+![Partido interzonal](docs/capturas/79-creacion-partido-interzonal-v090.png)
+
+Cruce individual entre zonas distintas, estado NO INICIADO.
+
+### 80 — Carga múltiple de partidos
+
+![Carga múltiple](docs/capturas/80-carga-multiple-partidos-v090.png)
+
+Dos cruces zonales incorporados en una sola operación. El encuentro
+individual anterior se eliminó intencionalmente para distinguir escenarios.
+
+### 81 — Interfaz de importación Excel
+
+![Importación Excel](docs/capturas/81-interfaz-importacion-excel-v090.png)
+
+Descarga de plantilla, selección, previsualización y confirmación.
+
+### 82 — Adaptación responsive
+
+<p align="center">
+  <img src="docs/capturas/82-fixture-responsive-movil-v090.png" alt="Fixture responsive móvil" width="45%">
+</p>
+
+Emulación de 390 × 844 píxeles tras corregir el corte de palabras
+en las pestañas. No representa una prueba en un teléfono físico.
+
+**Evidencias seleccionadas: 6 nuevas, 82 acumuladas previstas.**
+Los nombres de los seis archivos deberán coincidir con los enlaces
+relativos antes de consolidar la documentación en Git.
+
+---
+
+## 📜 Novedades de la v0.8.0 — Registro histórico
 
 ### HU-010 — Gestión de zonas
 
@@ -450,6 +579,16 @@ flowchart TD
 - Invalidación y sincronización de selecciones.
 - Protección frente a solicitudes concurrentes.
 - Independencia de la gestión institucional.
+
+### Jornadas y fixture
+
+- Gestión de jornadas independientes por categoría.
+- Carga individual y múltiple de enfrentamientos zonales e interzonales.
+- Edición y eliminación de partidos no iniciados.
+- Protección de participantes, inscripciones, zonas y jornadas.
+- Plantilla Excel, previsualización y confirmación transaccional.
+- Indicadores, persistencia, consulta histórica e interfaz responsive.
+
 
 ### Persistencia y ciclo de vida
 
@@ -1434,6 +1573,8 @@ Resultado acumulado: 45/45.
 | Fontsource | Tipografías locales |
 | ESLint | Análisis estático |
 | Node.js Test Runner | Pruebas automatizadas |
+| read-excel-file | Lectura de plantillas XLSX en el navegador |
+| write-excel-file | Generación de plantillas XLSX en el navegador |
 | Git | Control de versiones |
 
 ---
@@ -1660,6 +1801,21 @@ El frontend utiliza `GestionZonas.jsx` como integrador de la
 pestaña, con servicios separados y una consulta de distribución
 completa. Reutiliza la protección de cambios del contexto deportivo.
 
+### Arquitectura de jornadas y fixture
+
+Los recursos jornadas, partidos e importación se separan en servicios
+y controladores. Jornadas y partidos cuentan con repositorios propios;
+la importación reutiliza los servicios y la transacción del fixture.
+Las participaciones se almacenan separadas de la entidad partido, con
+una clave única por categoría, jornada y equipo. Las claves compuestas
+impiden referencias cruzadas entre categorías o jornadas.
+
+Las escrituras bloquean el contexto y los registros involucrados y
+validan nuevamente las dependencias. La confirmación de Excel y sus
+altas se ejecutan de forma atómica. La interfaz se integra mediante
+`GestionFixture.jsx`, reutilizando la protección de contexto de HU-008.
+
+
 ### Principios arquitectónicos
 
 - Separación de responsabilidades.
@@ -1706,7 +1862,8 @@ ALTO-SISTEMA/
 │       ├── 004_categorias.sql
 │       ├── 005_identidad_visual.sql
 │       ├── 006_equipos.sql
-│       └── 007_zonas.sql
+│       ├── 007_zonas.sql
+│       └── 008_fixture.sql
 │
 ├── docs/
 │   ├── capturas/
@@ -1737,6 +1894,13 @@ ALTO-SISTEMA/
 │   │   │   ├── ZonaSelectorEquipos.jsx
 │   │   │   ├── ZonaConfirmacion.jsx
 │   │   │   ├── ZonasListado.jsx
+│   │   │   ├── GestionFixture.jsx
+│   │   │   ├── JornadaFormulario.jsx
+│   │   │   ├── JornadasListado.jsx
+│   │   │   ├── FixtureConfirmacion.jsx
+│   │   │   ├── PartidoFormulario.jsx
+│   │   │   ├── PartidosListado.jsx
+│   │   │   ├── FixtureImportacion.jsx
 │   │   │   └── ...
 │   │   ├── config/
 │   │   ├── layouts/
@@ -1751,21 +1915,30 @@ ALTO-SISTEMA/
 │   │   │   ├── IdentidadVisual.css
 │   │   │   ├── Equipos.jsx
 │   │   │   ├── Equipos.css
+│   │   │   ├── Partidos.jsx
+│   │   │   ├── Partidos.css
 │   │   │   └── ...
 │   │   ├── services/
 │   │   │   ├── equipo.service.js
 │   │   │   ├── inscripcion.service.js
 │   │   │   ├── zona.service.js
 │   │   │   ├── asignacionZona.service.js
+│   │   │   ├── jornada.service.js
+│   │   │   ├── partido.service.js
+│   │   │   ├── importacionFixture.service.js
 │   │   │   └── ...
 │   │   ├── styles/
 │   │   │   ├── tokens.css
 │   │   │   ├── typography.css
 │   │   │   └── components.css
+│   │   ├── utils/
+│   │   │   └── fixtureExcel.js
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   ├── index.css
 │   │   └── main.jsx
+│   ├── tests/
+│   │   └── fixtureExcel.test.js
 │   ├── package.json
 │   └── package-lock.json
 │
@@ -1910,7 +2083,7 @@ componentes del proyecto.
 | Torneos | Implementado y verificado; incluye ediciones, categorías e identidad visual |
 | Equipos | Implementado y verificado; catálogo global, inscripciones y zonas |
 | Listas de buena fe | Pendiente |
-| Partidos | Pendiente |
+| Partidos | FIXTURE implementado y verificado; PROGRAMACIÓN y RESULTADOS pendientes |
 | Posiciones | Pendiente |
 | Goleadores | Pendiente |
 | Valla menos vencida | Pendiente |
@@ -1955,8 +2128,22 @@ reglas y requisitos de funcionamiento.
 | 005 | `005_identidad_visual.sql` | Personalización cromática y logotipos por nivel |
 | 006 | `006_equipos.sql` | Catálogo global, inscripciones y restricciones referenciales |
 | 007 | `007_zonas.sql` | Zonas y asignaciones por categoría, unicidad y restricciones referenciales |
+| 008 | `008_fixture.sql` | Jornadas, partidos y participaciones por categoría |
 
-### Estado de las migraciones — v0.8.0
+### Estado de las migraciones — v0.9.0
+
+| Base de datos | Resultado |
+|---|---|
+| `alto_sistema` | 8 registradas, 0 pendientes (verificación final) |
+| `altosistemahu004test` | 8 aplicadas |
+| `altosistemahu011clean` (temporal) | Instalación limpia e idempotencia verificadas; limpieza informada |
+
+Respaldo previo: `alto_sistema_v080_pre_HU011.sql` (19.584 bytes).
+La restauración efectiva del respaldo sigue pendiente.
+La migración 008 se aplica también sobre las bases existentes.
+No deben modificarse migraciones previamente aplicadas.
+
+### Estado de las migraciones — v0.8.0 (Registro histórico)
 
 | Base de datos | Migraciones aplicadas |
 |---|---:|
@@ -2105,6 +2292,21 @@ El estado de participación y la habilitación de escrituras
 se validan en el servicio.
 
 ---
+
+## 🗄️ Tablas del fixture
+
+| Tabla | Responsabilidad y restricciones |
+|---|---|
+| `jornadas` | `id`, `categoria_id`, `numero`, timestamps; número positivo y único por categoría |
+| `partidos` | `id`, `categoria_id`, `jornada_id`, `estado`, timestamps; FK compuesta a jornada de la misma categoría |
+| `participaciones_partidos` | `partido_id`, `categoria_id`, `jornada_id`, `equipo_id`, `zona_id`, `condicion`, timestamps; PK partido y condición; UNIQUE categoría, jornada y equipo |
+
+Las tres tablas utilizan InnoDB y `utf8mb4_unicode_ci`.
+Las participaciones referencian partido, inscripción y zona mediante
+claves compuestas restrictivas. El servicio garantiza dos participantes
+por partido en una transacción; esa cardinalidad no se impone únicamente
+mediante el esquema SQL. La condición es LOCAL o VISITANTE.
+
 
 ## 🔌 API REST — Torneos
 
@@ -2666,6 +2868,42 @@ Pruebas: `zona.service.test.js`, `asignacionZona.service.test.js`,
 
 ---
 
+## 🔌 API REST — Jornadas, partidos e importación
+
+Base contextual: `/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId`.
+Todas las rutas requieren autenticación y responden sin caché.
+
+| Método | Ruta relativa | Operación |
+|---|---|---|
+| GET | `/jornadas` | Listado e indicadores de jornadas |
+| POST | `/jornadas` | Crear jornada |
+| GET | `/jornadas/:jornadaId` | Consultar jornada |
+| PUT | `/jornadas/:jornadaId` | Renumerar jornada |
+| DELETE | `/jornadas/:jornadaId` | Eliminar jornada vacía |
+| GET | `/partidos` | Consultar fixture completo |
+| GET | `/jornadas/:jornadaId/partidos` | Partidos y disponibilidad de equipos |
+| POST | `/jornadas/:jornadaId/partidos` | Crear partido |
+| POST | `/jornadas/:jornadaId/partidos/multiple` | Crear varios partidos |
+| GET | `/jornadas/:jornadaId/partidos/:partidoId` | Consultar partido |
+| PUT | `/jornadas/:jornadaId/partidos/:partidoId` | Editar partido |
+| DELETE | `/jornadas/:jornadaId/partidos/:partidoId` | Eliminar partido no iniciado |
+| POST | `/partidos/importacion/previsualizar` | Validar filas sin guardar |
+| POST | `/partidos/importacion/confirmar` | Confirmar importación atómica |
+
+Cuerpo de jornada: `{"numero":1}`.
+Cuerpo de partido: `{"equipo_local_id":1,"equipo_visitante_id":2}`.
+La carga múltiple recibe `{"partidos":[...]}` con los mismos campos.
+La previsualización recibe `{"filas":[{"fila":2,"jornada":1,"local":"EQUIPO A","visitante":"EQUIPO B"}]}`;
+la confirmación añade `huella` devuelta por la previsualización válida.
+
+Los listados incluyen el contexto y `contexto_habilitado`. La API
+valida inscripciones, zonas, disponibilidad y estados del encuentro.
+Los errores deportivos se informan con `mensaje` y, cuando corresponde,
+`detalle` de importación. Códigos relevantes: 400, 401, 404, 409 y 413.
+El límite JSON general permanece en 100 kb y las dos rutas POST de
+importación admiten 3 mb.
+
+
 ## 🎨 Sistema de Diseño v1.0
 
 | Elemento | Definición |
@@ -2700,6 +2938,10 @@ Pruebas: `zona.service.test.js`, `asignacionZona.service.test.js`,
 | Eliminar | Rojo |
 | Trasladar | Neutro; confirmación azul |
 | Desasignar | Ámbar |
+| Partido NO_INICIADO | Neutro |
+| Partido EN_JUEGO | Ámbar |
+| Partido FINALIZADO | Verde |
+| Partido INTERZONAL | Azul informativo |
 | Retirado con zona (indicador de ZONAS) | Rojo semántico; asignación protegida |
 
 La definición completa se encuentra en:
@@ -2707,7 +2949,78 @@ La definición completa se encuentra en:
 [Sistema de Diseño v1.0](docs/SISTEMA_DE_DISENO.md)
 
 ---
-## 🧪 Resultados de pruebas — v0.8.0
+## 🧪 Resultados de pruebas — v0.9.0
+
+| Ejecución | Detectadas | Aprobadas | Fallidas | Omitidas |
+|---|---:|---:|---:|---:|
+| Backend estándar (BLOQUE 10) | 1408 | 1399 | 0 | 9 |
+| Excel frontend (BLOQUE 10) | 66 | 66 | 0 | 0 |
+| Integración aislada de fixture (BLOQUE 08) | 1 | 1 | 0 | 0 |
+| Integraciones anteriores, aprobadas en v0.8.0 | 8 | 8 | 0 | 0 |
+
+Las nuevas pruebas son 380 unitarias (91 de jornadas, 100 de
+partidos, 87 de importación, 66 de Excel, 10 de inscripciones,
+9 de zonas y 17 de asignaciones) y una integración de fixture.
+Total acumulado histórico: **1474 pruebas distintas aprobadas**
+(1093 anteriores + 381 nuevas). En HU-011 se aprobaron 1466
+pruebas distintas; las ocho integraciones anteriores no se
+reejecutaron en este incremento. No se afirma una ejecución
+conjunta de las 1474 pruebas.
+
+Regresión estándar: 2873,6483 ms; Excel: 166,1992 ms;
+integración aislada nueva: 2551,1655 ms.
+La integración verifica aislamiento de base y sesión, autenticación,
+operaciones deportivas, atomicidad, concurrencia, estados protegidos,
+contexto histórico y limpieza de los registros propios.
+
+### CHECK funcional de HU-011
+
+| Control | Funcionalidad | Resultado |
+|---:|---|---|
+| 01 | Acceso a PARTIDOS | Aprobado |
+| 02 | Creación de jornada | Aprobado |
+| 03 | Protección de número duplicado | Aprobado |
+| 04 | Renumeración | Aprobado |
+| 05 | Eliminación de jornada vacía | Aprobado |
+| 06 | Preparación de equipos y zonas | Aprobado |
+| 07 | Carga individual interzonal | Aprobado |
+| 08 | Carga múltiple zonal | Aprobado |
+| 09 | Edición de partido y localía | Aprobado |
+| 10 | Eliminación y liberación de equipos | Aprobado |
+| 11 | Descarga y apertura de plantilla | Aprobado |
+| 12 | Previsualización de Excel | Aprobado |
+| 13 | Confirmación de importación | Aprobado |
+| 14 | Persistencia tras recarga | Aprobado |
+| 15 | Adaptación responsive | Aprobado |
+| 16 | Navegación de pestañas | Aprobado |
+| 17 | Independencia entre categorías | Aprobado |
+| 18 | Consulta histórica | Aprobado |
+
+**18/18 controles aprobados** mediante capturas y confirmación
+del administrador. Se corrigió el corte de palabras de las pestañas
+móviles y se verificó nuevamente en emulación 390 × 844.
+No se acredita una matriz exhaustiva ni dispositivos físicos.
+
+### Verificaciones técnicas
+
+| Control | Resultado |
+|---|---|
+| ESLint | Limpio |
+| Build | 3,21 s; build posterior al ajuste CSS: 3,09 s |
+| Auditorías npm | 0 vulnerabilidades detectadas en backend y frontend |
+| Migraciones | 8 registradas, 0 pendientes en la base principal |
+| Arranque backend y Vite | Satisfactorio antes del versionado |
+| Limpieza del contexto demostrativo | Confirmada por el administrador; sin conteo SQL posterior |
+| Versionado | Paquetes y constantes de backend/frontend actualizados a 0.9.0 según confirmación del administrador |
+| Publicación | Documentación y Git pendientes |
+
+DT-001 continúa abierta como deuda no bloqueante por chunks
+superiores a 500 kB. La compilación final resultó satisfactoria.
+Queda pendiente comprobar el arranque con la versión interna 0.9.0.
+
+---
+
+## 🧪 Resultados de pruebas — v0.8.0 (Registro histórico)
 
 ### Pruebas automatizadas
 
@@ -3232,13 +3545,14 @@ responsive en el navegador.
 | v0.6.0 | 430/430 |
 | v0.7.0 | 750/750 |
 | v0.8.0 | 1093/1093 |
+| v0.9.0 | 1474/1474 (acumuladas históricas) |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0"]
-    y-axis "Pruebas aprobadas" 0 --> 1200
-    bar [45, 105, 217, 316, 430, 750, 1093]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0", "v0.9.0"]
+    y-axis "Pruebas aprobadas" 0 --> 1600
+    bar [45, 105, 217, 316, 430, 750, 1093, 1474]
 ```
 
 <details>
@@ -3439,7 +3753,7 @@ Nunca publicar el archivo `.env`.
 npm run migrate
 ```
 
-La versión 0.8.0 contempla siete
+La versión 0.9.0 contempla ocho
 migraciones estructurales.
 
 ### 5. Crear el administrador inicial
@@ -3502,15 +3816,14 @@ de forma predeterminada.
 
 Resultado esperado sin integraciones habilitadas:
 
-- 1093 pruebas totales.
-- 1085 aprobadas.
-- 8 omitidas intencionalmente.
+- 1408 pruebas totales.
+- 1399 aprobadas.
+- 9 omitidas intencionalmente.
 - 0 fallidas.
 
-Este es el resultado esperado con la nueva integración incorporada.
-La ejecución estándar registrada antes de incorporarla detectó 1092
-pruebas. Las 1093 aprobaciones acumuladas incluyen las ocho
-integraciones aprobadas por separado.
+La suite frontend de Excel se ejecuta por separado (66 pruebas).
+La nueva integración de fixture también se ejecutó por separado.
+Las ocho integraciones anteriores conservan su aprobación histórica.
 
 Las integraciones requieren habilitación explícita
 y deben ejecutarse contra el entorno aislado
@@ -3685,10 +3998,29 @@ Requiere las siete migraciones, un backend aislado en el puerto
 la base y la sesión antes de crear datos con identificadores
 únicos y verifica su limpieza al finalizar.
 
+### Integración de jornadas y fixture
+
+Con el servidor aislado en el puerto 3001 y la base
+`altosistemahu004test` actualizada a ocho migraciones, habilitar
+`ALTO_FIXTURE_INTEGRATION_TEST=1`, `DB_NAME=altosistemahu004test`,
+`PORT=3001`, `ALTO_TEST_USER` y `ALTO_TEST_PASSWORD` temporalmente.
+Usar el administrador de pruebas, nunca la cuenta de producción.
+
+Desde `backend/`:
+
+```bash
+node --test tests/fixture.integration.test.js
+```
+
+La prueba verifica la identidad de la base y la sesión antes de
+crear registros; realiza su limpieza al finalizar. Retirar las
+variables temporales después de ejecutarla.
+
+
 ### Regresión conjunta de integraciones
 
 Con el servidor aislado iniciado en el puerto 3001 y la base
-`altosistemahu004test`, habilitar las ocho variables de integración
+`altosistemahu004test`, habilitar las nueve variables de integración
 descritas en esta sección y las credenciales temporales de prueba.
 Desde PowerShell, dentro de `backend/`:
 
@@ -3696,7 +4028,8 @@ Desde PowerShell, dentro de `backend/`:
 node --test --test-concurrency=1 (Get-ChildItem tests/*.integration.test.js).FullName
 ```
 
-Resultado esperado: 8 pruebas, 8 aprobadas, 0 fallidas, 0 omitidas.
+Resultado esperado: 9 pruebas, 9 aprobadas, 0 fallidas, 0 omitidas.
+Esta regresión conjunta no se ha ejecutado todavía en v0.9.0.
 Retirar las credenciales y las variables de habilitación al finalizar.
 
 Las integraciones deportivas no deben ejecutarse
@@ -3714,6 +4047,7 @@ Desde la carpeta frontend:
 ```bash
 npm run lint
 npm run build
+node --test tests/fixtureExcel.test.js
 ```
 
 ---
@@ -3757,16 +4091,19 @@ técnica complementan las evidencias visuales.
   - [x] HU-006 — Gestión de categorías.
   - [x] HU-007 — Identidad visual de competiciones: aprobada el 30/11/2026.
   - [x] HU-008 — Selección del contexto deportivo.
-- [x] ETAPA 03 — Equipos y zonas (CHECK funcional aprobado; cierre técnico de HU-010 en curso).
+- [x] ETAPA 03 — Equipos y zonas (HU-010 consolidada).
   - [x] HU-009 — Equipos e inscripciones: CHECK integral aprobado el 02/12/2026.
   - [x] HU-010 — Gestión de zonas: CHECK integral aprobado (15/15).
-- [ ] ETAPA 04 — Listas de buena fe.
-- [ ] ETAPA 05 — Jornadas y partidos.
-- [ ] ETAPA 06 — Tablas de posiciones.
-- [ ] ETAPA 07 — Goleadores y valla menos vencida.
-- [ ] ETAPA 08 — Copas y playoffs.
-- [ ] ETAPA 09 — Disciplina.
-- [ ] ETAPA 10 — Publicaciones y exportación PNG.
+- [ ] ETAPA 04 — Jornadas, fixture y partidos.
+  - [x] HU-011 — Jornadas y fixture (CHECK 18/18; cierre documental y Git en curso).
+  - [ ] HU-012 — Programación de partidos (v0.10.0).
+  - [ ] HU-013 — Resultados y acontecimientos deportivos (v0.11.0).
+- [ ] ETAPA 05 — Tablas de posiciones.
+- [ ] ETAPA 06 — Goleadores y valla menos vencida.
+- [ ] ETAPA 07 — Copas y playoffs.
+- [ ] ETAPA 08 — Disciplina.
+- [ ] ETAPA 09 — Publicaciones y exportación PNG.
+- [ ] ETAPA 10 — Listas de buena fe y control de ingreso.
 - [ ] ETAPA 11 — Operación móvil y sincronización.
 - [ ] ETAPA 12 — Historial y respaldos.
 - [ ] ETAPA 13 — Despliegue online.
@@ -3787,15 +4124,16 @@ técnica complementan las evidencias visuales.
 | v0.5.0 | HU-007 — Identidad visual de competiciones | Aprobada y consolidada |
 | v0.6.0 | HU-008 — Selección del contexto deportivo | Aprobada y código consolidado (`a3e4908`) |
 | v0.7.0 | HU-009 — Equipos e inscripciones deportivas | Aprobada y consolidada (`ef9534b`) |
-| v0.8.0 | HU-010 — Gestión de zonas | CHECK integral aprobado; consolidación documental y Git en curso |
+| v0.8.0 | HU-010 — Gestión de zonas | Aprobada y consolidada (`33d211c`) |
+| v0.9.0 | HU-011 — Gestión de jornadas y fixture | CHECK aprobado; cierre documental y Git en curso |
 
 ---
 
 ## 📌 Estado actual
 
-**Versión local: v0.8.0 (en cierre técnico)**
+**Versión local: v0.9.0 (en cierre documental y Git)**
 
-**Última versión de código consolidada: v0.7.0**
+**Última versión de código consolidada: v0.8.0 (`33d211c`)**
 
 ALTO-SISTEMA se encuentra en desarrollo activo.
 
@@ -3822,26 +4160,29 @@ durante la ETAPA 02 constituye la base de los módulos operativos.
 HU-009 inicia la ETAPA 03 con el catálogo global de equipos
 y su relación de inscripción independiente por categoría.
 HU-010 completa funcionalmente la ETAPA 03 mediante la gestión
-de zonas y asignaciones por categoría. La siguiente etapa prevista
-es ETAPA 04 — Listas de buena fe, una vez formalizado el cierre.
+de zonas y asignaciones por categoría. HU-011 inicia la ETAPA 04
+con la gestión de jornadas y fixture. La siguiente historia prevista
+es HU-012 — Programación de partidos.
 
 ### Balance de validación
 
 | Indicador | Resultado |
 |---|---:|
-| Pruebas de ejecución estándar aprobadas | 1085 |
-| Pruebas de integración aprobadas | 8 |
-| Total acumulado | 1093/1093 |
-| Nuevas pruebas de HU-010 | 343 |
-| Migraciones implementadas | 7 |
-| Nuevas migraciones de HU-010 | 1 |
-| Vulnerabilidades backend | Auditoría de cierre pendiente |
-| Vulnerabilidades frontend | 0 |
+| Backend estándar aprobado | 1399 |
+| Excel frontend aprobado | 66 |
+| Integración HU-011 aprobada | 1 |
+| Integraciones anteriores con aprobación histórica | 8 |
+| Pruebas distintas aprobadas en HU-011 | 1466 |
+| Total acumulado histórico | 1474/1474 |
+| Nuevas pruebas de HU-011 | 381 |
+| Migraciones implementadas | 8 |
+| Nuevas migraciones de HU-011 | 1 |
+| Vulnerabilidades detectadas backend/frontend | 0 / 0 |
 | ESLint y compilación | Aprobados; advertencia DT-001 |
-| CHECK funcional | 15/15 |
-| Capturas nuevas de HU-010 | 12 |
-| Capturas acumuladas previstas | 76 |
-| Bloqueantes funcionales identificados | Ninguno |
+| CHECK funcional | 18/18 |
+| Capturas nuevas seleccionadas | 6 |
+| Capturas acumuladas previstas | 82 |
+| Bloqueantes funcionales identificados | Ninguno informado |
 
 ### Limitaciones actuales
 
@@ -3855,7 +4196,10 @@ es ETAPA 04 — Listas de buena fe, una vez formalizado el cierre.
 - Validación responsive realizada en navegador, sin matriz exhaustiva de dispositivos. La incidencia de recorte por escala del emulador fue cerrada en HU-009.
 - Concurrencia distribuida entre múltiples instancias no verificada.
 - Restauración de respaldos deportivos pendiente de verificación.
-- Integridad referencial de equipos, inscripciones, zonas y asignaciones implementada; dependencias de partidos y otras entidades futuras pendientes.
+- Integridad referencial del fixture implementada; dependencias de resultados, acontecimientos y otras entidades futuras pendientes.
+- Sin programación, transiciones deportivas de partidos ni resultados operativos.
+- Sin generación automática de fixture.
+- Regresión conjunta de las nueve integraciones y arranque versionado pendientes de nueva verificación.
 - DT-001: Code Splitting pendiente por advertencia de chunks superiores a 500 kB minificados.
 - Indicadores de ediciones mediante consultas adicionales por torneo.
 - Indicadores de categorías mediante una consulta adicional por tarjeta de edición visible.
@@ -3946,10 +4290,24 @@ No se registró la salida final de la transacción ni la revocación
 de permisos. Los paquetes se actualizaron a 0.8.0 y se indicó
 sincronizar la configuración interna de backend y frontend.
 
-Quedan pendientes la validación final del entorno versionado,
-la comprobación de nombres de capturas en el repositorio,
-la consolidación documental y el commit y push de HU-010.
-DT-001 queda registrada como mejora técnica no bloqueante.
+En el cierre posterior, HU-010 fue consolidada y publicada mediante
+el commit `33d211c`. DT-001 sigue registrada como mejora técnica
+no bloqueante. Las observaciones anteriores corresponden al momento
+de la redacción de aquel registro histórico.
+
+---
+
+### Cierre de HU-011
+
+El 05/12/2026 se completaron los bloques 01 a 11, con el CHECK
+funcional 18/18 y las verificaciones técnicas satisfactorias.
+Se confirmó la limpieza del contexto demostrativo y se actualizó
+la versión de paquetes y constantes internas a 0.9.0.
+Se seleccionaron las capturas 77 a 82; no se requieren evidencias
+redundantes de cada control. La documentación y Git permanecen en
+curso. No se ha comprobado todavía la restauración del respaldo,
+la prueba física móvil ni una regresión conjunta de las nueve
+integraciones. DT-001 permanece abierta como mejora no bloqueante.
 
 ---
 

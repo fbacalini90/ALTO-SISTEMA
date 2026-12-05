@@ -439,6 +439,44 @@ async function contarAsignaciones(
     return Number(filas[0].total);
 }
 
+/* ==================================================
+   BUSCAR Y BLOQUEAR PARTICIPACION EN PARTIDO
+   ================================================== */
+
+async function buscarParticipacionPartidoParaActualizar(
+    categoriaId,
+    zonaId,
+    conexion
+) {
+    exigirConexionTransaccional(conexion);
+
+    // El contexto y la zona deben estar bloqueados.
+    // Se consideran todos los estados del partido.
+
+    const [filas] = await conexion.execute(`
+        SELECT
+            partido_id,
+            categoria_id,
+            jornada_id,
+            equipo_id,
+            zona_id,
+            condicion
+
+        FROM participaciones_partidos
+
+        WHERE zona_id = ?
+          AND categoria_id = ?
+
+        LIMIT 1
+
+        FOR UPDATE
+    `, [
+        zonaId,
+        categoriaId
+    ]);
+
+    return filas[0] ?? null;
+}
 
 /* ==================================================
    ELIMINAR ZONA
@@ -452,7 +490,7 @@ async function eliminar(
     exigirConexionTransaccional(conexion);
 
     // El servicio debe comprobar previamente
-    // que la zona no tenga asignaciones.
+    // que la zona no tenga asignaciones ni partidos asociados.
     //
     // MySQL proporciona una segunda protección
     // mediante las claves foráneas restrictivas.
@@ -487,5 +525,6 @@ module.exports = {
     crear,
     actualizar,
     contarAsignaciones,
+    buscarParticipacionPartidoParaActualizar,
     eliminar
 };

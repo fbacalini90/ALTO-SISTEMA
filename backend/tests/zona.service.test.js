@@ -20,6 +20,7 @@ let contextos;
 let zonas;
 let inscripciones;
 let asignaciones;
+let participacionesPartidos;
 let llamadas;
 let fallos;
 let siguienteId;
@@ -555,6 +556,26 @@ const repositorioSimulado = {
         ).length;
     },
 
+    async buscarParticipacionPartidoParaActualizar(
+        categoriaId,
+        zonaId,
+        conexion
+    ) {
+        verificarConexion(conexion);
+
+        registrar(
+            'buscarParticipacionPartidoParaActualizar',
+            [categoriaId, zonaId]
+        );
+
+        return copiar(
+            participacionesPartidos.find(
+                participacion =>
+                    participacion.categoria_id === categoriaId &&
+                    participacion.zona_id === zonaId
+            )
+        );
+    },
 
     async eliminar(
         categoriaId,
@@ -651,6 +672,7 @@ const {
    ================================================== */
 
 beforeEach(() => {
+    participacionesPartidos = [];
     llamadas = [];
 
     fallos = Object.create(null);
@@ -2121,8 +2143,13 @@ test('La eliminación verifica dependencias antes de escribir', async () => {
 
     verificarOrden(
         'contarAsignaciones',
-        'eliminar'
+        'buscarParticipacionPartidoParaActualizar'
     );
+
+    verificarOrden(
+        'buscarParticipacionPartidoParaActualizar',
+        'eliminar'
+    )
 
     verificarOrden(
         'eliminar',
@@ -2593,4 +2620,177 @@ test('Los indicadores reflejan la reincorporación de un equipo asignado', async
     assert.equal(zona.total_asignaciones, 2);
     assert.equal(zona.inscriptos, 2);
     assert.equal(zona.retirados, 0);
+});
+
+/* ==================================================
+   14 - DEPENDENCIAS DEL FIXTURE (HU-011)
+   ================================================== */
+
+function agregarParticipacion(zonaId = 51, categoriaId = 100) {
+    participacionesPartidos.push({
+        partido_id: 500,
+        categoria_id: categoriaId,
+        jornada_id: 1000,
+        equipo_id: 3,
+        zona_id: zonaId,
+        condicion: 'LOCAL'
+    });
+}
+
+
+test('Impide eliminar una zona sin asignaciones pero con partidos asociados', async () => {
+    agregarParticipacion();
+
+    const anteriores = zonas.map(copiar);
+    const partidosAnteriores = participacionesPartidos.map(copiar);
+    const asignacionesAnteriores = asignaciones.map(copiar);
+
+    await esperarError(
+        () => eliminar(51),
+        409,
+        /ZONA B.*partidos asociados al fixture/
+    );
+
+    assert.deepEqual(zonas, anteriores);
+    assert.deepEqual(participacionesPartidos, partidosAnteriores);
+    assert.deepEqual(asignaciones, asignacionesAnteriores);
+
+    assert.equal(cantidadLlamadas('eliminar'), 0);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 0);
+});
+
+
+for (const caso of [
+    { nombre: 'otra zona', zonaId: 50, categoriaId: 100 },
+    { nombre: 'otra categoría', zonaId: 52, categoriaId: 101 }
+]) {
+    test(`Una participación de ${caso.nombre} no impide eliminar la zona vacía`, async () => {
+        agregarParticipacion(
+            caso.zonaId,
+            caso.categoriaId
+        );
+
+        const anteriores = participacionesPartidos.map(copiar);
+
+        await eliminar(51);
+
+        assert.equal(buscarZona(100, 51), undefined);
+
+        assert.ok(
+            buscarZona(caso.categoriaId, caso.zonaId)
+        );
+
+        assert.deepEqual(participacionesPartidos, anteriores);
+        assert.equal(cantidadLlamadas('commit'), 1);
+    });
+}
+
+
+test('Permite renombrar una zona con partidos sin modificar su identidad', async () => {
+    agregarParticipacion();
+
+    const anteriores = participacionesPartidos.map(copiar);
+    const original = copiar(buscarZona(100, 51));
+
+    const resultado = await actualizar(51, 'ZONA C');
+
+    assert.equal(resultado.id, original.id);
+    assert.equal(resultado.nombre, 'ZONA C');
+    assert.equal(resultado.categoria_id, original.categoria_id);
+
+    assert.deepEqual(participacionesPartidos, anteriores);
+});
+
+
+test('Verifica asignaciones antes de consultar participaciones en partidos', async () => {
+    agregarParticipacion(50);
+
+    await esperarError(
+        () => eliminar(50),
+        409,
+        /2 equipos asignados/
+    );
+
+    assert.equal(cantidadLlamadas('contarAsignaciones'), 1);
+
+    assert.equal(
+        cantidadLlamadas('buscarParticipacionPartidoParaActualizar'),
+        0
+    );
+
+    assert.equal(cantidadLlamadas('eliminar'), 0);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 0);
+});
+
+
+test('Permite eliminar una zona cuando se libera su última dependencia del fixture', async () => {
+    agregarParticipacion();
+
+    await esperarError(
+        () => eliminar(51),
+        409
+    );
+
+    // Simula la eliminación previa y confirmada
+    // del partido pendiente.
+
+    participacionesPartidos = [];
+
+    await eliminar(51);
+
+    assert.equal(buscarZona(100, 51), undefined);
+    assert.equal(cantidadLlamadas('eliminar'), 1);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 1);
+});
+
+
+for (const codigo of [
+    'ER_LOCK_DEADLOCK',
+    'ER_LOCK_WAIT_TIMEOUT'
+]) {
+    test(`Protege la eliminación ante conflictos de partidos: ${codigo}`, async () => {
+        const anteriores = zonas.map(copiar);
+
+        simularErrorMySQL(
+            'buscarParticipacionPartidoParaActualizar',
+            codigo
+        );
+
+        await esperarError(
+            () => eliminar(51),
+            409
+        );
+
+        assert.deepEqual(zonas, anteriores);
+
+        assert.equal(cantidadLlamadas('eliminar'), 0);
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 0);
+    });
+}
+
+
+test('No elimina una zona si falla inesperadamente la consulta de partidos', async () => {
+    const errorOriginal = new Error(
+        'Fallo al consultar participaciones deportivas'
+    );
+
+    fallos.buscarParticipacionPartidoParaActualizar =
+        errorOriginal;
+
+    const anteriores = zonas.map(copiar);
+
+    await assert.rejects(
+        () => eliminar(51),
+        error => error === errorOriginal
+    );
+
+    assert.deepEqual(zonas, anteriores);
+
+    assert.equal(cantidadLlamadas('eliminar'), 0);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 0);
 });

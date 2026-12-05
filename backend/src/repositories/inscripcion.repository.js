@@ -585,6 +585,43 @@ async function buscarAsignacionZonaParaActualizar(
     return filas[0] ?? null;
 }
 
+/* BUSCAR Y BLOQUEAR PARTICIPACION EN PARTIDO */
+
+async function buscarParticipacionPartidoParaActualizar(
+    categoriaId,
+    equipoId,
+    conexion
+) {
+    exigirConexionTransaccional(conexion);
+
+    // Ejecutar después de bloquear el contexto,
+    // el equipo y la inscripción correspondiente.
+
+    const [filas] = await conexion.execute(`
+        SELECT
+            partido_id,
+            categoria_id,
+            jornada_id,
+            equipo_id,
+            zona_id,
+            condicion
+
+        FROM participaciones_partidos
+
+        WHERE equipo_id = ?
+          AND categoria_id = ?
+
+        LIMIT 1
+
+        FOR UPDATE
+    `, [
+        equipoId,
+        categoriaId
+    ]);
+
+    return filas[0] ?? null;
+}
+
 /* ELIMINAR INSCRIPCION */
 
 async function eliminar(
@@ -625,5 +662,6 @@ module.exports = {
     crear,
     cambiarEstado,
     buscarAsignacionZonaParaActualizar,
+    buscarParticipacionPartidoParaActualizar,
     eliminar
 };

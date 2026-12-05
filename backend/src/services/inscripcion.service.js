@@ -921,6 +921,21 @@ async function eliminarInscripcion(
                     conexion
                 );
 
+            /* VALIDAR PARTICIPACIONES EN PARTIDOS */
+
+            const participacion =
+                await inscripcionRepository.buscarParticipacionPartidoParaActualizar(
+                    ids.categoriaId,
+                    inscripcion.equipo_id,
+                    conexion
+                );
+
+            if (participacion) {
+                throw new InscripcionError(
+                    `No se puede eliminar la inscripción del equipo ${equipo.nombre} porque tiene partidos asociados al fixture. Podés retirar al equipo conservando su historial deportivo.`,
+                    409
+                );
+            }
 
             /* VALIDAR ASIGNACION A ZONA */
 
@@ -940,15 +955,16 @@ async function eliminarInscripcion(
 
 
             /*
-                HU-010:
+                HU-010 / HU-011:
 
-                Las asignaciones a zonas se protegen
+                Las asignaciones a zonas y las
+                participaciones en partidos se protegen
                 mediante validaciones de negocio y
                 claves foráneas restrictivas.
 
-                Las futuras dependencias de partidos,
-                resultados y estadísticas deberán
-                incorporar protecciones adicionales.
+                Las futuras dependencias de resultados
+                y estadísticas deberán conservar
+                la integridad del historial deportivo.
 
                 No se eliminan registros deportivos
                 asociados mediante cascada.
