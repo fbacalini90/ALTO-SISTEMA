@@ -551,6 +551,39 @@ async function cambiarEstado(
     return resultado.affectedRows;
 }
 
+/* BUSCAR Y BLOQUEAR ASIGNACION A ZONA */
+
+async function buscarAsignacionZonaParaActualizar(
+    categoriaId,
+    equipoId,
+    conexion
+) {
+    exigirConexionTransaccional(conexion);
+
+    // Ejecutar después de bloquear el contexto,
+    // el equipo y la inscripción correspondiente.
+
+    const [filas] = await conexion.execute(`
+        SELECT
+            equipo_id,
+            categoria_id,
+            zona_id,
+            fecha_creacion,
+            fecha_actualizacion
+
+        FROM asignaciones_zonas
+
+        WHERE equipo_id = ?
+          AND categoria_id = ?
+
+        FOR UPDATE
+    `, [
+        equipoId,
+        categoriaId
+    ]);
+
+    return filas[0] ?? null;
+}
 
 /* ELIMINAR INSCRIPCION */
 
@@ -591,5 +624,6 @@ module.exports = {
     bloquearInscripcion,
     crear,
     cambiarEstado,
+    buscarAsignacionZonaParaActualizar,
     eliminar
 };

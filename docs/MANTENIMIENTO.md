@@ -1,13 +1,13 @@
 # ALTO-SISTEMA — Manual de mantenimiento
 
-Versión de referencia: 0.7.0
+Versión de referencia: 0.8.0
 
 Entorno principal: Windows 11.
 
-Estado: HU-004 a HU-008 aprobadas; código consolidado.
-HU-009 — Equipos e inscripciones deportivas: CHECK integral aprobado el 02/12/2026.
-ETAPA 02 finalizada. ETAPA 03 en curso; consolidación documental y Git de HU-009 pendiente.
-Versión de código consolidada anterior: 0.6.0 (commit `a3e4908`).
+Estado: HU-004 a HU-009 aprobadas; código consolidado.
+HU-010 — Gestión de zonas: CHECK integral aprobado (15/15), 05/12/2026 según el registro local de capturas.
+ETAPA 02 finalizada. ETAPA 03 funcionalmente finalizada; cierre documental y Git de HU-010 en curso.
+Versión de código consolidada anterior: 0.7.0 (commit `ef9534b`).
 
 ---
 
@@ -68,7 +68,7 @@ conforme evolucione el sistema.
 | MySQL | 8.0.45 |
 | Git | 2.55.0 para Windows |
 | Vite | 8.4.0 |
-| ALTO-SISTEMA | 0.7.0 |
+| ALTO-SISTEMA | 0.8.0 |
 | Sistema de Diseño | 1.0 |
 
 Las versiones corresponden al entorno
@@ -396,7 +396,8 @@ database/migrations/
 ├── 003_ediciones.sql
 ├── 004_categorias.sql
 ├── 005_identidad_visual.sql
-└── 006_equipos.sql
+├── 006_equipos.sql
+└── 007_zonas.sql
 ```
 
 ### 7.2. Migraciones disponibles
@@ -409,6 +410,8 @@ database/migrations/
 | 004 | 004_categorias.sql | Categorías de cada edición |
 | 005 | 005_identidad_visual.sql | Identidad visual de los tres niveles |
 | 006 | 006_equipos.sql | Catálogo global e inscripciones por categoría |
+| 007_zonas.sql | Zonas y asignaciones por categoría |
+| 007 | 007_zonas.sql | Zonas y asignaciones por categoría |
 
 ### 7.3. Ejecución
 
@@ -450,24 +453,22 @@ previamente aplicadas.
 | 0.5.0 | 5 |
 | 0.6.0 | 5 |
 | 0.7.0 | 6 |
+| 0.8.0 | 7 |
 
 La instalación limpia e idempotencia de las cuatro migraciones se aprobaron en HU-006; en HU-007 se comprobaron las cinco.
 
-### 7.6. Resultado esperado en v0.7.0
+### 7.6. Resultado esperado en v0.8.0
 
 ```text
-ALTO-SISTEMA v0.7.0
+ALTO-SISTEMA v0.8.0
 MIGRACIONES DE BASE DE DATOS
 Base de datos: alto_sistema
-Registradas: 6
+Registradas: 7
 Pendientes: 0
 BASE DE DATOS ACTUALIZADA
 ```
 
-Ejemplo esperado tras verificar la versión y reiniciar. La migración 006
-se aplicó sobre principal y pruebas. Se confirmó idempotencia en la base
-aislada y una instalación limpia de las seis migraciones. Las pruebas se
-realizaron antes de versionar los paquetes a 0.7.0.
+Ejemplo esperado tras verificar la versión y reiniciar. La migración 007 se aplicó sobre principal y pruebas. Se confirmó idempotencia en la base aislada y una instalación limpia de las siete migraciones antes del versionado.
 
 ### 7.7. Restricciones
 
@@ -1772,19 +1773,18 @@ El comando utiliza Node.js Test Runner.
 Las pruebas de integración permanecen
 deshabilitadas de forma predeterminada.
 
-### 14.2. Resultado esperado en v0.7.0
+### 14.2. Resultado esperado en v0.8.0
 
 ```text
-tests 750
-pass 743
+tests 1093
+pass 1085
 fail 0
 cancelled 0
-skipped 7
+skipped 8
 todo 0
 ```
 
-Las siete integraciones requieren habilitación explícita. El acumulado
-750/750 se obtuvo mediante ejecuciones separadas.
+Las ocho integraciones requieren habilitación explícita. El acumulado 1093/1093 combina las pruebas estándar y las integraciones ejecutadas por separado. El resultado estándar de 1093 detectadas es el esperado tras incorporar el nuevo archivo de integración; deberá verificarse en el cierre.
 
 ### 14.3. Distribución
 
@@ -1798,9 +1798,10 @@ Las siete integraciones requieren habilitación explícita. El acumulado
 | Validador de logotipos | 22 |
 | Nuevas pruebas estándar de HU-008 (incremento neto) | 113 |
 | Nuevas pruebas estándar de HU-009 | 319 |
-| Total estándar | 743 |
-| Integraciones opcionales | 7 |
-| Total general | 750 |
+| Nuevas pruebas estándar de HU-010 | 342 |
+| Total estándar | 1085 |
+| Integraciones opcionales | 8 |
+| Total general | 1093 |
 
 ### 14.4. Pruebas de eliminación
 
@@ -2031,7 +2032,7 @@ Verificar que el migrador indique:
 Base de datos: altosistemahu004test
 ```
 
-En v0.7.0 deberán encontrarse aplicadas las migraciones 001 a 006.
+En v0.8.0 deberán encontrarse aplicadas las migraciones 001 a 007.
 
 ### 16.5. Administrador de pruebas
 
@@ -2515,7 +2516,7 @@ sin verificar su aislamiento.
 
 ### 17.14. Integración de identidad visual (HU-007)
 
-Usar únicamente `altosistemahu004test`, con las seis migraciones vigentes y
+Usar únicamente `altosistemahu004test`, con las siete migraciones vigentes y
 backend aislado en 3001. Verificar primero la base efectiva del servidor
 como en 16.4. Desde otra terminal en backend, usar las credenciales
 privadas del administrador de pruebas:
@@ -2710,7 +2711,7 @@ en el repositorio antes del commit.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 Antes de finalizar HU-006:
@@ -3774,7 +3775,7 @@ Desde backend o frontend,
 según corresponda:
 
 ```powershell
-npm version 0.7.0 --no-git-tag-version
+npm version 0.8.0 --no-git-tag-version
 ```
 
 El comando deberá utilizarse
@@ -3916,10 +3917,10 @@ Select-String -Path backend/src/config/app.config.js, frontend/src/config/app.co
 Se verifican ocho valores distribuidos
 en seis archivos.
 
-Resultado esperado de HU-009:
+Resultado esperado de HU-010:
 
 ```text
-0.7.0
+0.8.0
 ```
 
 En todos los valores correspondientes.
@@ -4297,7 +4298,7 @@ el commit `ccfb4d2`.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 | Propiedad | Valor |
@@ -4393,7 +4394,7 @@ con verificación automatizada.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 | Control | Resultado |
@@ -4420,7 +4421,7 @@ corresponden a ese momento, no al estado actual de v0.7.0.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 - [x] Alcance funcional aprobado.
@@ -4497,10 +4498,10 @@ y la auditoría formal de accesibilidad no se han acreditado.
 
 ### 25.19. Próximo incremento
 
-Versión local de paquetes: **v0.7.0**. Código consolidado anterior: **v0.6.0** (`a3e4908`).
-HU-009 aprobada funcional y técnicamente; documentación, revisión final de versiones y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas en curso.
-Próxima historia: HU-010 — Gestión de zonas (v0.8.0), después del cierre formal de HU-009.
+Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
+HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
+ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
+Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
 
 Durante HU-008 se observó un recorte lateral en el emulador (809 × 1777 px).
 La incidencia se difirió a HU-009. En HU-009 se midieron 0 px de
@@ -4550,16 +4551,13 @@ manipular directamente la sesión persistida para corregir selecciones.
 La limpieza explícita utiliza `DELETE /api/contexto`; cerrar sesión
 elimina el contexto asociado. Una selección no modifica estados deportivos.
 
-Para la regresión vigente, ejecutar `npm test` desde backend y verificar 743
-aprobadas y siete omitidas intencionalmente. Habilitar las integraciones
-solo en el entorno aislado, con las seis migraciones y credenciales privadas.
-Consultar el procedimiento de HU-009 para la ejecución conjunta.
+Para la regresión vigente, ejecutar `npm test` desde backend y verificar 1085 aprobadas y ocho omitidas intencionalmente. Habilitar las integraciones solo en el entorno aislado, con las siete migraciones y credenciales privadas. Consultar el procedimiento de HU-010 en 25.26.
 
 Desde frontend, ejecutar `npm run lint` y `npm run build` si corresponde
 repetir el cierre técnico. Ejecutar `npm audit` en ambos proyectos.
 No utilizar credenciales reales ni la base principal para las integraciones.
 Verificar `git status`, `git diff --check` y la coherencia de versiones
-antes del commit; no considerar publicada v0.7.0 hasta confirmar el push.
+antes del commit; no considerar publicada v0.8.0 hasta confirmar el push.
 
 
 ### 25.22. Operación y diagnóstico de EQUIPOS
@@ -4593,7 +4591,7 @@ terminal exclusiva de backend para el servidor aislado, iniciar:
 $env:DB_NAME = 'altosistemahu004test'; $env:PORT = '3001'; npm start
 ```
 
-Comprobar que las seis migraciones se encuentren aplicadas en la base de
+Comprobar que las siete migraciones se encuentren aplicadas en la base de
 pruebas y que exista un administrador de pruebas. Desde otra terminal del
 backend, ejecutar el bloque utilizado satisfactoriamente en HU-009:
 
@@ -4676,7 +4674,7 @@ exactas, respaldar y utilizar operaciones selectivas verificadas.
 | Limpieza de datos demostrativos | Confirmada; 16 registros deportivos eliminados |
 | Evidencias visuales | 14 nuevas (51 a 64), 64 acumuladas |
 | Versionado local | Ambos paquetes y lockfiles actualizados a 0.7.0, según confirmación del administrador |
-| Consolidación documental y Git | Pendiente de revisión final y publicación |
+| Consolidación documental y Git | Consolidada y publicada (`ef9534b`) |
 
 Las pruebas de integración se contabilizan una sola vez; sus controles
 internos y las repeticiones no aumentan el total. Las auditorías se
@@ -4687,6 +4685,91 @@ ni un arranque posterior al cambio de versión.
 
 Las 14 capturas se verificaron por nombre y contenido en el ZIP documental.
 Los procedimientos de restauración efectiva, carga y despliegue siguen pendientes.
+
+
+### 25.26. Operación, pruebas y cierre de HU-010
+
+Ruta base privada: `/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/zonas`.
+
+| Método | Ruta relativa | Operación |
+|---|---|---|
+| GET | `/` | Listar zonas e indicadores |
+| GET | `/:zonaId` | Consultar zona |
+| POST | `/` | Crear zona |
+| PUT | `/:zonaId` | Renombrar zona |
+| DELETE | `/:zonaId` | Eliminar zona vacía |
+| GET | `/distribucion` | Consultar distribución completa |
+| GET | `/:zonaId/equipos` | Consultar integrantes |
+| POST | `/:zonaId/equipos` | Asignar equipos atómicamente |
+| PATCH | `/:zonaId/equipos/:equipoId/traslado` | Trasladar a otra zona |
+| DELETE | `/:zonaId/equipos/:equipoId` | Desasignar equipo |
+
+Cuerpos de escritura: `{"nombre":"ZONA A"}`, `{"equipo_ids":[1,2]}` y `{"zona_destino_id":2}` según la operación. Se rechazan campos ajenos, identificadores inválidos, arreglos vacíos y duplicados. Los servicios aplican 400 (datos inválidos), 401 (sin autenticación), 403 (origen no permitido), 404 (recurso/contexto inexistente), 409 (conflicto o dependencia) y 500 (error inesperado); las creaciones exitosas usan 201 y las demás operaciones exitosas 200.
+
+Para pruebas unitarias específicas desde `backend/`:
+
+```powershell
+node --test tests/zona.service.test.js tests/asignacionZona.service.test.js
+```
+
+Esperado: 334 pruebas aprobadas. El servicio de inscripciones incorpora ocho controles adicionales de protección ante asignaciones.
+
+Con el backend aislado en puerto 3001, las siete migraciones aplicadas y un administrador de prueba, configurar en una terminal dedicada (no usar la base principal):
+
+```powershell
+$env:DB_NAME = 'altosistemahu004test'
+$env:PORT = '3001'
+$env:ALTO_TEST_USER = 'admin_pruebas'
+$variables = @(
+    'ALTO_INTEGRATION_TEST',
+    'ALTO_TORNEO_INTEGRATION_TEST',
+    'ALTO_EDICION_INTEGRATION_TEST',
+    'ALTO_CATEGORIA_INTEGRATION_TEST',
+    'ALTO_IDENTIDAD_VISUAL_INTEGRATION_TEST',
+    'ALTO_CONTEXTO_INTEGRATION_TEST',
+    'ALTO_EQUIPOS_INTEGRATION_TEST',
+    'ALTO_ZONAS_INTEGRATION_TEST'
+)
+foreach ($variable in $variables) { Set-Item "Env:$variable" '1' }
+$clave = Read-Host 'Password de admin_pruebas' -AsSecureString
+$env:ALTO_TEST_PASSWORD = [System.Net.NetworkCredential]::new('', $clave).Password
+try {
+    node --test --test-concurrency=1 (Get-ChildItem tests/*.integration.test.js).FullName
+} finally {
+    Remove-Item Env:ALTO_TEST_PASSWORD, Env:ALTO_TEST_USER -ErrorAction SilentlyContinue
+    foreach ($variable in $variables) { Remove-Item "Env:$variable" -ErrorAction SilentlyContinue }
+    Remove-Variable clave -ErrorAction SilentlyContinue
+}
+```
+
+Esperado: ocho pruebas aprobadas, cero fallidas u omitidas. Para la integración específica, usar `npm run test:integration:zonas` con las variables correspondientes habilitadas; el script verifica `DB_NAME` y `ALTO_ZONAS_INTEGRATION_TEST`. Cerrar la terminal aislada al finalizar. No utilizar el puerto 3000 para estas pruebas.
+
+La instalación limpia temporal `altosistemahu010clean` recibió siete migraciones; la consulta `SHOW DATABASES LIKE 'altosistemahu010clean'` devolvió `Empty set` durante el cierre. Comprobar los permisos específicos del usuario de aplicación mediante `SHOW GRANTS` y revocar únicamente los de esa base si permanecen. No revocar permisos de principal o integración. El respaldo previo `alto_sistema_v070_pre_HU010.sql` se verificó como archivo de 16959 bytes; su restauración no fue probada.
+
+La limpieza principal se delimitó al torneo ID 17 y equipos ID 8 a 13. Orden: asignaciones de zonas, zonas, inscripciones, identidades visuales, categorías, ediciones, torneo y equipos. Usar transacción, verificar antes de COMMIT y revertir ante errores. El administrador informó finalización de la limpieza; no se recibió la salida de los contadores posteriores al COMMIT. Preservar usuarios, sesiones, migraciones y demás registros. No reutilizar esos IDs en otras bases ni en operaciones futuras.
+
+Si ZONAS no aparece tras actualizar el frontend, detener Vite, ejecutar `npm run dev -- --force` y recargar el navegador. Este procedimiento recuperó la pestaña en HU-010; la causa exacta no quedó establecida. En conflictos de asignación, verificar contexto, inscripción vigente, zona de origen y distribución actual; no desactivar las restricciones SQL.
+
+| Control | Resultado |
+|---|---|
+| Regresión estándar previa al versionado | 1092 detectadas, 1085 aprobadas, 7 omitidas intencionalmente, 0 fallidas; la nueva integración aún no estaba incorporada |
+| Integraciones aisladas | 8/8 aprobadas en ejecución secuencial (21618,5931 ms) |
+| Total acumulado | **1093/1093** (1085 unitarias y 8 integraciones) |
+| Incremento respecto de v0.7.0 | 343 pruebas (342 unitarias: 334 nuevas de zonas y 8 de protección de inscripciones; 1 integración) |
+| CHECK funcional | 15/15 aprobados por el administrador |
+| Migración 007 | Aplicada en principal y aislada; 7/7 desde cero |
+| Idempotencia aislada | 7 registradas, 0 pendientes |
+| ESLint frontend | Sin errores ni advertencias reportados |
+| Build Vite previo al versionado | Exitoso, 1,09 s tras corrección de dependencias; advertencia de chunk superior a 500 kB |
+| Auditoría frontend | 0 vulnerabilidades detectadas tras `npm audit fix` sin `--force` |
+| Auditoría backend | Pendiente de verificación final de HU-010 |
+| Evidencias | 12 nuevas, 65 a 76; 76 acumuladas |
+| Versionado | Paquetes y configuraciones actualizados a 0.8.0 según avance del cierre; verificación conjunta pendiente |
+| Git | Pendiente de commit y push |
+
+La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
+
+**DT-001 — Code Splitting (abierta, no bloqueante para v0.8.0).** Vite advierte sobre un chunk superior a 500 kB tras minificar. Priorizar división de código por rutas/módulos y carga diferida antes del despliegue online; medir tamaños y regresión de navegación. No ocultar la advertencia aumentando artificialmente el límite. No se acredita una degradación medida de rendimiento ni una optimización ya realizada.
 
 ---
 

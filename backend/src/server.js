@@ -23,6 +23,8 @@ const identidadVisualRoutes = require('./routes/identidadVisual.routes');
 const contextoRoutes = require('./routes/contexto.routes');
 const equipoRoutes = require('./routes/equipo.routes');
 const inscripcionRoutes = require('./routes/inscripcion.routes');
+const zonaRoutes = require('./routes/zona.routes');
+const asignacionZonaRoutes = require('./routes/asignacionZona.routes');
 
 const app = express();
 
@@ -150,6 +152,21 @@ app.use(
     inscripcionRoutes
 );
 
+/* MODULO DE ASIGNACIONES A ZONAS */
+
+app.use(
+    '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/zonas',
+    asignacionZonaRoutes
+);
+
+
+/* MODULO DE ZONAS DEPORTIVAS */
+
+app.use(
+    '/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/zonas',
+    zonaRoutes
+);
+
 /* MODULO DE CATEGORIAS */
 
 app.use(
@@ -237,6 +254,8 @@ async function startServer() {
                 console.log('Modulo de contexto deportivo: HABILITADO');
                 console.log('Modulo de equipos: HABILITADO');
                 console.log('Modulo de inscripciones deportivas: HABILITADO');
+                console.log('Modulo de zonas deportivas: HABILITADO');
+                console.log('Modulo de asignaciones a zonas: HABILITADO');
                 console.log('================================');
             }
         );

@@ -1,11 +1,11 @@
 # ALTO-SISTEMA — Normas de desarrollo
 
-Versión de referencia: 0.7.0
+Versión de referencia: 0.8.0
 
-Estado: HU-004 a HU-008 aprobadas; código consolidado.
-HU-009 — Equipos e inscripciones deportivas: CHECK integral aprobado el 02/12/2026.
-ETAPA 02 finalizada. ETAPA 03 en curso; consolidación documental y Git de HU-009 pendiente.
-Versión de código consolidada anterior: 0.6.0 (commit `a3e4908`).
+Estado: HU-004 a HU-009 aprobadas; código consolidado.
+HU-010 — Gestión de zonas: CHECK integral aprobado (15/15), 05/12/2026 según el registro local de capturas.
+ETAPA 02 finalizada. ETAPA 03 funcionalmente finalizada; cierre documental y Git de HU-010 en curso.
+Versión de código consolidada anterior: 0.7.0 (commit `ef9534b`).
 
 ---
 
@@ -1723,6 +1723,7 @@ la conservación del historial deportivo.
 | Categoría | HU-006 | 0.4.0 | Implementado y verificado |
 | Equipo global | HU-009 | 0.7.0 | Implementado y aprobado |
 | Inscripción por categoría | HU-009 | 0.7.0 | Implementada y aprobada |
+| Zona y asignación | HU-010 | 0.8.0 | Implementadas y aprobadas |
 
 ```mermaid
 flowchart TD
@@ -1737,6 +1738,9 @@ flowchart TD
     E --> C
     C --> I
     Q --> I
+    C --> Z[Zona]
+    I --> A[Asignación]
+    Z --> A
     C -.-> F
 ```
 
@@ -1745,8 +1749,7 @@ implementados y vinculados mediante
 restricciones de integridad.
 
 HU-009 incorpora las inscripciones de equipos como primera entidad
-dependiente de categorías. Las zonas y restantes entidades corresponden
-a etapas posteriores.
+dependiente de categorías. HU-010 incorpora zonas y asignaciones; las restantes entidades corresponden a etapas posteriores.
 
 ### 12.2. Independencia administrativa
 
@@ -2780,7 +2783,7 @@ se realizará antes del commit.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 - Instalación limpia de las cuatro migraciones.
@@ -2811,13 +2814,14 @@ hasta obtener sus resultados correspondientes.
 | 0.5.0 | 311 | 5 | 316 |
 | 0.6.0 | 424 | 6 | 430 |
 | 0.7.0 | 743 | 7 | 750 |
+| 0.8.0 | 1085 | 8 | 1093 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0"]
-    y-axis "Pruebas aprobadas" 0 --> 800
-    bar [45, 105, 217, 316, 430, 750]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0"]
+    y-axis "Pruebas aprobadas" 0 --> 1200
+    bar [45, 105, 217, 316, 430, 750, 1093]
 ```
 
 La cantidad de pruebas constituye
@@ -2951,7 +2955,7 @@ rollback y limpieza controlada. No se cuentan como 30 pruebas independientes.
 | Limpieza de datos demostrativos | Confirmada; 16 registros deportivos eliminados |
 | Evidencias visuales | 14 nuevas (51 a 64), 64 acumuladas |
 | Versionado local | Ambos paquetes y lockfiles actualizados a 0.7.0, según confirmación del administrador |
-| Consolidación documental y Git | Pendiente de revisión final y publicación |
+| Consolidación documental y Git | Consolidada y publicada (`ef9534b`) |
 
 Las pruebas de integración se contabilizan una sola vez; sus controles
 internos y las repeticiones no aumentan el total. Las auditorías se
@@ -3078,7 +3082,8 @@ aprobados sin completar su validación.
 | HU-006 | 0.4.0 | `7ef577e` |
 | HU-007 | 0.5.0 | `2752a76` |
 | HU-008 | 0.6.0 | `a3e4908` |
-| HU-009 | 0.7.0 | Pendiente de commit y push |
+| HU-009 | 0.7.0 | `ef9534b` |
+| HU-010 | 0.8.0 | Pendiente de commit y push |
 
 ---
 
@@ -3120,7 +3125,7 @@ La actualización de la versión npm
 podrá realizarse mediante:
 
 ```bash
-npm version 0.7.0 --no-git-tag-version
+npm version 0.8.0 --no-git-tag-version
 ```
 
 Podrá utilizarse `--ignore-scripts`
@@ -3197,7 +3202,7 @@ mediante Git.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 Se realizaron las siguientes actualizaciones:
@@ -3395,6 +3400,7 @@ obligatoria para todas las historias.
 | 0.5.0 | 8 | 42 |
 | 0.6.0 | 8 | 50 |
 | 0.7.0 | 14 | 64 |
+| 0.8.0 | 12 | 76 |
 
 Las capturas históricas deberán conservarse
 en el repositorio.
@@ -3666,7 +3672,7 @@ en v0.3.0 mediante el commit `ccfb4d2`.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 - [x] Alcance funcional definido y aprobado.
@@ -3712,10 +3718,10 @@ corresponden a ese momento, no al estado actual de v0.7.0.
 
 ### 21.7. Estado actual del proyecto
 
-Versión local de paquetes: **v0.7.0**. Código consolidado anterior: **v0.6.0** (`a3e4908`).
-HU-009 aprobada funcional y técnicamente; documentación, revisión final de versiones y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas en curso.
-Próxima historia: HU-010 — Gestión de zonas (v0.8.0), después del cierre formal de HU-009.
+Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
+HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
+ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
+Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
 
 ### 21.8. Lista de cierre de HU-007
 
@@ -3748,7 +3754,7 @@ Las limitaciones fuera del alcance se registran en 15.31.
 - [x] Auditoría npm de backend y frontend: cero vulnerabilidades detectadas.
 - [x] Commit y push de código v0.6.0 (`a3e4908`).
 - [x] Identificación de las ocho capturas 43 a 50.
-- [ ] Consolidación de la documentación complementaria en el commit de HU-009.
+- [x] Consolidación de la documentación complementaria en el commit de HU-009.
 
 HU-009 comenzó tras la consolidación del código de HU-008. Se conservan
 las 50 evidencias acumuladas hasta v0.6.0.
@@ -3763,11 +3769,48 @@ las 50 evidencias acumuladas hasta v0.6.0.
 - [x] Instalación limpia, idempotencia y limpieza de datos temporales.
 - [x] Actualización de paquetes y lockfiles a 0.7.0.
 - [x] Identificación de 14 evidencias nuevas (64 acumuladas).
-- [ ] Incorporación de README y documentación técnica actualizados al repositorio.
-- [ ] Verificación final de versiones, archivos y Git.
-- [ ] Commit y push de v0.7.0.
+- [x] Incorporación de README y documentación técnica al repositorio en el cierre de HU-009.
+- [x] Revisión Git del cierre de HU-009; las referencias internas de versión desactualizadas se detectaron en HU-010.
+- [x] Commit y push de v0.7.0 (`ef9534b`).
 
-HU-010 — Gestión de zonas comenzará después de este cierre.
+HU-010 — Gestión de zonas se desarrolló después de este cierre.
+
+
+### 21.11. Lista de cierre de HU-010
+
+- [x] Respaldo preventivo de la base principal (restauración no comprobada).
+- [x] Migración 007, servicios, rutas y frontend de zonas.
+- [x] Pruebas unitarias, integración y regresión conjunta.
+- [x] Instalación limpia e idempotencia.
+- [x] CHECK funcional 15/15 aprobado.
+- [x] 12 capturas nuevas verificadas en el archivo documental (65–76).
+- [x] Paquetes actualizados a v0.8.0; instrucciones de corrección de ambas configuraciones internas completadas durante el cierre.
+- [ ] Comprobar ocho valores en los seis archivos de versión y arranque.
+- [ ] Confirmar contadores posteriores al COMMIT de limpieza, revocación de permisos temporales y cierre del servidor aislado.
+- [ ] Auditoría backend y validación final tras versionado.
+- [ ] Consolidación de los siete documentos y revisión de Git.
+- [ ] Commit y push.
+
+| Control | Resultado |
+|---|---|
+| Regresión estándar previa al versionado | 1092 detectadas, 1085 aprobadas, 7 omitidas intencionalmente, 0 fallidas; la nueva integración aún no estaba incorporada |
+| Integraciones aisladas | 8/8 aprobadas en ejecución secuencial (21618,5931 ms) |
+| Total acumulado | **1093/1093** (1085 unitarias y 8 integraciones) |
+| Incremento respecto de v0.7.0 | 343 pruebas (342 unitarias: 334 nuevas de zonas y 8 de protección de inscripciones; 1 integración) |
+| CHECK funcional | 15/15 aprobados por el administrador |
+| Migración 007 | Aplicada en principal y aislada; 7/7 desde cero |
+| Idempotencia aislada | 7 registradas, 0 pendientes |
+| ESLint frontend | Sin errores ni advertencias reportados |
+| Build Vite previo al versionado | Exitoso, 1,09 s tras corrección de dependencias; advertencia de chunk superior a 500 kB |
+| Auditoría frontend | 0 vulnerabilidades detectadas tras `npm audit fix` sin `--force` |
+| Auditoría backend | Pendiente de verificación final de HU-010 |
+| Evidencias | 12 nuevas, 65 a 76; 76 acumuladas |
+| Versionado | Paquetes y configuraciones actualizados a 0.8.0 según avance del cierre; verificación conjunta pendiente |
+| Git | Pendiente de commit y push |
+
+La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
+
+**DT-001 — Code Splitting (abierta, no bloqueante para v0.8.0).** Vite advierte sobre un chunk superior a 500 kB tras minificar. Priorizar división de código por rutas/módulos y carga diferida antes del despliegue online; medir tamaños y regresión de navegación. No ocultar la advertencia aumentando artificialmente el límite. No se acredita una degradación medida de rendimiento ni una optimización ya realizada.
 
 ---
 

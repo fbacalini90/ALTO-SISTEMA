@@ -2,11 +2,11 @@
 
 Versión del Sistema de Diseño: 1.0
 
-Versión de ALTO-SISTEMA: 0.7.0
+Versión de ALTO-SISTEMA: 0.8.0
 
 Historia de usuario de origen: HU-004.
 
-Incremento actual: HU-009 — Equipos e inscripciones deportivas.
+Incremento actual: HU-010 — Gestión de zonas.
 
 Estado: Sistema de Diseño v1.0 vigente.
 HU-004 a HU-008 aprobadas; código consolidado.
@@ -151,6 +151,7 @@ general de la aplicación.
 | 0.5.0 | Editor de identidad visual; Sistema de Diseño 1.0 vigente |
 | 0.6.0 | Selector global de contexto; Sistema de Diseño 1.0 vigente |
 | 0.7.0 | EQUIPOS, catálogo global e inscripciones; Sistema de Diseño 1.0 vigente |
+| 0.8.0 | ZONAS en EQUIPOS; Sistema de Diseño 1.0 vigente |
 
 Los incrementos posteriores a HU-004 amplían
 la aplicación del Sistema de Diseño sin redefinir
@@ -1141,7 +1142,7 @@ La confirmación deberá identificar el registro afectado.
 El administrador deberá poder cancelar
 sin modificar información.
 
-Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0 y 0.7.0 utilizan
+Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 y 0.8.0 utilizan
 el mecanismo nativo de confirmación del navegador.
 
 Su apariencia depende del navegador
@@ -2487,6 +2488,23 @@ Sistema de Diseño. La interfaz no sustituye las validaciones del backend.
 
 ---
 
+### 17.26. Pestaña ZONAS (HU-010)
+
+La tercera pestaña ZONAS se incorpora a EQUIPOS, sin una nueva entrada en el menú lateral. Comparte el Sistema de Diseño 1.0; requiere contexto completo y admite consulta histórica. Los indicadores son ZONAS, INSCRIPTOS, ASIGNADOS, SIN ASIGNAR y RETIRADOS CON ZONA. Los tres indicadores de participación vigente excluyen retirados; el último los cuenta separadamente cuando conservan zona. La búsqueda por zona o equipo es insensible a acentos y no altera los indicadores generales. Los paneles muestran integrantes vigentes, retirados con bloqueo y equipos pendientes de asignar. Los formularios y diálogos nativos protegen operaciones pendientes; en histórico se deshabilitan las escrituras. Se permite seleccionar varios equipos, todos los resultados visibles y conservar la selección al filtrar. En ancho reducido se reorganizan paneles, indicadores, pestañas y acciones. La emulación móvil fue aprobada por el administrador; no constituye una prueba física ni una matriz exhaustiva de resoluciones.
+
+| Componente | Aplicación |
+|---|---|
+| `ZonasIndicadores` | Cinco indicadores del contexto |
+| `ZonasListado` | Paneles, pendientes, retirados, búsqueda, acciones y estados de carga/error |
+| `ZonaFormulario` | Nombre, contador y validación de duplicados |
+| `ZonaSelectorEquipos` | Selección múltiple, búsqueda y confirmación |
+| `ZonaConfirmacion` | Eliminación, traslado y desasignación |
+| `GestionZonas` | Coordinación contextual y protección de cambios |
+
+Los retirados se distinguen por estado y candado; el traslado se deshabilita si no hay otra zona. Se conserva la semántica institucional de acciones y se utilizan controles nativos de diálogo. Los estilos particulares permanecen en `Equipos.css`; no se modifica la versión del Sistema de Diseño.
+
+---
+
 ## 18. CALIDAD Y VERIFICACIÓN VISUAL
 
 ### 18.1. Revisión visual inicial
@@ -2750,6 +2768,7 @@ reducir las pruebas funcionales.
 | 0.5.0 | 8 | 42 |
 | 0.6.0 | 8 | 50 |
 | 0.7.0 | 14 | 64 |
+| 0.8.0 | 12 | 76 |
 
 Las evidencias históricas deberán conservarse
 en el repositorio.
@@ -2853,7 +2872,7 @@ de la aplicación.
 
 ### 19.8. Evolución de confirmaciones
 
-Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0 y 0.7.0 utilizan
+Las versiones 0.2.0, 0.3.0, 0.4.0, 0.5.0, 0.6.0, 0.7.0 y 0.8.0 utilizan
 confirmaciones nativas del navegador.
 
 La eventual incorporación de un diálogo personalizado deberá:
@@ -2975,7 +2994,7 @@ representadas en las capturas.
 | Categorías | Aplicado y consolidado |
 | Identidad visual | Aplicado, verificado y consolidado |
 | Contexto deportivo global | Aplicado y aprobado; recorte de emulación diagnosticado en HU-009 |
-| Equipos | Aplicado y aprobado en v0.7.0 |
+| Equipos | Aplicado y aprobado; incluye ZONAS desde v0.8.0 |
 | Listas de buena fe | Pendiente |
 | Partidos | Pendiente |
 | Posiciones | Pendiente |
@@ -3043,9 +3062,9 @@ evaluación visual sistemática entre navegadores.
 | Propiedad | Valor |
 |---|---|
 | Sistema de Diseño | 1.0 |
-| ALTO-SISTEMA | 0.7.0 |
+| ALTO-SISTEMA | 0.8.0 |
 | Historia de usuario de origen | HU-004 |
-| Incremento actual | HU-009 |
+| Incremento actual | HU-010 |
 | Color institucional | #3333FF |
 | Tipografía de encabezados | Barlow Condensed |
 | Tipografía administrativa | Inter |
@@ -3058,7 +3077,8 @@ evaluación visual sistemática entre navegadores.
 | Aprobación formal de HU-006 | Consolidada (`7ef577e`) |
 | Aprobación formal de HU-007 | Consolidada (`2752a76`) |
 | Estado de HU-008 | Aprobada; código consolidado (`a3e4908`) |
-| Estado de HU-009 | CHECK aprobado; consolidación Git pendiente |
+| Estado de HU-009 | Consolidada (`ef9534b`) |
+| Estado de HU-010 | CHECK aprobado; consolidación Git pendiente |
 
 El Sistema de Diseño v1.0 constituye
 la referencia visual institucional
@@ -3101,7 +3121,7 @@ Commit:
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 - [x] Sistema de Diseño v1.0 aplicado a CATEGORÍAS.
@@ -3162,6 +3182,7 @@ flowchart LR
 | 0.5.0 | 1.0 |
 | 0.6.0 | 1.0 |
 | 0.7.0 | 1.0 |
+| 0.8.0 | 1.0 |
 
 La numeración interna del Sistema de Diseño
 permanece en 1.0.
@@ -3180,6 +3201,7 @@ previamente aprobados.
 | 0.5.0 | 311 | 5 | 316 |
 | 0.6.0 | 424 | 6 | 430 |
 | 0.7.0 | 743 | 7 | 750 |
+| 0.8.0 | 1085 | 8 | 1093 |
 
 Estos resultados corresponden a pruebas
 automatizadas del backend.
@@ -3189,10 +3211,10 @@ visual del Sistema de Diseño.
 
 ### 20.10. Estado actual
 
-Versión local de paquetes: **v0.7.0**. Código consolidado anterior: **v0.6.0** (`a3e4908`).
-HU-009 aprobada funcional y técnicamente; documentación, revisión final de versiones y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas en curso.
-Próxima historia: HU-010 — Gestión de zonas (v0.8.0), después del cierre formal de HU-009.
+Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
+HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
+ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
+Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
 Sistema de Diseño **1.0**, sin cambios de versión institucional.
 
 ### 20.11. Validación de identidad visual
@@ -3314,7 +3336,7 @@ La captura 64 corresponde a una ventana estrecha del navegador sin emulación t�
 | Limpieza de datos demostrativos | Confirmada; 16 registros deportivos eliminados |
 | Evidencias visuales | 14 nuevas (51 a 64), 64 acumuladas |
 | Versionado local | Ambos paquetes y lockfiles actualizados a 0.7.0, según confirmación del administrador |
-| Consolidación documental y Git | Pendiente de revisión final y publicación |
+| Consolidación documental y Git | Consolidada y publicada (`ef9534b`) |
 
 Las pruebas de integración se contabilizan una sola vez; sus controles
 internos y las repeticiones no aumentan el total. Las auditorías se
@@ -3335,6 +3357,47 @@ físico. La compactación adicional del selector no se implementó.
 La validación manual se limita a las funciones nuevas o modificadas. No
 constituye una auditoría formal de accesibilidad, compatibilidad exhaustiva
 entre navegadores ni una prueba de rendimiento visual.
+
+
+### 20.14. Validación visual de HU-010
+
+| Archivo | Evidencia |
+|---|---|
+| `65-zonas-estado-inicial-v080.png` | Estado inicial |
+| `66-validacion-zona-duplicada-v080.png` | Validación de duplicidad |
+| `67-zonas-creadas-v080.png` | Zonas creadas |
+| `68-asignacion-multiple-zonas-v080.png` | Selección múltiple |
+| `69-distribucion-equipos-zonas-v080.png` | Distribución e indicadores |
+| `70-traslado-equipo-zona-v080.png` | Diálogo de traslado |
+| `71-desasignacion-equipo-v080.png` | Diálogo de desasignación |
+| `72-equipo-retirado-con-zona-v080.png` | Retiro con zona conservada |
+| `73-zonas-independencia-categorias-v080.png` | Independencia de categorías |
+| `74-proteccion-inscripcion-con-zona-v080.png` | Protección de inscripción asignada |
+| `75-zonas-contexto-historico-v080.png` | Contexto histórico de solo lectura |
+| `76-zonas-responsive-v080.png` | Adaptación responsive |
+
+Las capturas fueron obtenidas durante el CHECK previo al cambio de versión interna; pueden mostrar v0.6.0 en el pie de menú. No se alteraron las imágenes para simular un versionado posterior. Las capturas 70 y 71 se renombran para mantener el esquema documental y los enlaces del README. La 76 muestra un recorte de la vista móvil, no toda la pantalla ni una medición exhaustiva de desbordamiento.
+
+| Control | Resultado |
+|---|---|
+| Regresión estándar previa al versionado | 1092 detectadas, 1085 aprobadas, 7 omitidas intencionalmente, 0 fallidas; la nueva integración aún no estaba incorporada |
+| Integraciones aisladas | 8/8 aprobadas en ejecución secuencial (21618,5931 ms) |
+| Total acumulado | **1093/1093** (1085 unitarias y 8 integraciones) |
+| Incremento respecto de v0.7.0 | 343 pruebas (342 unitarias: 334 nuevas de zonas y 8 de protección de inscripciones; 1 integración) |
+| CHECK funcional | 15/15 aprobados por el administrador |
+| Migración 007 | Aplicada en principal y aislada; 7/7 desde cero |
+| Idempotencia aislada | 7 registradas, 0 pendientes |
+| ESLint frontend | Sin errores ni advertencias reportados |
+| Build Vite previo al versionado | Exitoso, 1,09 s tras corrección de dependencias; advertencia de chunk superior a 500 kB |
+| Auditoría frontend | 0 vulnerabilidades detectadas tras `npm audit fix` sin `--force` |
+| Auditoría backend | Pendiente de verificación final de HU-010 |
+| Evidencias | 12 nuevas, 65 a 76; 76 acumuladas |
+| Versionado | Paquetes y configuraciones actualizados a 0.8.0 según avance del cierre; verificación conjunta pendiente |
+| Git | Pendiente de commit y push |
+
+La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
+
+**DT-001 — Code Splitting (abierta, no bloqueante para v0.8.0).** Vite advierte sobre un chunk superior a 500 kB tras minificar. Priorizar división de código por rutas/módulos y carga diferida antes del despliegue online; medir tamaños y regresión de navegación. No ocultar la advertencia aumentando artificialmente el límite. No se acredita una degradación medida de rendimiento ni una optimización ya realizada.
 
 ---
 

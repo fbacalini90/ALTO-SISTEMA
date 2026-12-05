@@ -6,7 +6,8 @@ import {
 
 import {
     Library,
-    ClipboardList
+    ClipboardList,
+    LayoutGrid
 } from 'lucide-react';
 
 import {
@@ -17,6 +18,8 @@ import CatalogoEquipos from '../components/CatalogoEquipos';
 
 import InscripcionesEquipos from '../components/InscripcionesEquipos';
 
+import GestionZonas from '../components/GestionZonas';
+
 import RequiereContextoDeportivo from '../components/RequiereContextoDeportivo';
 
 import './Equipos.css';
@@ -25,6 +28,7 @@ import './Equipos.css';
 /* ==================================================
    ALTO-SISTEMA
    HU-009 — EQUIPOS E INSCRIPCIONES
+   HU-010 — GESTION DE ZONAS
    PANTALLA PRINCIPAL
    ================================================== */
 
@@ -47,6 +51,14 @@ const PESTANAS = Object.freeze([
         etiqueta: 'INSCRIPCIONES',
 
         Icono: ClipboardList
+    },
+
+    {
+        id: 'ZONAS',
+
+        etiqueta: 'ZONAS',
+
+        Icono: LayoutGrid
     }
 
 ]);
@@ -231,8 +243,8 @@ export default function Equipos() {
                     </h1>
 
                     <p>
-                        Administración de equipos
-                        e inscripciones deportivas.
+                        Administración de equipos,
+                        inscripciones y zonas deportivas.
                     </p>
 
                 </div>
@@ -436,6 +448,55 @@ export default function Equipos() {
                     >
 
                         <InscripcionesEquipos
+
+                            onBloquearPestanas={
+                                setPestanasBloqueadas
+                            }
+
+                        />
+
+                    </RequiereContextoDeportivo>
+
+                )}
+
+            </section>
+
+            {/* ==================================================
+               ZONAS
+               REQUIERE CONTEXTO DEPORTIVO COMPLETO
+               ================================================== */}
+
+            <section
+
+                id={
+                    obtenerIdPanel('ZONAS')
+                }
+
+                className="equipos-pestana-panel"
+
+                role="tabpanel"
+
+                aria-labelledby={
+                    obtenerIdPestana('ZONAS')
+                }
+
+                hidden={
+                    pestanaActiva !== 'ZONAS'
+                }
+
+            >
+
+                {pestanaActiva === 'ZONAS' && (
+
+                    <RequiereContextoDeportivo
+
+                        titulo="Zonas"
+
+                        integrado={true}
+
+                    >
+
+                        <GestionZonas
 
                             onBloquearPestanas={
                                 setPestanasBloqueadas

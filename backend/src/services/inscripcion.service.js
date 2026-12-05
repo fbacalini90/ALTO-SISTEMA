@@ -911,26 +911,47 @@ async function eliminarInscripcion(
                 'eliminar inscripciones'
             );
 
-            await bloquearInscripcionConEquipo(
-                ids.categoriaId,
-                id,
-                conexion
-            );
+            const {
+                equipo,
+                inscripcion
+            } =
+                await bloquearInscripcionConEquipo(
+                    ids.categoriaId,
+                    id,
+                    conexion
+                );
+
+
+            /* VALIDAR ASIGNACION A ZONA */
+
+            const asignacion =
+                await inscripcionRepository.buscarAsignacionZonaParaActualizar(
+                    ids.categoriaId,
+                    inscripcion.equipo_id,
+                    conexion
+                );
+
+            if (asignacion) {
+                throw new InscripcionError(
+                    `No se puede eliminar la inscripción del equipo ${equipo.nombre} porque está asignado a una zona. Debés desasignarlo previamente o retirar al equipo.`,
+                    409
+                );
+            }
 
 
             /*
-                HU-009:
+                HU-010:
 
-                Todavía no existen tablas de zonas,
-                partidos, resultados ni estadísticas.
+                Las asignaciones a zonas se protegen
+                mediante validaciones de negocio y
+                claves foráneas restrictivas.
 
-                Las futuras dependencias deportivas
-                deberán protegerse mediante claves
-                foráneas restrictivas y validaciones
-                adicionales de negocio.
+                Las futuras dependencias de partidos,
+                resultados y estadísticas deberán
+                incorporar protecciones adicionales.
 
-                No se eliminan registros asociados
-                mediante cascada.
+                No se eliminan registros deportivos
+                asociados mediante cascada.
             */
 
             const eliminadas =

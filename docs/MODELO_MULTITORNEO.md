@@ -1,11 +1,11 @@
 # ALTO-SISTEMA — Modelo multitorneo
 
-Versión de referencia: 0.7.0
+Versión de referencia: 0.8.0
 
-Estado: HU-004 a HU-008 aprobadas; código consolidado.
-HU-009 — Equipos e inscripciones deportivas: CHECK integral aprobado el 02/12/2026.
-ETAPA 02 finalizada. ETAPA 03 en curso; consolidación documental y Git de HU-009 pendiente.
-Versión de código consolidada anterior: 0.6.0 (commit `a3e4908`).
+Estado: HU-004 a HU-009 aprobadas; código consolidado.
+HU-010 — Gestión de zonas: CHECK integral aprobado (15/15), 05/12/2026 según el registro local de capturas.
+ETAPA 02 finalizada. ETAPA 03 funcionalmente finalizada; cierre documental y Git de HU-010 en curso.
+Versión de código consolidada anterior: 0.7.0 (commit `ef9534b`).
 
 ---
 
@@ -1576,9 +1576,7 @@ partidos de los rivales. La reincorporación excepcional conservará el mismo
 ID de inscripción. Estas reglas deberán materializarse y probarse cuando
 se implementen los módulos de resultados y estadísticas.
 
-HU-009 no incluye zonas, fixtures, partidos, listas de buena fe ni estadísticas
-reales. HU-010 incorporará las zonas utilizando la inscripción como referencia
-de participación; su diseño detallado se aprobará en esa historia.
+HU-009 no incluía zonas, fixtures, partidos, listas de buena fe ni estadísticas reales. HU-010 implementa zonas utilizando la inscripción como referencia de participación; las restantes entidades continúan pendientes.
 
 ---
 
@@ -1642,11 +1640,27 @@ las reglas particulares de cada competición.
 
 ### 10.1. Estado de implementación
 
-Pendiente de las etapas deportivas correspondientes.
+Zonas y asignaciones implementadas en HU-010; las fases, fixtures, partidos interzonales y demás formatos permanecen pendientes.
 
 La existencia de categorías independientes
 no implica que sus formatos de competición
 se encuentren definidos automáticamente.
+
+---
+
+### 10.2. Gestión de zonas (HU-010)
+
+- Cada zona pertenece exclusivamente a una categoría de una edición y torneo determinados. No hay nombres, cantidad ni tamaños de zona predeterminados; se admite una única zona.
+- Nombre obligatorio, máximo 100 caracteres Unicode, normalización NFC, espacios y mayúsculas; unicidad por categoría, insensible a acentos y mayúsculas.
+- Un equipo inscripto puede tener cero o una zona en esa categoría. La misma identidad global puede participar en otras categorías sin compartir su distribución.
+- Asignación individual o múltiple atómica, traslado a otra zona y desasignación sin eliminar la inscripción. No se crean nuevas inscripciones desde ZONAS.
+- El retiro conserva la zona original. Un retirado no se asigna, traslada ni desasigna hasta reincorporarse por su inscripción original. La reincorporación exige equipo global activo.
+- Un equipo global archivado con inscripción vigente conserva sus vínculos y admite operaciones de distribución; no se habilitan nuevas inscripciones por ese motivo.
+- Solo se elimina una zona sin asignaciones, incluidas las de retirados. Una inscripción con zona no se elimina: debe desasignarse previamente, o retirarse si corresponde conservar su historial.
+- Escritura únicamente con torneo ACTIVO, edición PLANIFICADA o EN_CURSO y categoría ACTIVA; consulta histórica de solo lectura.
+- Zonas no equivalen a copas Oro, Plata, Bronce o Cobre. No se generan fixtures, interzonales, clasificaciones, fases ni partidos automáticamente. Las restricciones futuras por resultados o partidos aún no están implementadas.
+
+La tercera pestaña ZONAS se incorpora a EQUIPOS, sin una nueva entrada en el menú lateral. Comparte el Sistema de Diseño 1.0; requiere contexto completo y admite consulta histórica. Los indicadores son ZONAS, INSCRIPTOS, ASIGNADOS, SIN ASIGNAR y RETIRADOS CON ZONA. Los tres indicadores de participación vigente excluyen retirados; el último los cuenta separadamente cuando conservan zona. La búsqueda por zona o equipo es insensible a acentos y no altera los indicadores generales. Los paneles muestran integrantes vigentes, retirados con bloqueo y equipos pendientes de asignar. Los formularios y diálogos nativos protegen operaciones pendientes; en histórico se deshabilitan las escrituras. Se permite seleccionar varios equipos, todos los resultados visibles y conservar la selección al filtrar. En ancho reducido se reorganizan paneles, indicadores, pestañas y acciones. La emulación móvil fue aprobada por el administrador; no constituye una prueba física ni una matriz exhaustiva de resoluciones.
 
 ---
 
@@ -2077,6 +2091,7 @@ controladas, verificables y documentadas.
 | 004_categorias.sql | Gestión de categorías e integridad EDICIÓN–CATEGORÍA |
 | 005_identidad_visual.sql | Identidad visual opcional por entidad |
 | 006_equipos.sql | Catálogo global e inscripciones por categoría |
+| 007_zonas.sql | Zonas y asignaciones por categoría |
 
 Las migraciones aplicadas deberán conservarse
 sin modificaciones posteriores.
@@ -2161,12 +2176,17 @@ e integridad referencial.
 
 ```mermaid
 flowchart TD
+    A[Eliminar asignaciones temporales autorizadas]
+    Z[Eliminar zonas vacías]
     I[Eliminar inscripciones temporales autorizadas]
     C[Eliminar categorías sin dependencias]
     E[Eliminar ediciones sin dependencias]
     T[Eliminar torneo sin ediciones]
     Q[Eliminar equipo sin inscripciones]
 
+    A --> Z
+    A --> I
+    Z --> C
     I --> C
     I --> Q
     C --> E
@@ -2204,7 +2224,7 @@ La base de instalación limpia utilizada fue:
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 | Entorno | Migraciones aplicadas |
@@ -2628,7 +2648,7 @@ automatizadas independientes.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 - Instalación limpia de cuatro migraciones.
@@ -2661,6 +2681,7 @@ corresponden a ese momento, no al estado actual de v0.7.0.
 | 0.5.0 | Identidad visual independiente con herencia dinámica |
 | 0.6.0 | Contexto deportivo global validado y persistente en sesión |
 | 0.7.0 | Catálogo global e inscripciones deportivas por categoría |
+| 0.8.0 | Zonas y asignaciones por categoría |
 
 ```mermaid
 flowchart LR
@@ -2684,7 +2705,8 @@ flowchart LR
 | Selector de contexto deportivo | Aprobado en v0.6.0 |
 | Equipos e inscripciones | Implementados y aprobados en v0.7.0 |
 | Listas de buena fe | Pendiente |
-| Fases y zonas | Pendiente |
+| Zonas y asignaciones | Implementadas y aprobadas en v0.8.0 |
+| Fases de competición | Pendiente |
 | Jornadas y partidos | Pendiente |
 | Tablas de posiciones | Pendiente |
 | Goleadores | Pendiente |
@@ -2740,7 +2762,7 @@ entre ediciones y categorías.
 | HU-008 | Selección del contexto deportivo | Aprobada y código consolidado en v0.6.0 (`a3e4908`) |
 
 La ETAPA 02 se encuentra finalizada. HU-009 inicia la ETAPA 03;
-HU-010 incorporará las zonas.
+HU-010 completa funcionalmente la ETAPA 03 mediante zonas y asignaciones.
 
 ### 18.5. Conservación de las reglas deportivas
 
@@ -2829,7 +2851,7 @@ ejecutadas y aprobadas por separado.
 
 Registro histórico de HU-006 previo a su cierre. HU-006 quedó aprobada y
 consolidada en `7ef577e`; las tareas que se enumeraban como pendientes
-corresponden a ese momento, no al estado actual de v0.7.0.
+corresponden a ese momento, no al estado actual de v0.8.0.
 
 
 | Control | Resultado |
@@ -2884,13 +2906,14 @@ prioriza las novedades de cada versión.
 | 0.5.0 | 311 | 5 | 316 |
 | 0.6.0 | 424 | 6 | 430 |
 | 0.7.0 | 743 | 7 | 750 |
+| 0.8.0 | 1085 | 8 | 1093 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0"]
-    y-axis "Pruebas aprobadas" 0 --> 800
-    bar [45, 105, 217, 316, 430, 750]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0"]
+    y-axis "Pruebas aprobadas" 0 --> 1200
+    bar [45, 105, 217, 316, 430, 750, 1093]
 ```
 
 La cantidad de pruebas constituye
@@ -2904,7 +2927,7 @@ completa de cobertura o calidad.
 - Identidad visual de copas y logotipos de equipos pendientes.
 - Validación visual específica de WEBP pendiente.
 - Compactación adicional del selector global no implementada; el recorte observado se atribuyó al zoom del emulador.
-- Zonas e integración de inscripciones con entidades deportivas posteriores pendientes.
+- Integración de inscripciones y zonas con partidos, fixtures y otras entidades deportivas posteriores pendiente.
 - Reglamentos de edad pendientes.
 - Entidades deportivas restantes pendientes.
 - Motor disciplinario pendiente.
@@ -2918,10 +2941,10 @@ completa de cobertura o calidad.
 
 ### 18.12. Estado actual
 
-Versión local de paquetes: **v0.7.0**. Código consolidado anterior: **v0.6.0** (`a3e4908`).
-HU-009 aprobada funcional y técnicamente; documentación, revisión final de versiones y Git pendientes.
-ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas en curso.
-Próxima historia: HU-010 — Gestión de zonas (v0.8.0), después del cierre formal de HU-009.
+Versión local de paquetes: **v0.8.0**. Código consolidado anterior: **v0.7.0** (`ef9534b`).
+HU-010 aprobada funcional y técnicamente; revisión final de versiones, documentación y Git pendientes.
+ETAPA 02 finalizada. ETAPA 03 — Equipos y zonas funcionalmente finalizada.
+Próxima etapa prevista: ETAPA 04 — Listas de buena fe, después del cierre formal de HU-010.
 La jerarquía TORNEO → EDICIÓN → CATEGORÍA conserva sus relaciones
 restrictivas e identidad visual opcional por nivel.
 
@@ -3010,7 +3033,7 @@ las reglas disciplinarias aprobadas para etapas posteriores.
 | Limpieza de datos demostrativos | Confirmada; 16 registros deportivos eliminados |
 | Evidencias visuales | 14 nuevas (51 a 64), 64 acumuladas |
 | Versionado local | Ambos paquetes y lockfiles actualizados a 0.7.0, según confirmación del administrador |
-| Consolidación documental y Git | Pendiente de revisión final y publicación |
+| Consolidación documental y Git | Consolidada y publicada (`ef9534b`) |
 
 Las pruebas de integración se contabilizan una sola vez; sus controles
 internos y las repeticiones no aumentan el total. Las auditorías se
@@ -3038,6 +3061,39 @@ ni un arranque posterior al cambio de versión.
 El administrador aprobó el CHECK integral. Algunas comprobaciones se
 confirmaron sin evidencia visual individual; las integraciones complementan
 la validación de restricciones, estados y transacciones.
+
+
+### 18.16. Verificación de HU-010
+
+`007_zonas.sql` incorpora dos tablas InnoDB, `utf8mb4_unicode_ci`:
+
+| Tabla | Columnas y restricciones |
+|---|---|
+| `zonas` | `id` INT PK autoincremental; `categoria_id` INT FK; `nombre` VARCHAR(100); `fecha_creacion`, `fecha_actualizacion` TIMESTAMP; UNIQUE (`categoria_id`, `nombre`); UNIQUE (`id`, `categoria_id`) |
+| `asignaciones_zonas` | `equipo_id`, `categoria_id`, `zona_id` INT obligatorios; PK (`equipo_id`, `categoria_id`); FK (`equipo_id`, `categoria_id`) a `inscripciones_equipos`; FK (`zona_id`, `categoria_id`) a `zonas`; índices (`zona_id`, `categoria_id`) y (`categoria_id`); fechas TIMESTAMP de creación y actualización |
+
+Las claves foráneas son restrictivas en eliminación y actualización. La relación compuesta impide asignar una inscripción a una zona ajena a su categoría. La PK impide pertenecer a dos zonas en el mismo contexto. Los estados administrativos se validan en los servicios, no mediante las claves foráneas.
+
+| Control | Resultado |
+|---|---|
+| Regresión estándar previa al versionado | 1092 detectadas, 1085 aprobadas, 7 omitidas intencionalmente, 0 fallidas; la nueva integración aún no estaba incorporada |
+| Integraciones aisladas | 8/8 aprobadas en ejecución secuencial (21618,5931 ms) |
+| Total acumulado | **1093/1093** (1085 unitarias y 8 integraciones) |
+| Incremento respecto de v0.7.0 | 343 pruebas (342 unitarias: 334 nuevas de zonas y 8 de protección de inscripciones; 1 integración) |
+| CHECK funcional | 15/15 aprobados por el administrador |
+| Migración 007 | Aplicada en principal y aislada; 7/7 desde cero |
+| Idempotencia aislada | 7 registradas, 0 pendientes |
+| ESLint frontend | Sin errores ni advertencias reportados |
+| Build Vite previo al versionado | Exitoso, 1,09 s tras corrección de dependencias; advertencia de chunk superior a 500 kB |
+| Auditoría frontend | 0 vulnerabilidades detectadas tras `npm audit fix` sin `--force` |
+| Auditoría backend | Pendiente de verificación final de HU-010 |
+| Evidencias | 12 nuevas, 65 a 76; 76 acumuladas |
+| Versionado | Paquetes y configuraciones actualizados a 0.8.0 según avance del cierre; verificación conjunta pendiente |
+| Git | Pendiente de commit y push |
+
+La integración de zonas contempla 36 controles internos, que no se suman al número de pruebas. Una primera ejecución conjunta de integraciones falló en autenticación por falta de `PORT=3001`; la repetición completa con el puerto correcto aprobó las ocho. El CHECK incluye confirmaciones del administrador además de capturas. No se acredita una prueba en teléfono físico, carga, concurrencia distribuida ni restauración efectiva del respaldo. La compilación posterior al versionado queda pendiente de la revisión final.
+
+Las reglas de partidos, clasificaciones, copas y disciplina se conservan como requisitos de etapas posteriores; no se declaran implementadas por HU-010.
 
 ---
 

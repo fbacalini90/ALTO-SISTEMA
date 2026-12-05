@@ -19,6 +19,7 @@ const conexionSimulada = Object.freeze({
 let contextos;
 let equipos;
 let inscripciones;
+let asignacionesZonas;
 let llamadas;
 let fallos;
 let siguienteId;
@@ -566,6 +567,26 @@ const repositorioSimulado = {
         return 1;
     },
 
+    async buscarAsignacionZonaParaActualizar(
+        categoriaId,
+        equipoId,
+        conexion
+    ) {
+        verificarConexion(conexion);
+
+        registrar(
+            'buscarAsignacionZonaParaActualizar',
+            [categoriaId, equipoId]
+        );
+
+        return copiar(
+            asignacionesZonas.find(
+                asignacion =>
+                    asignacion.categoria_id === categoriaId &&
+                    asignacion.equipo_id === equipoId
+            )
+        );
+    },
 
     async eliminar(
         categoriaId,
@@ -652,6 +673,7 @@ const {
    ================================================== */
 
 beforeEach(() => {
+    asignacionesZonas = [];
     llamadas = [];
 
     fallos = Object.create(null);
@@ -2761,6 +2783,11 @@ test('La eliminación respeta el orden de bloqueo establecido', async () => {
 
     verificarOrden(
         'bloquearInscripcion',
+        'buscarAsignacionZonaParaActualizar'
+    );
+
+    verificarOrden(
+        'buscarAsignacionZonaParaActualizar',
         'eliminar'
     );
 });
@@ -3183,4 +3210,147 @@ test('Una inscripción múltiple fallida no modifica los indicadores', async () 
         despues.inscripciones,
         antes.inscripciones
     );
+});
+
+
+
+/* ==================================================
+   16 - DEPENDENCIAS DE ZONAS (HU-010)
+   ================================================== */
+
+for (const caso of [
+    { id: 10, equipoId: 1, estado: 'INSCRIPTO' },
+    { id: 11, equipoId: 2, estado: 'RETIRADO' }
+]) {
+    test(`Impide eliminar una inscripción ${caso.estado} asignada a una zona`, async () => {
+        asignacionesZonas.push({
+            equipo_id: caso.equipoId,
+            categoria_id: 100,
+            zona_id: 50
+        });
+
+        const anteriores = inscripciones.map(copiar);
+        const asignacionesAnteriores = asignacionesZonas.map(copiar);
+
+        await assert.rejects(
+            () => eliminarInscripcion(1, 10, 100, caso.id),
+            error => {
+                assert.ok(error instanceof InscripcionError);
+                assert.equal(error.status, 409);
+                assert.match(error.message, /asignado a una zona/);
+                assert.ok(error.message.includes(buscarEquipo(caso.equipoId).nombre));
+                return true;
+            }
+        );
+
+        assert.equal(cantidadLlamadas('eliminar'), 0);
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 0);
+        assert.deepEqual(inscripciones, anteriores);
+        assert.deepEqual(asignacionesZonas, asignacionesAnteriores);
+    });
+}
+
+
+test('Una asignación en otra categoría no impide eliminar la inscripción local', async () => {
+    asignacionesZonas.push({
+        equipo_id: 1,
+        categoria_id: 101,
+        zona_id: 51
+    });
+
+    const anteriores = asignacionesZonas.map(copiar);
+
+    await eliminarInscripcion(1, 10, 100, 10);
+
+    assert.equal(buscarInscripcion(100, 10), undefined);
+    assert.ok(buscarInscripcion(101, 13));
+    assert.deepEqual(asignacionesZonas, anteriores);
+});
+
+
+test('Permite eliminar una inscripción después de su desasignación', async () => {
+    asignacionesZonas.push({
+        equipo_id: 1,
+        categoria_id: 100,
+        zona_id: 50
+    });
+
+    await esperarError(
+        () => eliminarInscripcion(1, 10, 100, 10),
+        409
+    );
+
+    // Simula una desasignación previa ya confirmada.
+    asignacionesZonas = [];
+
+    await eliminarInscripcion(1, 10, 100, 10);
+
+    assert.equal(buscarInscripcion(100, 10), undefined);
+    assert.ok(buscarEquipo(1));
+    assert.equal(cantidadLlamadas('eliminar'), 1);
+});
+
+
+test('Retirar y reincorporar conserva la asignación original', async () => {
+    asignacionesZonas.push({
+        equipo_id: 1,
+        categoria_id: 100,
+        zona_id: 50
+    });
+
+    const anteriores = asignacionesZonas.map(copiar);
+
+    const retirado = await retirar(10);
+
+    assert.equal(retirado.estado, 'RETIRADO');
+    assert.deepEqual(asignacionesZonas, anteriores);
+
+    const reincorporado = await reincorporar(10);
+
+    assert.equal(reincorporado.id, 10);
+    assert.equal(reincorporado.estado, 'INSCRIPTO');
+    assert.deepEqual(asignacionesZonas, anteriores);
+});
+
+
+for (const codigo of [
+    'ER_LOCK_DEADLOCK',
+    'ER_LOCK_WAIT_TIMEOUT'
+]) {
+    test(`Protege la eliminación ante conflictos de asignación: ${codigo}`, async () => {
+        const anteriores = inscripciones.map(copiar);
+
+        simularErrorMySQL(
+            'buscarAsignacionZonaParaActualizar',
+            codigo
+        );
+
+        await esperarError(
+            () => eliminarInscripcion(1, 10, 100, 10),
+            409
+        );
+
+        assert.equal(cantidadLlamadas('eliminar'), 0);
+        assert.equal(cantidadLlamadas('rollback'), 1);
+        assert.equal(cantidadLlamadas('commit'), 0);
+        assert.deepEqual(inscripciones, anteriores);
+    });
+}
+
+
+test('No elimina la inscripción si falla inesperadamente la consulta de zona', async () => {
+    const errorOriginal = new Error('Fallo al consultar asignación');
+
+    fallos.buscarAsignacionZonaParaActualizar = errorOriginal;
+
+    await assert.rejects(
+        () => eliminarInscripcion(1, 10, 100, 10),
+        error => error === errorOriginal
+    );
+
+    assert.ok(buscarInscripcion(100, 10));
+    assert.equal(cantidadLlamadas('eliminar'), 0);
+    assert.equal(cantidadLlamadas('rollback'), 1);
+    assert.equal(cantidadLlamadas('commit'), 0);
 });

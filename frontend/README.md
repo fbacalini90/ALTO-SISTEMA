@@ -2,13 +2,13 @@
 
 Interfaz web administrativa del sistema integral de gestión deportiva.
 
-- Versión de ALTO-SISTEMA: **0.7.0**.
+- Versión local de ALTO-SISTEMA: **0.8.0**.
 - Sistema de Diseño: **1.0**.
-- Incremento actual: HU-009 — Equipos e inscripciones deportivas.
-- Estado: CHECK integral aprobado el 02/12/2026; consolidación documental y Git en curso.
-- Última versión publicada confirmada: v0.6.0 (`a3e4908`).
-- ETAPA 02: finalizada. ETAPA 03 — Equipos y zonas: en curso.
-- Próximo incremento: HU-010 — Gestión de zonas.
+- Incremento actual: HU-010 — Gestión de zonas.
+- Estado: CHECK integral aprobado (15/15); validación final, consolidación documental y Git en curso.
+- Última versión publicada confirmada: v0.7.0 (`ef9534b`).
+- ETAPA 02: finalizada. ETAPA 03 — Equipos y zonas: funcionalmente aprobada; cierre técnico en curso.
+- Próxima etapa: ETAPA 04 — Listas de buena fe, tras el cierre de HU-010.
 
 ## 1. Tecnologías
 
@@ -19,7 +19,7 @@ Interfaz web administrativa del sistema integral de gestión deportiva.
 - Fontsource (Barlow Condensed e Inter).
 - ESLint.
 
-HU-009 reutiliza las tecnologías y dependencias directas existentes. El Sistema de Diseño conserva su versión 1.0.
+HU-009 y HU-010 reutilizan las tecnologías existentes. El Sistema de Diseño conserva su versión 1.0. Durante HU-010 se actualizó el árbol de dependencias del frontend mediante `npm audit fix` sin `--force`, con auditoría posterior sin vulnerabilidades detectadas.
 
 ## 2. Instalación y ejecución local
 
@@ -101,7 +101,13 @@ frontend/
 │   │   ├── EquiposListado.jsx
 │   │   ├── EquipoFormulario.jsx
 │   │   ├── EquipoConfirmacion.jsx
-│   │   └── InscripcionSelector.jsx
+│   │   ├── InscripcionSelector.jsx
+│   │   ├── GestionZonas.jsx
+│   │   ├── ZonasIndicadores.jsx
+│   │   ├── ZonasListado.jsx
+│   │   ├── ZonaFormulario.jsx
+│   │   ├── ZonaSelectorEquipos.jsx
+│   │   └── ZonaConfirmacion.jsx
 │   ├── contexts/
 │   │   ├── ContextoDeportivo.js
 │   │   └── ProveedorContextoDeportivo.jsx
@@ -112,7 +118,9 @@ frontend/
 │   │   ├── identidadVisual.service.js
 │   │   ├── contexto.service.js
 │   │   ├── equipo.service.js
-│   │   └── inscripcion.service.js
+│   │   ├── inscripcion.service.js
+│   │   ├── zona.service.js
+│   │   └── asignacionZona.service.js
 │   ├── styles/
 │   │   ├── tokens.css
 │   │   ├── typography.css
@@ -130,7 +138,7 @@ La estructura representa los principales componentes del frontend.
 
 La comunicación HTTP se centraliza en `src/services/api.js`, con inclusión de credenciales de sesión, tratamiento de errores y soporte de cancelación de solicitudes.
 
-HU-008 incorporó la infraestructura de comunicación y gestión del contexto deportivo. HU-009 la reutiliza para administrar inscripciones y mantiene el catálogo global independiente del contexto.
+HU-008 incorporó la infraestructura de comunicación y gestión del contexto deportivo. HU-009 la reutiliza para administrar inscripciones y HU-010 para gestionar zonas y asignaciones. El catálogo global permanece independiente del contexto.
 
 Las validaciones de la interfaz no sustituyen los controles de autenticación, origen e integridad del backend.
 
@@ -148,6 +156,7 @@ Las validaciones de la interfaz no sustituyen los controles de autenticación, o
 | Protección contextual | Validación de requisitos de contexto deportivo |
 | EQUIPOS — CATÁLOGO GLOBAL | Administración de identidades permanentes de equipos |
 | EQUIPOS — INSCRIPCIONES | Participación de equipos por categoría, con consulta histórica |
+| EQUIPOS — ZONAS | Gestión de zonas y distribución de equipos inscriptos por categoría, con consulta histórica |
 | Módulos pendientes | Pantallas provisionales identificadas |
 
 ### Gestión de EDICIONES — HU-005
@@ -433,9 +442,9 @@ El componente `RequiereContextoDeportivo` permite condicionar el acceso operativ
 
 Los requisitos se establecen según las necesidades de cada módulo.
 
-Esta infraestructura se utiliza desde HU-009 en la pestaña INSCRIPCIONES del módulo EQUIPOS. La pestaña CATÁLOGO GLOBAL no requiere contexto deportivo.
+Esta infraestructura se utiliza desde HU-009 en INSCRIPCIONES y desde HU-010 en ZONAS, ambas pestañas del módulo EQUIPOS. La pestaña CATÁLOGO GLOBAL no requiere contexto deportivo.
 
-En v0.6.0 todavía no se implementaban equipos ni inscripciones. HU-009 incorpora ambas funcionalidades; zonas, listas de buena fe, partidos, estadísticas y publicaciones deportivas continúan pendientes.
+En v0.6.0 todavía no se implementaban equipos ni inscripciones. HU-009 incorporó ambas funcionalidades y HU-010 incorporó zonas. Las listas de buena fe, partidos, estadísticas y publicaciones deportivas continúan pendientes.
 
 #### Protección de cambios de contexto
 
@@ -459,7 +468,7 @@ La incidencia se atribuyó a la ampliación visual de la emulación, no a un des
 
 La versión 0.7.0 incorpora el módulo EQUIPOS en la navegación existente. Una misma identidad de equipo puede participar en múltiples categorías, ediciones y torneos mediante inscripciones independientes.
 
-La pantalla `Equipos.jsx` organiza dos pestañas. No se agrega un módulo separado para INSCRIPCIONES.
+En v0.7.0, la pantalla `Equipos.jsx` organizaba dos pestañas. HU-010 añade ZONAS como tercera pestaña, sin incorporar un nuevo módulo al menú lateral. La siguiente tabla documenta el alcance original de HU-009.
 
 | Pestaña | Requisito de contexto | Responsabilidad |
 |---|---|---|
@@ -573,9 +582,112 @@ Los listados admiten `busqueda` y `estado`; el selector de disponibles utiliza `
 
 #### Alcance visual y deportivo
 
-HU-009 no incorpora zonas, logotipos de equipos, listas de buena fe, jornadas, partidos, resultados, estadísticas ni exportación de publicaciones. La gestión de zonas corresponde a HU-010.
+HU-009 no incorporaba zonas, logotipos de equipos, listas de buena fe, jornadas, partidos, resultados, estadísticas ni exportación de publicaciones. La gestión de zonas se incorporó posteriormente mediante HU-010.
 
 Los estilos específicos de EQUIPOS reorganizan pestañas, indicadores, listados, botones y formularios según el espacio disponible. El problema de escala visual del emulador también se reprodujo durante el CHECK 13 a 390 px, con desbordamiento documental igual a cero. La evidencia definitiva se obtuvo reduciendo el ancho de la página desde DevTools sin emulación táctil. El administrador confirmó la ausencia de desbordamiento y aprobó el control. No se acredita una matriz exhaustiva de resoluciones ni una prueba en un dispositivo físico.
+
+### Gestión de zonas — HU-010
+
+La versión 0.8.0 incorpora ZONAS como tercera pestaña de EQUIPOS. No añade una entrada independiente al menú lateral ni modifica la jerarquía del selector global.
+
+| Pestaña | Requisito de contexto | Responsabilidad |
+|---|---|---|
+| CATÁLOGO GLOBAL | Ninguno | Identidad permanente de equipos |
+| INSCRIPCIONES | Torneo, edición y categoría válidos | Participación deportiva |
+| ZONAS | Torneo, edición y categoría válidos | Distribución de inscripciones en zonas de la categoría |
+
+#### Reglas de operación
+
+- Creación y edición de zonas mediante nombre obligatorio de hasta 100 caracteres, normalizado en Unicode NFC, espacios y mayúsculas.
+- Unicidad del nombre dentro de la categoría, sin distinción de mayúsculas ni acentos.
+- Cantidad configurable de zonas, incluida una única zona y zonas de tamaños desiguales.
+- Eliminación exclusivamente de zonas sin asignaciones, incluso retiradas.
+- Asignación individual o múltiple de inscripciones vigentes sin zona; selección de resultados visibles, búsqueda y conservación de la selección al filtrar.
+- Una inscripción puede pertenecer a una sola zona o permanecer sin asignar.
+- Traslado entre zonas de la misma categoría y desasignación sin eliminar la inscripción deportiva.
+- Los equipos retirados conservan su zona y no pueden trasladarse ni desasignarse hasta reincorporarse. La reincorporación recupera la participación en la zona original.
+- El archivo del equipo en el catálogo global no cancela una inscripción vigente ni su asignación. Una inscripción vigente de un equipo global archivado puede gestionarse en ZONAS.
+- La eliminación de una inscripción con zona se rechaza en el backend, tanto si está vigente como retirada.
+- Las escrituras requieren torneo ACTIVO, edición PLANIFICADA o EN_CURSO y categoría ACTIVA. Los contextos históricos permiten consultar la distribución, sin escrituras.
+
+Las zonas son independientes por categoría. No constituyen nuevos niveles del selector global ni equivalen a copas o fases eliminatorias.
+
+#### Distribución, indicadores y búsqueda
+
+La pantalla obtiene el contexto, las zonas y la distribución de inscripciones mediante una consulta a `/distribucion`. La respuesta incluye inscripciones vigentes y retiradas; la lista de pendientes solo contiene inscripciones vigentes sin zona.
+
+| Indicador | Interpretación |
+|---|---|
+| `zonas` | Zonas existentes en la categoría |
+| `inscriptos` | Inscripciones vigentes |
+| `asignados` | Inscripciones vigentes con zona |
+| `sin_asignar` | Inscripciones vigentes sin zona |
+| `retirados_asignados` | Inscripciones retiradas que conservan zona |
+
+Se cumple `inscriptos = asignados + sin_asignar`. Los retirados con zona se cuentan por separado. Los indicadores generales no dependen de la búsqueda local.
+
+La búsqueda admite nombres de equipos y zonas sin distinción de mayúsculas ni acentos. Las tarjetas presentan integrantes ordenados alfabéticamente, con retirados separados de los vigentes. Los controles identifican restricciones, equipos archivados y estados de carga, error o ausencia de registros. El traslado no se habilita si no existe otra zona de destino.
+
+#### Arquitectura de la pestaña
+
+```mermaid
+flowchart TD
+    E[Equipos.jsx] --> R[RequiereContextoDeportivo integrado]
+    R --> G[GestionZonas]
+    G --> I[ZonasIndicadores]
+    G --> L[ZonasListado]
+    G --> F[ZonaFormulario]
+    G --> S[ZonaSelectorEquipos]
+    G --> C[ZonaConfirmacion]
+    G --> P[useProteccionContexto]
+    G --> Z[zona.service.js]
+    G --> A[asignacionZona.service.js]
+    A --> Z
+    Z --> H[api.js]
+    A --> H
+    H --> B[Backend REST]
+```
+
+| Archivo | Responsabilidad |
+|---|---|
+| `GestionZonas.jsx` | Coordinación contextual, consulta de distribución, selección, diálogos, operaciones y recarga |
+| `ZonasIndicadores.jsx` | Cinco indicadores generales; estados de carga y error |
+| `ZonasListado.jsx` | Tarjetas de zonas, integrantes, pendientes, búsqueda y acciones |
+| `ZonaFormulario.jsx` | Creación y edición; normalización, validación y contador de caracteres |
+| `ZonaSelectorEquipos.jsx` | Selección individual y múltiple, búsqueda, selección visible y conservación de selección |
+| `ZonaConfirmacion.jsx` | Confirmación de eliminación, traslado y desasignación |
+| `zona.service.js` | Rutas contextualizadas, validación de nombres e identificadores y CRUD |
+| `asignacionZona.service.js` | Distribución, integrantes, asignación, traslado y desasignación |
+| `Equipos.jsx` y `Equipos.css` | Integración de la tercera pestaña y estilos específicos |
+
+`GestionZonas` vincula el estado local a los identificadores del contexto, cancela consultas obsoletas y comprueba la correspondencia de la respuesta con el contexto solicitado. Los diálogos conservan la referencia al contexto de origen y las escrituras se protegen contra envíos simultáneos desde la interfaz. Después de una operación satisfactoria se recarga la distribución; los conflictos 404/409 también provocan una recarga para actualizar el estado. No se aplican escrituras optimistas.
+
+La protección contextual reutiliza `useProteccionContexto` y el bloqueo de pestañas de EQUIPOS. Los diálogos nativos modales impiden la interacción con el contenido de fondo mientras permanecen abiertos. Las validaciones del servidor y las transacciones constituyen la protección definitiva ante operaciones concurrentes.
+
+#### Servicios HTTP
+
+Ruta base privada:
+
+`/api/torneos/:torneoId/ediciones/:edicionId/categorias/:categoriaId/zonas`
+
+| Método | Ruta relativa | Operación |
+|---|---|---|
+| GET | `/` | Listar zonas e indicadores |
+| GET | `/:zonaId` | Consultar zona |
+| POST | `/` | Crear zona (`nombre`) |
+| PUT | `/:zonaId` | Editar zona (`nombre`) |
+| DELETE | `/:zonaId` | Eliminar zona vacía |
+| GET | `/distribucion` | Consultar distribución, pendientes e indicadores |
+| GET | `/:zonaId/equipos` | Consultar integrantes de una zona |
+| POST | `/:zonaId/equipos` | Asignar uno o varios equipos (`equipo_ids`) |
+| PATCH | `/:zonaId/equipos/:equipoId/traslado` | Trasladar equipo (`zona_destino_id`) |
+| DELETE | `/:zonaId/equipos/:equipoId` | Desasignar equipo |
+
+Los identificadores de equipos corresponden al catálogo global; las asignaciones se validan contra las inscripciones de la categoría. La asignación múltiple es atómica en el backend. La migración `007_zonas.sql` establece las restricciones relacionales necesarias. La interfaz consume los resultados del servidor y no sustituye la validación de integridad.
+
+#### Alcance
+
+HU-010 no incorpora generación de fixtures, partidos interzonales, programación de jornadas, resultados, estadísticas, listas de buena fe, logotipos de equipos, copas ni publicaciones. Las futuras dependencias de partidos y resultados deberán ampliar las restricciones de modificación y eliminación de zonas y asignaciones cuando corresponda.
 
 ## 6. Sistema de Diseño
 
@@ -627,6 +739,14 @@ EQUIPOS conserva el Sistema de Diseño v1.0. Los estilos específicos se central
 
 La revisión del recorte lateral heredado de HU-008 se cerró mediante el diagnóstico de la escala visual del navegador, sin modificar los estilos compartidos para compensar la emulación. No se modificó la identidad institucional.
 
+### Integración de HU-010
+
+ZONAS reutiliza la identidad institucional y los componentes compartidos del Sistema de Diseño v1.0. Sus estilos se incorporan a `Equipos.css`, sin crear un módulo visual independiente.
+
+La interfaz incluye cinco indicadores generales, tarjetas de zonas con contadores internos, listado de equipos pendientes, diálogos de formulario, selección y confirmación. Las zonas se distribuyen en columnas según el ancho disponible y se reorganizan en una columna en pantallas estrechas. Los controles de asignación, traslado y desasignación distinguen sus estados habilitados, deshabilitados y protegidos; los equipos retirados mantienen una identificación textual.
+
+Los estados históricos conservan los datos y muestran un aviso de solo lectura. Se reutilizan los criterios de foco, accesibilidad de controles y movimiento reducido. El CHECK móvil se realizó mediante emulación del navegador; no acredita pruebas físicas ni una auditoría exhaustiva de accesibilidad.
+
 Consultar el [Sistema de Diseño v1.0](../docs/SISTEMA_DE_DISENO.md).
 
 ## 7. Comandos de desarrollo
@@ -648,7 +768,79 @@ La vista previa de Vite no constituye un despliegue de producción.
 
 ## 8. Verificaciones y control de calidad
 
-### Verificaciones de HU-009 — v0.7.0
+### Verificaciones de HU-010 — v0.8.0
+
+| Control | Resultado |
+|---|---|
+| CHECK funcional | 15/15 aprobados por el administrador |
+| Pruebas unitarias de backend | 1085/1085 |
+| Integraciones aisladas | 8/8 |
+| Total acumulado | 1093/1093, en ejecuciones separadas |
+| ESLint | Sin errores ni advertencias informados |
+| Compilación Vite posterior a audit fix | Exitosa, 1,09 s; advertencia DT-001 |
+| Auditoría npm frontend | 0 vulnerabilidades detectadas tras `npm audit fix` |
+| Auditoría npm backend de cierre | Pendiente de verificar |
+| Migraciones principal y aislada | 7/7 |
+| Idempotencia aislada | 7 registradas, 0 pendientes |
+| Instalación limpia | 7/7; ausencia de la base temporal confirmada, revocación de permisos pendiente de comprobar |
+| Adaptación responsive | Aprobada mediante emulación y confirmación del administrador |
+| Evidencias | 12 nuevas, 76 acumuladas; archivos verificados en el paquete documental |
+| Limpieza de datos demostrativos | Confirmada por el administrador; sin salida final de COMMIT ni contadores aportados |
+| Versionado | Paquetes actualizados a 0.8.0 según confirmación; configuración interna indicada para 0.8.0 |
+| Validación posterior al versionado y publicación | Pendientes de confirmar |
+
+La primera visualización de EQUIPOS no mostraba ZONAS. El reinicio del servidor Vite con `npm run dev -- --force` y la recarga del navegador recuperaron la pestaña sin cambios de código. No se confirmó la causa exacta.
+
+La auditoría detectó una vulnerabilidad baja de `minimatch` que se corrigió mediante `npm audit fix` sin `--force`. Se repitieron satisfactoriamente el lint y la compilación. Estos resultados preceden al cambio de versión y deberán complementarse con las verificaciones finales.
+
+#### CHECK funcional de HU-010
+
+| N.º | Funcionalidad | Resultado |
+|---:|---|---|
+| 01 | Acceso y contexto deportivo | Aprobado |
+| 02 | Creación de zonas | Aprobado |
+| 03 | Validación de duplicados | Aprobado |
+| 04 | Edición de zonas | Aprobado |
+| 05 | Eliminación de zonas vacías | Aprobado |
+| 06 | Asignación individual | Aprobado |
+| 07 | Asignación múltiple | Aprobado |
+| 08 | Protección contra asignaciones duplicadas | Aprobado |
+| 09 | Traslado entre zonas | Aprobado |
+| 10 | Desasignación sin eliminar inscripción | Aprobado |
+| 11 | Retiro y reincorporación | Aprobado |
+| 12 | Independencia entre categorías | Aprobado |
+| 13 | Indicadores y búsquedas | Aprobado |
+| 14 | Contextos históricos y operaciones pendientes | Aprobado |
+| 15 | Adaptación responsive | Aprobado |
+
+La aprobación reúne pruebas automatizadas del backend, evidencias visuales y confirmaciones del administrador. Las búsquedas, la reincorporación, la protección de operaciones y el diálogo móvil no disponen todos de capturas independientes. La concurrencia y la atomicidad se verificaron en integración contra el backend aislado, no mediante una prueba de carga del frontend.
+
+#### Evidencias de HU-010
+
+Las capturas 65 a 76 se conservan en `../docs/capturas/`. Fueron obtenidas antes de sincronizar la versión interna de la aplicación; el pie del menú puede mostrar v0.6.0. Los nombres 70 y 71 se normalizaron al consolidar la documentación, sin modificar las imágenes.
+
+| Captura | Evidencia |
+|---:|---|
+| 65 | [Estado inicial de ZONAS](../docs/capturas/65-zonas-estado-inicial-v080.png) |
+| 66 | [Validación de nombre duplicado](../docs/capturas/66-validacion-zona-duplicada-v080.png) |
+| 67 | [Zonas creadas](../docs/capturas/67-zonas-creadas-v080.png) |
+| 68 | [Asignación múltiple](../docs/capturas/68-asignacion-multiple-zonas-v080.png) |
+| 69 | [Distribución de equipos](../docs/capturas/69-distribucion-equipos-zonas-v080.png) |
+| 70 | [Traslado entre zonas](../docs/capturas/70-traslado-equipo-zona-v080.png) |
+| 71 | [Desasignación sin cancelar inscripción](../docs/capturas/71-desasignacion-equipo-v080.png) |
+| 72 | [Equipo retirado con zona](../docs/capturas/72-equipo-retirado-con-zona-v080.png) |
+| 73 | [Independencia entre categorías](../docs/capturas/73-zonas-independencia-categorias-v080.png) |
+| 74 | [Protección de inscripción con zona](../docs/capturas/74-proteccion-inscripcion-con-zona-v080.png) |
+| 75 | [Contexto histórico](../docs/capturas/75-zonas-contexto-historico-v080.png) |
+| 76 | [Adaptación responsive](../docs/capturas/76-zonas-responsive-v080.png) |
+
+La evidencia 76 corresponde a emulación móvil; no acredita una prueba en un teléfono físico. No se agregan capturas redundantes de las funciones ya documentadas. Consultar el [README principal](../README.md) para la descripción completa.
+
+#### DT-001 — Code Splitting
+
+Vite advierte sobre un chunk superior a 500 kB minificados. La compilación finalizó satisfactoriamente; la advertencia se registra como deuda técnica abierta y no bloqueante del incremento. Queda pendiente evaluar carga diferida de módulos, división de paquetes y rendimiento de carga inicial antes del despliegue online. No se modifica el umbral para ocultar la advertencia.
+
+### Verificaciones históricas de HU-009 — v0.7.0
 
 | Control | Resultado |
 |---|---|
@@ -667,7 +859,7 @@ La vista previa de Vite no constituye un despliegue de producción.
 | Limpieza de registros de prueba | 16 registros deportivos eliminados, usuarios y estructura conservados |
 | Versionado de paquetes | 0.7.0 en backend y frontend, confirmado por el administrador |
 | Evidencias documentales | 14 nuevas, 64 acumuladas |
-| Consolidación documental y Git de HU-009 | En curso |
+| Consolidación documental y Git de HU-009 | Publicación confirmada en `ef9534b` |
 
 La primera integración de EQUIPOS detectó un problema en la búsqueda insensible a acentos. HOTFIX 01 sustituyó `LOCATE` por `LIKE` con intercalación explícita y escape de comodines. La prueba original se repitió satisfactoriamente y la regresión final de siete integraciones fue aprobada. HOTFIX 02 corrigió una exportación innecesaria en `EquipoFormulario.jsx` detectada por ESLint.
 
@@ -746,13 +938,16 @@ Consultar el [README principal](../README.md) para las imágenes y sus descripci
 
 | Indicador | Resultado |
 |---|---:|
-| Pruebas acumuladas hasta v0.6.0 | 430 |
-| Nuevas pruebas unitarias de HU-009 | 319 |
-| Nueva prueba de integración de HU-009 | 1 |
-| Pruebas estándar aprobadas | 743 |
-| Integraciones aprobadas por separado | 7 |
-| Total acumulado aprobado | **750/750** |
-| Fallos | 0 |
+| Pruebas acumuladas hasta v0.7.0 | 750 |
+| Nuevas pruebas unitarias de protección de inscripciones | 8 |
+| Nuevas pruebas unitarias de zonas y asignaciones | 334 |
+| Nueva prueba de integración de HU-010 | 1 |
+| Pruebas estándar aprobadas | 1085 |
+| Integraciones aprobadas por separado | 8 |
+| Total acumulado aprobado | **1093/1093** |
+| Fallos en las ejecuciones satisfactorias | 0 |
+
+La regresión estándar previa a la incorporación de la nueva integración detectó 1092 pruebas, con 1085 aprobadas, siete omitidas intencionalmente y cero fallidas. Con la octava integración incorporada, el total de pruebas únicas asciende a 1093. La nueva integración se aprobó por separado; la regresión conjunta de ocho integraciones finalizó con ocho aprobadas y cero fallidas u omitidas. La primera ejecución conjunta había fallado en autenticación por un puerto incorrecto; se corrigió el entorno y se repitió sin reducir las exigencias de la prueba.
 
 Los resultados de las pruebas automatizadas del backend no constituyen pruebas automatizadas de la interfaz.
 
@@ -772,13 +967,14 @@ Las auditorías de dependencias corresponden al momento de su ejecución.
 | v0.5.0 | 316/316 |
 | v0.6.0 | 430/430 |
 | v0.7.0 | 750/750 |
+| v0.8.0 | 1093/1093 |
 
 ```mermaid
 xychart-beta
     title "Evolución de pruebas automatizadas"
-    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0"]
-    y-axis "Pruebas aprobadas" 0 --> 800
-    bar [45, 105, 217, 316, 430, 750]
+    x-axis ["v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0", "v0.8.0"]
+    y-axis "Pruebas aprobadas" 0 --> 1200
+    bar [45, 105, 217, 316, 430, 750, 1093]
 ```
 
 ### Verificaciones históricas de HU-005
@@ -856,7 +1052,9 @@ El editor de identidad visual no sustituye las publicaciones PNG de ETAPA 10.
 - EyeDropper sujeto a compatibilidad del navegador.
 - Indicadores de contraste orientativos.
 - Restauración efectiva de respaldos pendiente de verificación.
-- Zonas (HU-010), listas de buena fe, partidos, estadísticas y otros módulos deportivos posteriores pendientes.
+- DT-001: división de código y optimización del tamaño de los chunks pendiente.
+- Listas de buena fe, fixtures, partidos, estadísticas y otros módulos deportivos posteriores pendientes.
+- Restricciones adicionales de zonas y asignaciones frente a futuras dependencias de partidos y resultados pendientes.
 - Generación y exportación de publicaciones PNG pendiente.
 
 La protección de cambios pendientes requiere integración explícita en los módulos correspondientes.
@@ -876,17 +1074,20 @@ Las validaciones responsive realizadas mediante el navegador no constituyen prue
 | v0.4.0 | HU-006 — Gestión de categorías | Consolidada |
 | v0.5.0 | HU-007 — Identidad visual de competiciones | Consolidada |
 | v0.6.0 | HU-008 — Selección del contexto deportivo | Aprobada y publicada (`a3e4908`) |
-| v0.7.0 | HU-009 — Equipos e inscripciones deportivas | CHECK integral aprobado; consolidación documental y Git en curso |
+| v0.7.0 | HU-009 — Equipos e inscripciones deportivas | Aprobada y publicada (`ef9534b`) |
+| v0.8.0 | HU-010 — Gestión de zonas | CHECK integral aprobado; validación final y Git en curso |
 
 ### Estado de transición
 
-La ETAPA 02 se encuentra finalizada. El código fuente de HU-008 fue consolidado mediante el commit `a3e4908` y publicado correctamente en la rama `master` del repositorio remoto. Sus evidencias complementarias se incorporan al cierre documental de HU-009.
+La ETAPA 02 se encuentra finalizada. HU-008 fue consolidada en `a3e4908` y sus evidencias complementarias se incorporaron al cierre documental de HU-009.
 
-HU-009 inicia la ETAPA 03 — Equipos y zonas — y cuenta con el CHECK integral aprobado el 02/12/2026: 13 controles funcionales, 750 pruebas automatizadas aprobadas en conjunto, seis migraciones, cero vulnerabilidades detectadas y 14 evidencias nuevas. La base principal quedó sin los datos deportivos demostrativos de este incremento.
+HU-009 inició la ETAPA 03 — Equipos y zonas — con el catálogo global e inscripciones. Su CHECK integral fue aprobado el 02/12/2026: 13 controles funcionales, 750 pruebas acumuladas, seis migraciones y 14 evidencias nuevas. Su publicación en la rama `master` se confirmó mediante `ef9534b`.
 
-El versionado local a 0.7.0 fue confirmado por el administrador. Permanecen pendientes las verificaciones finales posteriores al versionado, el commit y el push de HU-009. No se declara publicada la v0.7.0 antes de confirmar esos pasos.
+HU-010 completa funcionalmente la ETAPA 03 con la gestión de zonas y asignaciones: 15 controles funcionales aprobados, 1093 pruebas acumuladas, siete migraciones y 12 nuevas evidencias. La revisión documental verificó la presencia de las 76 capturas y normalizó dos nombres de archivo.
 
-HU-010 — Gestión de zonas — será el siguiente incremento tras el cierre de HU-009.
+El versionado local de los paquetes a 0.8.0 fue confirmado por el administrador y se indicaron los cambios de configuración interna. Permanecen pendientes la verificación de arranque y versión mostrada, el lint, build y auditorías de cierre, la comprobación final del entorno y la publicación de HU-010. DT-001 queda registrada como deuda técnica no bloqueante.
+
+No se declara publicada v0.8.0 antes de confirmar el commit y el push. La ETAPA 04 — Listas de buena fe — corresponde al siguiente incremento tras completar el cierre técnico.
 
 ## 11. Documentación oficial
 
